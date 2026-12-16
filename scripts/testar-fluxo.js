@@ -1,5 +1,5 @@
 // Teste do fluxo completo, sem navegador: monta times com escolhas aleatórias
-// (inclusive fora de posição), joga campanhas nos dois modos e confere as regras.
+// (cada atleta vai para a posição dela: titular, depois reserva), joga campanhas nos dois modos e confere as regras.
 // Também testa a montagem com UMA única edição (como será o início dos dados reais).
 //
 // Uso: node scripts/testar-fluxo.js [campanhas]
@@ -9,7 +9,7 @@ import { criarRng, escolher } from '../js/aleatorio.js';
 import { indexarDados } from '../js/dados.js';
 import {
   FORMACOES, criarMontagem, etapaMontagem, sortearElenco, atletasDoElenco, vagasLivres,
-  escolherTitular, escolherReserva, escalarReservasAutomaticamente, escolhidas, elencosUsados,
+  escolherAtleta, removerAtleta, escalarReservasAutomaticamente, escolhidas, elencosUsados, vagasDaFormacao,
   escalacaoDoJogo, trocarTitularReserva
 } from '../js/escalacao.js';
 import { iniciarCampanha, prepararProximoJogo, jogarJogoAtual, resumoCampanha } from '../js/campanha.js';
@@ -27,16 +27,28 @@ const falhar = (m) => { falhas++; if (falhas <= 20) console.log('FALHA:', m); };
 
 function montarComoPessoa(d, formacao, autoBanco) {
   const m = criarMontagem(formacao);
-  while (etapaMontagem(m).tipo === 'titular') {
+  while (etapaMontagem(m).tipo !== 'completa') {
+    if (autoBanco && !vagasLivres(m).length) { escalarReservasAutomaticamente(d, m, rng); break; }
     sortearElenco(d, m, rng);
-    const lista = atletasDoElenco(d, m.sorteio, m).filter((a) => a.disponivel);
-    const a = escolher(rng, lista);
-    escolherTitular(m, a.id, escolher(rng, vagasLivres(m)).id);
-  }
-  if (autoBanco) escalarReservasAutomaticamente(d, m, config, rng);
-  while (etapaMontagem(m).tipo === 'reserva') {
-    sortearElenco(d, m, rng);
-    escolherReserva(m, escolher(rng, atletasDoElenco(d, m.sorteio, m).filter((a) => a.disponivel)).id);
+    const lista = atletasDoElenco(d, m.sorteio, m);
+    // Quem não cabe (posição cheia ou atleta repetida) não pode ser escolhida.
+    const bloqueada = lista.find((a) => !a.disponivel);
+    if (bloqueada) {
+      let recusou = false;
+      try { escolherAtleta(d, m, bloqueada.id); } catch { recusou = true; }
+      if (!recusou) falhar(`aceitou atleta bloqueada (${bloqueada.motivo})`);
+    }
+    escolherAtleta(d, m, escolher(rng, lista.filter((a) => a.disponivel)).id);
+    // De vez em quando tira alguém (como o botão "Tirar"): a reserva sobe se for titular.
+    if (rng() < 0.08) {
+      const ids = escolhidas(m);
+      const tirada = escolher(rng, ids);
+      const vaga = Object.keys(m.titulares).find((v) => m.titulares[v] === tirada);
+      const reserva = vaga ? m.reservas[d.atleta[tirada].posicao] : null;
+      removerAtleta(m, tirada);
+      if (escolhidas(m).includes(tirada)) falhar('atleta tirada continua no time');
+      if (reserva && m.titulares[vaga] !== reserva) falhar('reserva não subiu ao tirar a titular');
+    }
   }
   return m;
 }
@@ -46,6 +58,8 @@ function conferirMontagem(d, m) {
   if (ids.length !== 16) falhar(`time com ${ids.length} atletas`);
   const pessoas = ids.map((id) => d.atleta[id].pessoa_id);
   if (new Set(pessoas).size !== pessoas.length) falhar('atleta repetida no time');
+  for (const v of vagasDaFormacao(m.formacao)) if (d.atleta[m.titulares[v.id]].posicao !== v.posicao) falhar('titular fora da posição na montagem');
+  for (const [s, id] of Object.entries(m.reservas)) if (d.atleta[id].posicao !== s) falhar('reserva fora do setor na montagem');
 }
 
 for (const modo of ['copa2027', 'lendas']) {

@@ -14,7 +14,7 @@ export const FORMACOES = {
   '4-5-1': { GOL: 1, LAT: 2, ZAG: 2, MEI: 5, ATA: 1 }
 };
 
-// Ordem das rodadas do banco: uma por setor.
+// Setores do banco: uma reserva por setor.
 export const SETORES_BANCO = ['GOL', 'LAT', 'ZAG', 'MEI', 'ATA'];
 
 /** Lista de vagas (slots) de uma formação, ex.: [{id:'LAT1', posicao:'LAT'}, ...]. */
@@ -32,14 +32,24 @@ export function criarMontagem(formacao) {
   return { formacao, titulares, reservas: { GOL: null, LAT: null, ZAG: null, MEI: null, ATA: null }, sorteio: null };
 }
 
-/** Em que ponto a montagem está. */
+/**
+ * Em que ponto a montagem está. Cada atleta escolhida vai para a posição dela:
+ * primeiro como titular e, com as vagas de titular dessa posição cheias, como
+ * reserva do setor. Não há fases separadas para titulares e banco.
+ */
 export function etapaMontagem(m) {
   const vagas = Object.keys(m.titulares);
-  const preenchidas = vagas.filter((v) => m.titulares[v]).length;
-  if (preenchidas < vagas.length) return { tipo: 'titular', numero: preenchidas + 1, total: vagas.length };
-  const setor = SETORES_BANCO.find((s) => !m.reservas[s]);
-  if (setor) return { tipo: 'reserva', numero: SETORES_BANCO.indexOf(setor) + 1, total: SETORES_BANCO.length, setor };
-  return { tipo: 'completa' };
+  const titulares = vagas.filter((v) => m.titulares[v]).length;
+  const reservas = SETORES_BANCO.filter((s) => m.reservas[s]).length;
+  const total = vagas.length + SETORES_BANCO.length;
+  if (titulares + reservas === total) return { tipo: 'completa' };
+  return {
+    tipo: 'montando',
+    numero: titulares + reservas + 1,
+    total,
+    titulares: { feitas: titulares, total: vagas.length },
+    reservas: { feitas: reservas, total: SETORES_BANCO.length }
+  };
 }
 
 /** Ids de atletas e de pessoas já escolhidas (para não repetir a mesma atleta). */
@@ -56,78 +66,103 @@ export function elencosUsados(m, dados) {
   return new Set(escolhidas(m).map((id) => dados.atleta[id].elenco));
 }
 
-/** Atletas de um elenco, marcando quem já foi escolhida (mesma pessoa, qualquer edição). */
-export function atletasDoElenco(dados, idElenco, m) {
-  const usadas = pessoasUsadas(m, dados);
-  return dados.elencos[idElenco].atletas.map((a) => ({ ...a, disponivel: !usadas.has(a.pessoa_id) }));
+export function vagasLivres(m) {
+  return vagasDaFormacao(m.formacao).filter((v) => !m.titulares[v.id]);
 }
 
-/** Sorteia seleção + edição. Só sorteia elencos que ainda têm alguém disponível. */
-export function sortearElenco(dados, m, rng) {
+/**
+ * Para onde uma atleta iria se fosse escolhida agora: a primeira vaga livre de
+ * titular na posição dela; senão, a reserva do setor; senão, nenhum lugar (null).
+ */
+export function destinoDaAtleta(m, atleta) {
+  const vaga = vagasLivres(m).find((v) => v.posicao === atleta.posicao);
+  if (vaga) return { tipo: 'titular', vaga: vaga.id, posicao: atleta.posicao };
+  if (!m.reservas[atleta.posicao]) return { tipo: 'reserva', setor: atleta.posicao, posicao: atleta.posicao };
+  return null;
+}
+
+/**
+ * Atletas de um elenco, cada uma com o destino que teria e se pode ser escolhida.
+ * motivo: 'usada' (mesma pessoa já está no time, em qualquer edição) ou
+ * 'posicao_cheia' (titular e reserva dessa posição já escolhidas).
+ */
+export function atletasDoElenco(dados, idElenco, m) {
   const usadas = pessoasUsadas(m, dados);
-  const candidatos = dados.listaElencos.filter((e) => e.atletas.some((a) => !usadas.has(a.pessoa_id)));
+  return dados.elencos[idElenco].atletas.map((a) => {
+    const destino = destinoDaAtleta(m, a);
+    const motivo = usadas.has(a.pessoa_id) ? 'usada' : (destino ? null : 'posicao_cheia');
+    return { ...a, destino, motivo, disponivel: !motivo };
+  });
+}
+
+/** Sorteia seleção + edição. Só sorteia elencos com alguém que ainda cabe no time. */
+export function sortearElenco(dados, m, rng) {
+  const candidatos = dados.listaElencos.filter((e) => atletasDoElenco(dados, e.id, m).some((a) => a.disponivel));
+  if (!candidatos.length) throw new Error('Nenhum elenco tem atleta que caiba no time.');
   const e = escolher(rng, candidatos);
   m.sorteio = e.id;
   return e;
 }
 
-export function vagasLivres(m) {
-  return vagasDaFormacao(m.formacao).filter((v) => !m.titulares[v.id]);
-}
-
-export function escolherTitular(m, idAtleta, idVaga) {
-  if (m.titulares[idVaga]) throw new Error('Vaga já ocupada.');
-  m.titulares[idVaga] = idAtleta;
+/** Coloca a atleta no destino dela (titular da posição ou reserva do setor). */
+export function escolherAtleta(dados, m, idAtleta) {
+  const a = dados.atleta[idAtleta];
+  if (pessoasUsadas(m, dados).has(a.pessoa_id)) throw new Error('Atleta já está no time.');
+  const destino = destinoDaAtleta(m, a);
+  if (!destino) throw new Error('Titular e reserva dessa posição já foram escolhidas.');
+  if (destino.tipo === 'titular') m.titulares[destino.vaga] = idAtleta;
+  else m.reservas[destino.setor] = idAtleta;
   m.sorteio = null;
-}
-
-export function escolherReserva(m, idAtleta) {
-  const etapa = etapaMontagem(m);
-  if (etapa.tipo !== 'reserva') throw new Error('Não é hora de escolher reserva.');
-  m.reservas[etapa.setor] = idAtleta;
-  m.sorteio = null;
-}
-
-/** Melhor vaga livre para uma atleta (a de maior adequação). */
-export function melhorVaga(m, atleta, config) {
-  const livres = vagasLivres(m);
-  return livres.sort((a, b) => adequacao(atleta, b.posicao, config) - adequacao(atleta, a.posicao, config))[0];
+  return destino;
 }
 
 /**
- * Escolha automática dentro do elenco sorteado (usada pelo botão de escalar
- * reservas e pelo script de simulação). Usa a força interna sem exibi-la.
+ * Tira uma atleta do time durante a montagem. Se ela era titular e a posição
+ * tem reserva, a reserva sobe para titular (mantém a regra "primeira escolhida
+ * é a titular, segunda é a reserva").
  */
-export function escolhaAutomatica(dados, m, config, setor = null) {
-  const lista = atletasDoElenco(dados, m.sorteio, m).filter((a) => a.disponivel);
+export function removerAtleta(m, idAtleta) {
+  const vaga = Object.keys(m.titulares).find((v) => m.titulares[v] === idAtleta);
+  if (vaga) {
+    const pos = vagasDaFormacao(m.formacao).find((v) => v.id === vaga).posicao;
+    m.titulares[vaga] = m.reservas[pos] ?? null;
+    m.reservas[pos] = null;
+    return;
+  }
+  const setor = Object.keys(m.reservas).find((s) => m.reservas[s] === idAtleta);
+  if (setor) m.reservas[setor] = null;
+}
+
+/**
+ * Escolha automática dentro do elenco sorteado (botão de escalar reservas e
+ * script de simulação). Usa a força interna sem exibi-la e prefere preencher
+ * vagas de titular. somenteReservas: só considera quem iria para o banco.
+ */
+export function escolhaAutomatica(dados, m, somenteReservas = false) {
   let melhor = null;
-  for (const a of lista) {
-    const vaga = setor ? { posicao: setor } : melhorVaga(m, a, config);
-    const valor = dados.forca[a.id] * adequacao(a, vaga.posicao, config);
-    if (!melhor || valor > melhor.valor) melhor = { atleta: a, vaga, valor };
+  for (const a of atletasDoElenco(dados, m.sorteio, m)) {
+    if (!a.disponivel || (somenteReservas && a.destino.tipo !== 'reserva')) continue;
+    const valor = dados.forca[a.id] * (a.destino.tipo === 'titular' ? 1 : 0.5);
+    if (!melhor || valor > melhor.valor) melhor = { atleta: a, valor };
   }
   return melhor;
 }
 
-/** Completa automaticamente todas as rodadas de banco que faltam. */
-export function escalarReservasAutomaticamente(dados, m, config, rng) {
-  for (;;) {
-    const etapa = etapaMontagem(m);
-    if (etapa.tipo !== 'reserva') return;
-    if (!m.sorteio) sortearElenco(dados, m, rng);
-    const e = escolhaAutomatica(dados, m, config, etapa.setor);
-    escolherReserva(m, e.atleta.id);
+/** Completa automaticamente as reservas que faltam (só depois das 11 titulares). */
+export function escalarReservasAutomaticamente(dados, m, rng) {
+  if (vagasLivres(m).length) throw new Error('Escolha as titulares antes.');
+  while (etapaMontagem(m).tipo !== 'completa') {
+    if (!m.sorteio || !escolhaAutomatica(dados, m, true)) sortearElenco(dados, m, rng);
+    escolherAtleta(dados, m, escolhaAutomatica(dados, m, true).atleta.id);
   }
 }
 
 /** Completa toda a montagem automaticamente (script de simulação). */
-export function montarAutomaticamente(dados, m, config, rng) {
-  while (etapaMontagem(m).tipo === 'titular') {
+export function montarAutomaticamente(dados, m, rng) {
+  while (etapaMontagem(m).tipo !== 'completa') {
     sortearElenco(dados, m, rng);
-    const e = escolhaAutomatica(dados, m, config);
-    escolherTitular(m, e.atleta.id, e.vaga.id);
+    escolherAtleta(dados, m, escolhaAutomatica(dados, m).atleta.id);
   }
-  escalarReservasAutomaticamente(dados, m, config, rng);
 }
 
 /** Troca manual permanente entre uma titular e a reserva de um setor. */

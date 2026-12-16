@@ -7,7 +7,7 @@ import { indexarDados, fichaAtleta } from './dados.js';
 import { descreverAdequacao } from './motor.js';
 import {
   FORMACOES, NOMES_POSICAO, criarMontagem, etapaMontagem, sortearElenco, atletasDoElenco,
-  vagasLivres, vagasDaFormacao, escolherTitular, escolherReserva, escalarReservasAutomaticamente,
+  vagasDaFormacao, escolherAtleta, removerAtleta, escalarReservasAutomaticamente,
   escalacaoDoJogo, trocarTitularReserva
 } from './escalacao.js';
 import {
@@ -21,7 +21,6 @@ import { t } from './textos.js';
 const app = document.getElementById('app');
 let config, copa, dados, rng;
 let estado = null;
-let escolhendo = null;      // atleta escolhida esperando a vaga (só na tela, não salva)
 let animacaoAtiva = null;   // timer da animação em curso
 
 const reduzirMovimento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -130,13 +129,16 @@ function telaConfig() {
 // Montagem do time
 // ---------------------------------------------------------------------------
 
-function listaDoTime(m) {
+function listaDoTime(m, editavel = false) {
+  const tirar = (id) => (editavel && id
+    ? ` <button class="botao mini" data-acao="tirar" data-valor="${esc(id)}" aria-label="Tirar ${esc(nome(id))} do time">Tirar</button>` : '');
   const linhas = vagasDaFormacao(m.formacao).map((v) => {
     const id = m.titulares[v.id];
-    return `<li><span class="pos">${esc(NOMES_POSICAO[v.posicao])}</span> ${id ? esc(nome(id)) : '<em>vaga</em>'}</li>`;
+    return `<li><span class="pos">${esc(NOMES_POSICAO[v.posicao])}</span> ${id ? esc(nome(id)) : '<em>vaga</em>'}${tirar(id)}</li>`;
   });
-  const reservas = Object.entries(m.reservas).map(([s, id]) => `<li><span class="pos">${esc(NOMES_POSICAO[s])}</span> ${id ? esc(nome(id)) : '<em>a sortear</em>'}</li>`);
+  const reservas = Object.entries(m.reservas).map(([s, id]) => `<li><span class="pos">${esc(NOMES_POSICAO[s])}</span> ${id ? esc(nome(id)) : '<em>a sortear</em>'}${tirar(id)}</li>`);
   return `<details class="time-atual"><summary>Ver o time até agora</summary>
+    ${editavel ? '<p class="nota">Tirar uma titular faz a reserva da mesma posição subir para o time titular.</p>' : ''}
     <h3>Titulares</h3><ul class="lista-time">${linhas.join('')}</ul>
     <h3>Banco</h3><ul class="lista-time">${reservas.join('')}</ul>
   </details>`;
@@ -169,52 +171,42 @@ function montagem() {
   const etapa = etapaMontagem(m);
   if (etapa.tipo === 'completa') {
     return `${cabecalho('Time completo!', '<p class="progresso">16 de 16 atletas</p>')}
-    ${listaDoTime(m).replace('<details class="time-atual">', '<details class="time-atual" open>')}
+    ${listaDoTime(m, true).replace('<details class="time-atual">', '<details class="time-atual" open>')}
     <button class="botao destaque" data-acao="iniciar-campanha">Começar a campanha</button>`;
   }
-  const progresso = etapa.tipo === 'titular'
-    ? `Titular ${etapa.numero} de ${etapa.total}`
-    : `Reserva ${etapa.numero} de ${etapa.total}: ${NOMES_POSICAO[etapa.setor]}`;
+  const progresso = `Titulares ${etapa.titulares.feitas} de ${etapa.titulares.total} · reservas ${etapa.reservas.feitas} de ${etapa.reservas.total}`;
   let corpo;
   if (!m.sorteio) {
-    corpo = `<p>Role o dado para sortear uma seleção e uma edição. Você escolhe uma atleta desse elenco${etapa.tipo === 'reserva' ? ` para o banco (setor: ${esc(NOMES_POSICAO[etapa.setor])})` : ''}.</p>
+    corpo = `<p>Role o dado para sortear uma seleção e uma edição. Você escolhe uma atleta desse elenco, e ela entra na posição dela: primeiro como titular, depois como reserva.</p>
       <button class="botao destaque dado" data-acao="sortear">🎲 Sortear seleção e edição</button>`;
-  } else if (escolhendo) {
-    const a = dados.atleta[escolhendo];
-    const qtd = vagasDaFormacao(m.formacao).filter((v) => v.posicao === a.posicao).length;
-    const posTexto = NOMES_POSICAO[a.posicao].toLowerCase();
-    const ocupadas = qtd === 0 ? `Sua formação não tem vaga de ${posTexto}.`
-      : qtd === 1 ? `A vaga de ${posTexto} já está ocupada.` : `As vagas de ${posTexto} já estão ocupadas.`;
-    corpo = `<p>${esc(ocupadas)} Em qual vaga <strong>${esc(nome(escolhendo))}</strong> vai jogar?</p>
-      <ul class="lista-acoes">${vagasLivres(m).map((v) => {
-        const d = descreverAdequacao(a, v.posicao, config);
-        return `<li><button class="botao vaga nivel-${d.nivel}" data-acao="vaga" data-valor="${esc(v.id)}">${esc(NOMES_POSICAO[v.posicao])} <span class="adequacao">${esc(d.texto)}</span></button></li>`;
-      }).join('')}</ul>
-      <button class="botao secundario" data-acao="cancelar-escolha">Escolher outra atleta</button>`;
   } else {
-    const lista = atletasDoElenco(dados, m.sorteio, m);
+    const todas = atletasDoElenco(dados, m.sorteio, m);
+    // Só aparece quem pode ser escolhida; as outras ficam fora da lista.
+    const lista = todas.filter((a) => a.disponivel);
+    const cheias = [...new Set(todas.filter((a) => a.motivo === 'posicao_cheia').map((a) => NOMES_POSICAO[a.posicao].toLowerCase()))];
+    const usadas = todas.filter((a) => a.motivo === 'usada').length;
+    const escondidas = [
+      cheias.length ? `posições já completas no seu time: ${cheias.join(', ')}` : '',
+      usadas ? `${usadas} já no seu time` : ''
+    ].filter(Boolean).join('; ');
     corpo = `<p class="sorteado">Saiu: <strong>${esc(nomeElenco(m.sorteio))}</strong>${marcaFicticio()}</p>
-      <ul class="atletas">${lista.map((a) => {
-        const adeq = etapa.tipo === 'reserva' ? descreverAdequacao(a, etapa.setor, config) : null;
-        return `<li class="atleta ${a.disponivel ? '' : 'indisponivel'}">
+      ${escondidas ? `<p class="nota">Fora da lista (${esc(escondidas)}).</p>` : ''}
+      <ul class="atletas">${lista.map((a) => `<li class="atleta">
           <div class="atleta-linha">
             <span class="atleta-nome">${esc(nomeExibicao(a.nome_esportivo))}</span>
             <span class="pos">${esc(NOMES_POSICAO[a.posicao])}</span>
           </div>
-          <p class="resumo-atleta">${esc(valor(a.jogos))} jogos · ${esc(valor(a.gols))} gols · ${esc(valor(a.amarelos))} amarelos${adeq ? ` · <span class="adequacao nivel-${adeq.nivel}">${esc(adeq.texto)}</span>` : ''}</p>
+          <p class="resumo-atleta">${esc(valor(a.jogos))} jogos · ${esc(valor(a.gols))} gols · ${esc(valor(a.amarelos))} amarelos</p>
           <details><summary>Ver ficha</summary>${fichaHtml(a.id)}</details>
-          ${a.disponivel
-            ? `<button class="botao escolher" data-acao="escolher" data-valor="${esc(a.id)}">Escolher</button>`
-            : '<p class="nota">Já está no seu time (mesma atleta, talvez em outra edição).</p>'}
-        </li>`;
-      }).join('')}</ul>`;
+          <button class="botao escolher" data-acao="escolher" data-valor="${esc(a.id)}">Escolher (entra como ${a.destino.tipo === 'titular' ? 'titular' : 'reserva'})</button>
+        </li>`).join('')}</ul>`;
   }
-  const atalho = etapa.tipo === 'reserva'
+  const atalho = etapa.titulares.feitas === etapa.titulares.total
     ? '<button class="botao secundario" data-acao="auto-reservas">Escalar reservas automaticamente</button>' : '';
   return `${cabecalho('Monte seu time', `<p class="progresso" aria-live="polite">${esc(progresso)}</p>`)}
     ${corpo}
     ${atalho}
-    ${listaDoTime(m)}`;
+    ${listaDoTime(m, true)}`;
 }
 
 // ---------------------------------------------------------------------------
@@ -479,22 +471,10 @@ const acoes = {
     desenhar();
   },
   'voltar-abertura'() { ir('abertura'); },
-  sortear() { sortearElenco(dados, estado.montagem, rng); escolhendo = null; ir('montagem'); },
-  escolher(id) {
-    const m = estado.montagem;
-    if (etapaMontagem(m).tipo === 'reserva') { escolherReserva(m, id); ir('montagem'); return; }
-    const livres = vagasLivres(m);
-    // A posição da atleta já foi mostrada na lista: se há vaga livre nessa
-    // posição (ou só sobrou uma vaga), ela vai direto para lá, sem perguntar.
-    const naPosicao = livres.find((v) => v.posicao === dados.atleta[id].posicao);
-    const destino = naPosicao ?? (livres.length === 1 ? livres[0] : null);
-    if (destino) { escolherTitular(m, id, destino.id); ir('montagem'); return; }
-    escolhendo = id;
-    desenhar();
-  },
-  vaga(idVaga) { escolherTitular(estado.montagem, escolhendo, idVaga); escolhendo = null; ir('montagem'); },
-  'cancelar-escolha'() { escolhendo = null; desenhar(); },
-  'auto-reservas'() { escalarReservasAutomaticamente(dados, estado.montagem, config, rng); ir('montagem'); },
+  sortear() { sortearElenco(dados, estado.montagem, rng); ir('montagem'); },
+  escolher(id) { escolherAtleta(dados, estado.montagem, id); ir('montagem'); },
+  tirar(id) { removerAtleta(estado.montagem, id); ir('montagem'); },
+  'auto-reservas'() { escalarReservasAutomaticamente(dados, estado.montagem, rng); ir('montagem'); },
   'iniciar-campanha'() {
     estado.campanha = iniciarCampanha({
       modo: estado.modo, dificuldade: estado.dificuldade, estilo: estado.estilo,
@@ -526,7 +506,9 @@ app.addEventListener('click', (e) => {
   const alvo = e.target.closest('[data-acao]');
   if (!alvo) return;
   const fn = acoes[alvo.dataset.acao];
-  if (fn) fn(alvo.dataset.valor);
+  if (!fn) return;
+  // Toque duplo ou tela desatualizada: em vez de travar, redesenha a tela atual.
+  try { fn(alvo.dataset.valor); } catch (erro) { console.warn(erro); desenhar(); }
 });
 
 app.addEventListener('submit', (e) => {

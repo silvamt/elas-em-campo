@@ -36,7 +36,7 @@ for (const modo of MODOS) {
     let titulos = 0, perfeitas = 0, foraGrupo = 0, jogos = 0, gols = 0, amarelos = 0, vermelhos = 0, penaltis = 0, disputas = 0;
     for (let n = 0; n < N; n++) {
       const m = criarMontagem(escolher(rng, Object.keys(FORMACOES)));
-      montarAutomaticamente(dados, m, config, rng);
+      montarAutomaticamente(dados, m, rng);
       const c = iniciarCampanha({ modo, dificuldade: dif, estilo: escolher(rng, ESTILOS), montagem: m, dados, copa, config, rng });
       while (prepararProximoJogo(c, dados, config, rng)) {
         const j = jogarJogoAtual(c, m, dados, config, rng);
