@@ -1,11 +1,11 @@
 // Nome exibido das atletas.
 //
-// Decisão provisória (16/12/2026): na interface e no compartilhamento, trocar
-// A -> 4, E -> 3, I -> 1, O -> 0 (maiúsculas, minúsculas e acentuadas).
-// Os dados continuam com o nome esportivo original. A regra fica em
-// config/exibicao.json e pode ser desligada ou mudada lá.
+// Decisão de 16/12/2026: os nomes aparecem como estão nos dados (nome
+// esportivo original). A troca provisória A -> 4, E -> 3, I -> 1, O -> 0 foi
+// desligada a pedido do Marcus; a regra segue em config/exibicao.json e pode
+// ser religada lá.
 
-let regra = { trocar_letras_por_numeros: true, mapa: { a: '4', e: '3', i: '1', o: '0' } };
+let regra = { trocar_letras_por_numeros: false, mapa: { a: '4', e: '3', i: '1', o: '0' } };
 
 /** Define a regra a partir de config/exibicao.json (chamado ao carregar o jogo). */
 export function configurarNomes(exibicao) {

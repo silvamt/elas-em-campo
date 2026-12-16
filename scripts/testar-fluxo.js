@@ -111,8 +111,11 @@ for (const edicao of [...new Set(selecoesJson.registros.map((s) => s.edicao))]) 
   while (prepararProximoJogo(c, d1, config, rng)) jogarJogoAtual(c, m, d1, config, rng);
 }
 
-// Nome exibido: troca de vogais por números, com acentos e maiúsculas.
+// Nome exibido: com a configuração do jogo, o nome aparece como está nos dados.
 configurarNomes(lerJson('config/exibicao.json'));
+for (const n of ['Marta', 'Débora Ônix']) if (nomeExibicao(n) !== n) falhar(`nome alterado na exibição: ${n} -> ${nomeExibicao(n)}`);
+// A regra antiga (desligada) continua funcionando se for religada.
+configurarNomes({ nomes_atletas: { trocar_letras_por_numeros: true, mapa: { a: '4', e: '3', i: '1', o: '0' } } });
 const casos = { Marta: 'M4rt4', 'Débora Ônix': 'D3b0r4 0n1x', ÍRIS: '1R1S', 'Ãngela Grüner': '4ng3l4 Grün3r' };
 for (const [entrada, esperado] of Object.entries(casos)) if (nomeExibicao(entrada) !== esperado) falhar(`nomeExibicao(${entrada}) = ${nomeExibicao(entrada)}`);
 configurarNomes({ nomes_atletas: { trocar_letras_por_numeros: false, mapa: {} } });

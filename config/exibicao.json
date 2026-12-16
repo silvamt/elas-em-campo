@@ -1,8 +1,13 @@
 {
   "_sobre": "Regras de exibição na interface e no compartilhamento. Os dados (data/atletas.json) guardam o nome esportivo original, sem alteração.",
   "nomes_atletas": {
-    "_sobre": "Solução PROVISÓRIA decidida por Marcus em 16/12/2026: trocar vogais por números nos nomes exibidos das atletas (ex.: Marta -> M4rt4). Não resolve a dúvida jurídica, que segue para o advogado. Para desligar, mude 'trocar_letras_por_numeros' para false.",
-    "trocar_letras_por_numeros": true,
-    "mapa": { "a": "4", "e": "3", "i": "1", "o": "0" }
+    "_sobre": "Em 16/12/2026 Marcus decidiu voltar aos nomes originais: a troca de vogais por números (ex.: Marta -> M4rt4) ficou desligada. A regra continua aqui caso se queira religar; a dúvida jurídica sobre nomes segue para o advogado.",
+    "trocar_letras_por_numeros": false,
+    "mapa": {
+      "a": "4",
+      "e": "3",
+      "i": "1",
+      "o": "0"
+    }
   }
 }
