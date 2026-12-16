@@ -3,7 +3,7 @@
 // O estado da campanha é um objeto simples, que pode ser salvo no navegador.
 
 import { criarLado, ladoPorForca, simularPartida, simularRapido, avaliarLado } from './motor.js';
-import { escalacaoDoJogo, jogadorasDoLado, melhorOnze, elencosUsados } from './escalacao.js';
+import { escalacaoDoJogo, jogadorasDoLado, melhorOnze, elencosUsados, vagasDaFormacao } from './escalacao.js';
 import { sortearArbitra, sortearVaga, sortearAdversariasLendas } from './sorteio.js';
 import { poisson } from './aleatorio.js';
 
@@ -184,7 +184,8 @@ export function jogarJogoAtual(c, montagem, dados, config, rng) {
     jogadoras: jogadorasDoLado(dados, linhas, config),
     estilo: c.estilo,
     formacao: montagem.formacao,
-    ehUsuario: true
+    ehUsuario: true,
+    vagasVazias: vazias.map((id) => vagasDaFormacao(montagem.formacao).find((v) => v.id === id).posicao)
   });
   const ladoAdv = ladoAdversaria(c, jogo.adversaria, dados, config);
   const mataMata = jogo.fase !== 'grupos';
@@ -343,7 +344,9 @@ export function resumoCampanha(c, dados) {
       if (['amarelo', 'segundo_amarelo', 'vermelho'].includes(ev.tipo)) cartoesNoJogo++;
       if (ev.lado !== 0) continue;
       if ((ev.tipo === 'gol' || ev.tipo === 'gol_penalti') && ev.jogadora) artilharia[ev.jogadora] = (artilharia[ev.jogadora] ?? 0) + 1;
-      if (ev.tipo === 'amarelo') amarelos++;
+      // Segundo amarelo = mais um amarelo mostrado e uma expulsão (o acúmulo
+      // para suspensão é tratado à parte, em atualizarSuspensoes).
+      if (ev.tipo === 'amarelo' || ev.tipo === 'segundo_amarelo') amarelos++;
       if (ev.tipo === 'segundo_amarelo' || ev.tipo === 'vermelho') vermelhos++;
     }
     const ordemPerfil = { rigorosa: 3, equilibrada: 2, permissiva: 1 };

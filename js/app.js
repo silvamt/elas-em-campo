@@ -269,7 +269,10 @@ function revelarVaga() {
 // ---------------------------------------------------------------------------
 
 function tabelaHtml(c) {
-  const tab = tabelaGrupo(c.grupo.times, c.jogosGrupo);
+  let tab = tabelaGrupo(c.grupo.times, c.jogosGrupo);
+  // Depois da 3ª rodada, mostra a ordem final já decidida (inclui desempate por sorteio).
+  const ordemFinal = c.classificacaoFinal?.[c.grupo.letra];
+  if (ordemFinal) tab = [...tab].sort((x, y) => ordemFinal.indexOf(x.id) - ordemFinal.indexOf(y.id));
   return `<table class="tabela">
     <caption>Grupo ${esc(c.grupo.letra)}</caption>
     <thead><tr><th scope="col">Seleção</th><th scope="col"><abbr title="Pontos">P</abbr></th><th scope="col"><abbr title="Jogos">J</abbr></th><th scope="col"><abbr title="Vitórias">V</abbr></th><th scope="col"><abbr title="Empates">E</abbr></th><th scope="col"><abbr title="Derrotas">D</abbr></th><th scope="col"><abbr title="Saldo de gols">SG</abbr></th></tr></thead>

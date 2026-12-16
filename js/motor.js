@@ -129,12 +129,17 @@ export function propensaoCartao(atleta, medias, config) {
  * Monta um "lado" de partida. jogadoras: [{ id, nome, posicaoCampo, forca, propensao }]
  * forca já deve vir multiplicada pela adequação à posição.
  */
-export function criarLado({ nome, jogadoras, estilo = 'equilibrado', formacao = '4-4-2', multiplicador = 1, ehUsuario = false }) {
+export function criarLado({ nome, jogadoras, estilo = 'equilibrado', formacao = '4-4-2', multiplicador = 1, ehUsuario = false, vagasVazias = [] }) {
+  // O total nominal de cada setor conta todas as vagas da formação, inclusive
+  // as que ficaram sem ninguém (suspensões sem reserva): elas contribuem com zero.
+  // vagasVazias: posições das vagas sem jogadora, ex.: ['ZAG'].
   const nominal = { GOL: 0, DEF: 0, MEI: 0, ATA: 0 };
   for (const j of jogadoras) nominal[setorDaPosicao(j.posicaoCampo)]++;
+  for (const pos of vagasVazias) nominal[setorDaPosicao(pos)]++;
   return {
     nome, estilo, formacao, multiplicador, ehUsuario,
     nominal,
+    vagasVazias: vagasVazias.length,
     jogadoras: jogadoras.map((j) => ({ ...j, ativa: true, amarelos: 0 }))
   };
 }
@@ -142,7 +147,7 @@ export function criarLado({ nome, jogadoras, estilo = 'equilibrado', formacao = 
 /** Ataque, defesa e meio atuais de um lado (considera expulsões). */
 export function avaliarLado(lado, config, ruido = 0) {
   const soma = { GOL: 0, DEF: 0, MEI: 0, ATA: 0 };
-  let expulsas = 0;
+  let expulsas = lado.vagasVazias ?? 0; // jogadora a menos desde o início conta como expulsão
   for (const j of lado.jogadoras) {
     if (j.ativa) soma[setorDaPosicao(j.posicaoCampo)] += j.forca;
     else expulsas++;

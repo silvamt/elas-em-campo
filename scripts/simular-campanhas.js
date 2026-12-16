@@ -43,7 +43,7 @@ for (const modo of MODOS) {
         jogos++;
         gols += j.placar[0] + j.placar[1];
         for (const ev of j.eventos) {
-          if (ev.tipo === 'amarelo') amarelos++;
+          if (ev.tipo === 'amarelo' || ev.tipo === 'segundo_amarelo') amarelos++;
           if (ev.tipo === 'segundo_amarelo' || ev.tipo === 'vermelho') vermelhos++;
           if (ev.tipo === 'gol_penalti' || ev.tipo === 'penalti_perdido') penaltis++;
         }
