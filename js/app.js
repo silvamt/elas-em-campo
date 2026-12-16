@@ -4,7 +4,7 @@
 
 import { criarRng, sementeAleatoria } from './aleatorio.js';
 import { indexarDados, fichaAtleta } from './dados.js';
-import { descreverAdequacao } from './motor.js';
+import { descreverAdequacao, POSICOES } from './motor.js';
 import {
   FORMACOES, NOMES_POSICAO, criarMontagem, etapaMontagem, atletasDoElenco, garantirSorteio as garantirSorteioMontagem,
   vagasDaFormacao, escolherAtleta, escalarReservasAutomaticamente,
@@ -182,6 +182,17 @@ function fichaHtml(id) {
   </dl>`;
 }
 
+// Ordem da lista na montagem (pedido do Marcus, 16/12/2026): agrupada por
+// posição, da goleira ao ataque, e em ordem alfabética dentro de cada grupo.
+// Nunca ordenar por força: ela é interna e não aparece na interface.
+const PLURAL_POSICAO = { GOL: 'Goleiras', LAT: 'Laterais', ZAG: 'Zagueiras', MEI: 'Meio-campistas', ATA: 'Atacantes' };
+function porPosicao(lista) {
+  return POSICOES.map((pos) => [pos, lista
+    .filter((a) => a.posicao === pos)
+    .sort((x, y) => x.nome_esportivo.localeCompare(y.nome_esportivo, 'pt-BR'))])
+    .filter(([, grupo]) => grupo.length);
+}
+
 function montagem() {
   const m = estado.montagem;
   const etapa = etapaMontagem(m);
@@ -203,7 +214,8 @@ function montagem() {
   const corpo = `<p class="sorteado">Saiu: <strong>${esc(nomeElenco(m.sorteio))}</strong>${marcaFicticio()}</p>
     <p class="nota">Escolha uma atleta: ela entra na posição dela, primeiro como titular e depois como reserva. Depois de cada escolha sai outra seleção.</p>
     ${escondidas ? `<p class="nota">Fora da lista (${esc(escondidas)}).</p>` : ''}
-    <ul class="atletas">${lista.map((a) => `<li class="atleta">
+    ${porPosicao(lista).map(([pos, grupo]) => `<h3 class="grupo-posicao">${esc(PLURAL_POSICAO[pos])}</h3>
+    <ul class="atletas">${grupo.map((a) => `<li class="atleta">
         <div class="atleta-linha">
           <span class="atleta-nome">${esc(nomeExibicao(a.nome_esportivo))}</span>
           <span class="pos">${esc(NOMES_POSICAO[a.posicao])}</span>
@@ -211,7 +223,7 @@ function montagem() {
         <p class="resumo-atleta">${esc(valor(a.jogos))} jogos · ${esc(valor(a.gols))} gols · ${esc(valor(a.amarelos))} amarelos</p>
         <details><summary>Ver ficha</summary>${fichaHtml(a.id)}</details>
         <button class="botao escolher" data-acao="escolher" data-valor="${esc(a.id)}">Escolher (entra como ${a.destino.tipo === 'titular' ? 'titular' : 'reserva'})</button>
-      </li>`).join('')}</ul>`;
+      </li>`).join('')}</ul>`).join('')}`;
   const atalho = etapa.titulares.feitas === etapa.titulares.total
     ? '<button class="botao secundario" data-acao="auto-reservas">Escalar reservas automaticamente</button>' : '';
   return `${cabecalho('Monte seu time', `<p class="progresso" aria-live="polite">${esc(progresso)}</p>`)}
