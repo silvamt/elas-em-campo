@@ -2,7 +2,7 @@
 
 Jogo de navegador, gratuito e **sem fins comerciais**, para divulgar a história do futebol feminino. A pessoa monta um time com atletas de Copas do Mundo Femininas e tenta vencer 7 jogos seguidos. A especificação completa está em [CLAUDE.md](CLAUDE.md).
 
-> **Etapa 3 em andamento: dados reais.** As atletas e os números são reais, das **Copas de 2023** (32 seleções, 618 atletas que entraram em campo) **e 2019** (24 seleções, 442 atletas), tirados do [StatsBomb Open Data](https://github.com/statsbomb/open-data). Os grupos, a repescagem e o ranking da Copa 2027 (`data/copa2027.json`) ainda são **de teste** e a interface avisa isso. Os dados fictícios do protótipo ficaram em `data/ficticio/`.
+> **Etapa 3 em andamento: dados reais.** As atletas e os números são reais, das **Copas de 2023** (32 seleções, 618 atletas que entraram em campo) **e 2019** (24 seleções, 442 atletas), tirados do [StatsBomb Open Data](https://github.com/statsbomb/open-data). Os **grupos da Copa 2027** (`data/copa2027.json`) são os reais do sorteio de 11/12/2026; o **chaveamento do mata-mata ainda é provisório** e a interface avisa isso. Os dados fictícios do protótipo ficaram em `data/ficticio/`.
 
 ## Dados reais
 
@@ -35,19 +35,19 @@ node scripts/importar-statsbomb.js 2023=<pasta>  # gera os dados reais a partir 
 ## O que o protótipo já faz
 
 - Modo **Copa 2027**, formação, estilo e dificuldade. O **Torneio das Lendas** está desligado por enquanto (`MODO_LENDAS_LIGADO` em `js/app.js`); o código continua lá.
-- Montagem: sorteio automático de seleção + edição (sem botão de dado: a tela já mostra o elenco sorteado e sorteia outro depois de cada escolha) e escolha de uma atleta por vez, 11 titulares e 5 reservas (goleira, lateral, zagueira, meio-campista, atacante). Cada atleta vai para a posição dela: primeiro como titular e, com essas vagas cheias, como reserva do setor; com titular e reserva da posição já escolhidas, ela não pode ser escolhida. A mesma atleta não se repete, mesmo de outra edição. Fora de posição só acontece no banco (reserva de outro setor) ou em troca manual, com penalidade avisada em texto.
+- Montagem por vaga: para cada vaga (as 11 titulares na ordem da formação, depois as 5 reservas: goleira, lateral, zagueira, meio-campista, atacante) saem **4 atletas daquela posição, de países diferentes**, e a pessoa escolhe uma. O **país** da escolhida (nas duas edições) sai dos sorteios seguintes, então o time tem 16 países diferentes. As opções aparecem em ordem alfabética, nunca por força. Fora de posição só acontece no banco (reserva de outro setor) ou em troca manual, com penalidade avisada em texto.
 - Ficha da atleta só com números do registro (jogos, minutos, gols, assistências, cartões, faltas, prêmios, fonte). **Nenhuma nota ou "overall" aparece.**
 - Motor: força interna por setor, gols por processo de Poisson minuto a minuto, árbitra fictícia com perfil (rigorosa, equilibrada, permissiva), faltas, amarelo, segundo amarelo, vermelho direto, pênalti, expulsão (time com uma a menos) e disputa de pênaltis no mata-mata.
 - Suspensões e banco: a reserva do mesmo setor entra sozinha; se não der, entra a de outro setor com penalidade. Troca manual antes de cada jogo.
 - Campanha de 7 jogos nos dois modos, com tabela do grupo, chaveamento (Copa 2027) e resumo final em texto para copiar.
-- Progresso salvo no próprio aparelho (localStorage). Nada sai do aparelho.
+- Sem "continuar de onde parei" (decisão de 16/12/2026): cada visita começa na abertura. O aparelho só guarda a preferência de animação (localStorage). Nada sai do aparelho.
 - Botão para desligar animações (respeita `prefers-reduced-motion`) e botão "pular" nas animações. A roleta troca no máximo 2,5 vezes por segundo.
 
 Ainda falta: dados oficiais de 2027, visual final em 8 bits, som, imagem de compartilhamento e página Sobre.
 
 ## Decisões registradas
 
-- **Montagem por posição (16/12/2026).** A atleta escolhida entra direto na posição dela: a primeira goleira é a titular, a segunda é a reserva e uma terceira não pode ser escolhida (vale para todas as posições, conforme a formação). Isso substitui a escolha manual de vaga e as 5 rodadas de banco separadas descritas no CLAUDE.md: titulares e reservas saem do mesmo sorteio. O sorteio só tira seleções com alguém que ainda caiba no time. O botão "escalar reservas automaticamente" aparece quando as 11 titulares estão escolhidas. Cada escolha é definitiva: não há botão para tirar uma atleta, para não dar para refazer o time até o ideal (a troca titular/reserva antes de cada jogo continua). Desde 16/12/2026 o sorteio da montagem também é automático, a pedido do Marcus (o sorteio da vaga da Copa continua com a roleta).
+- **Montagem por vaga com 4 opções (16/12/2026),** a pedido do Marcus, para caber melhor no celular: substitui o sorteio de seleção + edição. Para cada vaga saem 4 atletas da posição, de 4 países diferentes (sorteio uniforme entre os países disponíveis e, dentro do país, entre as atletas da posição nas duas edições). O país inteiro da atleta escolhida sai dos sorteios seguintes (há 36 países entre 2019 e 2023, para 16 vagas). Quantidade de opções: `OPCOES_POR_SORTEIO` em `js/escalacao.js`. Cada escolha é definitiva (a troca titular/reserva antes de cada jogo continua). O botão "escalar reservas automaticamente" aparece depois das 11 titulares.
 - **Nomes exibidos como estão nos dados (16/12/2026).** A troca provisória de vogais por números (ex.: "Marta" → "M4rt4") foi desligada a pedido do Marcus. A regra continua em `config/exibicao.json` (`trocar_letras_por_numeros: false`) e em `js/nomes.js`, caso se queira religar. **A dúvida jurídica sobre o uso dos nomes continua para a consulta com advogado.**
 - **Ordem dos dados reais (etapa 3):** começar só pela **Copa de 2023** e, se der certo, voltar edição por edição (2019, 2015...). O sorteio e a montagem já funcionam com uma única edição (testado em `scripts/testar-fluxo.js`).
 - **Torneio das Lendas desligado (16/12/2026),** a pedido do Marcus: a prioridade é o modo Copa 2027.
@@ -60,13 +60,13 @@ Ainda falta: dados oficiais de 2027, visual final em 8 bits, som, imagem de comp
 ## Pendências [INFORMAR]
 
 - **Regra de suspensão por cartões** (`config/motor.json`, bloco `suspensao`): hoje é provisória (vermelho suspende 1 jogo; 2 amarelos suspendem; amarelos zerados depois das quartas). Conferir no regulamento oficial da Copa 2027.
-- `data/copa2027.json` é de **teste**. Substituir pelos 8 grupos oficiais (sorteio da FIFA de 11/12/2026), repescagem e chaveamento, só com fonte oficial.
+- `data/copa2027.json`: os 8 grupos (sorteio de 11/12/2026) foram conferidos em três fontes que concordam (UEFA, theScore, CNN), porque as páginas da FIFA não abriram daqui; a FIFA confirma os grupos do Brasil e da Espanha e a repescagem. Falta o **chaveamento oficial do mata-mata** (hoje provisório; só se sabe que os grupos G e H se cruzam) e, depois de 06/03/2027, as vencedoras da repescagem. A força das adversárias vem da posição no ranking FIFA de 07/12/2026 (ESPN; top 10 conferido em outra fonte).
 - Licença do código e crédito dos dados (o CLAUDE.md sugere MIT).
 
 ## Próximas etapas
 
 1. ~~Protótipo jogável com dados fictícios~~ (esta etapa).
-2. Motor calibrado com o script de simulação em massa.
+2. ~~Motor calibrado~~ (16/12/2026): adversárias de 2027 na mesma régua dos elencos reais (`copa2027_forca` em `config/motor.json`) e dificuldade ajustada para título em cerca de 25% (fácil), 12% (normal) e 4% (difícil) com o time escolhido bem.
 3. Dados reais: **Copas de 2023 e 2019 feitas**; depois, edição por edição. A lista de convocadas da FIFA (nomes da camisa) ainda falta. Cada número com fonte; campo sem dado = `null`.
 4. Interface final em 8 bits, animações, tela de resultado e imagem de compartilhamento.
 5. Página Sobre e revisão ética e jurídica (incluindo os nomes das atletas).

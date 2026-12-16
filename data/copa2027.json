@@ -1,206 +1,259 @@
 {
-  "ficticio": true,
-  "aviso": "TESTE: grupos, repescagem, ranking e chaveamento INVENTADOS para o protótipo. Substituir pelos dados oficiais da FIFA (sorteio de 11/12/2026) na etapa 3.",
-  "fontes": [],
+  "ficticio": false,
+  "provisorio": true,
+  "aviso": "Grupos reais do sorteio de 11/12/2026 (Rio de Janeiro), conferidos em três fontes independentes que concordam; a página e a tabela oficiais da FIFA não abriram neste ambiente. Ordem dentro do grupo como publicada pela UEFA. Força das adversárias pela posição no ranking FIFA feminino de 07/12/2026. PROVISÓRIO: o chaveamento do mata-mata não tem fonte (só se sabe que os grupos G e H se cruzam); conferir com a tabela oficial da FIFA. Repescagem: jogos de 23/02 a 06/03/2027; registrar as vencedoras quando sair o resultado.",
+  "fontes": [
+    "UEFA, grupos do sorteio de 11/12/2026: https://www.uefa.com/womenseuropeanqualifiers/news/02ac-22485d522519-4714c8df7d64-1000--2027-women-s-world-cup-draw-european-teams-discover-group-/",
+    "theScore, grupos do sorteio: https://www.thescore.com/news/3679971/womens-world-cup-draw-uswnt-gets-sweden-again-canada-meets-italy",
+    "CNN (Ben Church) via KRDO, grupos do sorteio: https://krdo.com/news/2026/12/11/us-to-face-sweden-ireland-and-the-philippines-2027-womens-world-cup-full-draw-revealed/",
+    "FIFA, grupo do Brasil e grupo da Espanha (parcial): https://inside.fifa.com/tournament-organisation/media-releases/brazil-new-zealand-womens-world-cup-2027",
+    "FIFA, confrontos e datas da repescagem: https://inside.fifa.com/tournament-organisation/media-releases/womens-world-cup-brazil-2027-match-schedule-confirmed"
+  ],
+  "ranking": {
+    "data": "2026-12-07",
+    "campo": "posicao_ranking",
+    "fontes": [
+      "ESPN, top 50 e menções honrosas do ranking FIFA feminino de 07/12/2026: https://www.espn.com/soccer/story/_/id/47276683/fifa-womens-top-50-world-rankings",
+      "fifaworldcupnews.com, top 10 com pontos (confere a ordem): https://www.fifaworldcupnews.com/mens-womens-fifa-rankings-december-26/"
+    ]
+  },
   "repescagem": [
     {
       "vaga": "R1",
       "confronto": [
-        "Galvânia",
-        "Ilhéria"
+        "Áustria",
+        "El Salvador"
       ],
-      "grupo": "F"
+      "selecoes": [
+        {
+          "selecao": "AUT",
+          "nome": "Áustria",
+          "posicao_ranking": 23
+        },
+        {
+          "selecao": "SLV",
+          "nome": "El Salvador",
+          "posicao_ranking": 77
+        }
+      ],
+      "grupo": "A"
     },
     {
       "vaga": "R2",
       "confronto": [
-        "Solária",
-        "Dunávia"
+        "Venezuela",
+        "África do Sul"
       ],
-      "grupo": "C"
+      "selecoes": [
+        {
+          "selecao": "VEN",
+          "nome": "Venezuela",
+          "posicao_ranking": 42
+        },
+        {
+          "selecao": "RSA",
+          "nome": "África do Sul",
+          "posicao_ranking": 49
+        }
+      ],
+      "grupo": "D"
     },
     {
       "vaga": "R3",
       "confronto": [
-        "Xavéria",
-        "Cerúlea"
+        "Haiti",
+        "Gana"
       ],
-      "grupo": "A"
+      "selecoes": [
+        {
+          "selecao": "HAI",
+          "nome": "Haiti",
+          "posicao_ranking": 45
+        },
+        {
+          "selecao": "GHA",
+          "nome": "Gana",
+          "posicao_ranking": 55
+        }
+      ],
+      "grupo": "E"
     }
   ],
   "grupos": {
     "A": [
       {
-        "selecao": "JCR",
-        "nome": "Jacarandá",
-        "pontos_ranking": 1469
+        "selecao": "BRA",
+        "nome": "Brasil",
+        "posicao_ranking": 7
+      },
+      {
+        "selecao": "NZL",
+        "nome": "Nova Zelândia",
+        "posicao_ranking": 33
+      },
+      {
+        "selecao": "PRK",
+        "nome": "Coreia do Norte",
+        "posicao_ranking": 12
+      },
+      {
+        "vaga": "R1"
+      }
+    ],
+    "B": [
+      {
+        "selecao": "ENG",
+        "nome": "Inglaterra",
+        "posicao_ranking": 2
+      },
+      {
+        "selecao": "MAR",
+        "nome": "Marrocos",
+        "posicao_ranking": 65
+      },
+      {
+        "selecao": "COL",
+        "nome": "Colômbia",
+        "posicao_ranking": 22
+      },
+      {
+        "selecao": "DEN",
+        "nome": "Dinamarca",
+        "posicao_ranking": 11
+      }
+    ],
+    "C": [
+      {
+        "selecao": "ESP",
+        "nome": "Espanha",
+        "posicao_ranking": 1
+      },
+      {
+        "selecao": "AUS",
+        "nome": "Austrália",
+        "posicao_ranking": 15
+      },
+      {
+        "selecao": "MWI",
+        "nome": "Malawi",
+        "posicao_ranking": 99
+      },
+      {
+        "selecao": "ARG",
+        "nome": "Argentina",
+        "posicao_ranking": 29
+      }
+    ],
+    "D": [
+      {
+        "selecao": "CAN",
+        "nome": "Canadá",
+        "posicao_ranking": 8
+      },
+      {
+        "selecao": "CHN",
+        "nome": "China",
+        "posicao_ranking": 19
+      },
+      {
+        "selecao": "ITA",
+        "nome": "Itália",
+        "posicao_ranking": 14
+      },
+      {
+        "vaga": "R2"
+      }
+    ],
+    "E": [
+      {
+        "selecao": "GER",
+        "nome": "Alemanha",
+        "posicao_ranking": 3
       },
       {
         "vaga": "R3"
       },
       {
-        "selecao": "PRD",
-        "nome": "Pradária",
-        "pontos_ranking": 1746
+        "selecao": "KOR",
+        "nome": "Coreia do Sul",
+        "posicao_ranking": 20
       },
       {
-        "selecao": "KRM",
-        "nome": "Karmélia",
-        "pontos_ranking": 1611
-      }
-    ],
-    "B": [
-      {
-        "selecao": "BRL",
-        "nome": "Borélia",
-        "pontos_ranking": 1593
-      },
-      {
-        "selecao": "OPL",
-        "nome": "Opalina",
-        "pontos_ranking": 1924
-      },
-      {
-        "selecao": "JDR",
-        "nome": "Jadeira",
-        "pontos_ranking": 1525
-      },
-      {
-        "selecao": "STL",
-        "nome": "Estelária",
-        "pontos_ranking": 1520
-      }
-    ],
-    "C": [
-      {
-        "selecao": "RVL",
-        "nome": "Revélia",
-        "pontos_ranking": 1735
-      },
-      {
-        "vaga": "R2"
-      },
-      {
-        "selecao": "NVR",
-        "nome": "Nevária",
-        "pontos_ranking": 1622
-      },
-      {
-        "selecao": "CLM",
-        "nome": "Calmária",
-        "pontos_ranking": 1751
-      }
-    ],
-    "D": [
-      {
-        "selecao": "MNT",
-        "nome": "Montávia",
-        "pontos_ranking": 1530
-      },
-      {
-        "selecao": "ARV",
-        "nome": "Arvoredo",
-        "pontos_ranking": 1869
-      },
-      {
-        "selecao": "VNT",
-        "nome": "Ventúria",
-        "pontos_ranking": 1636
-      },
-      {
-        "selecao": "ZFR",
-        "nome": "Zefíria",
-        "pontos_ranking": 1895
-      }
-    ],
-    "E": [
-      {
-        "selecao": "UMB",
-        "nome": "Umbrália",
-        "pontos_ranking": 1632
-      },
-      {
-        "selecao": "BRM",
-        "nome": "Brumária",
-        "pontos_ranking": 1521
-      },
-      {
-        "selecao": "HRT",
-        "nome": "Hortênsia",
-        "pontos_ranking": 1728
-      },
-      {
-        "selecao": "ESM",
-        "nome": "Esmérya",
-        "pontos_ranking": 1812
+        "selecao": "NOR",
+        "nome": "Noruega",
+        "posicao_ranking": 13
       }
     ],
     "F": [
       {
-        "vaga": "R1"
+        "selecao": "FRA",
+        "nome": "França",
+        "posicao_ranking": 6
       },
       {
-        "selecao": "FRQ",
-        "nome": "Faráquia",
-        "pontos_ranking": 1772
+        "selecao": "ISL",
+        "nome": "Islândia",
+        "posicao_ranking": 16
       },
       {
-        "selecao": "NRT",
-        "nome": "Nortúria",
-        "pontos_ranking": 2094
+        "selecao": "CMR",
+        "nome": "Camarões",
+        "posicao_ranking": 60
       },
       {
-        "selecao": "QRT",
-        "nome": "Quartzina",
-        "pontos_ranking": 1782
+        "selecao": "JAM",
+        "nome": "Jamaica",
+        "posicao_ranking": 35
       }
     ],
     "G": [
       {
-        "selecao": "LMN",
-        "nome": "Lumenor",
-        "pontos_ranking": 1637
+        "selecao": "JPN",
+        "nome": "Japão",
+        "posicao_ranking": 5
       },
       {
-        "selecao": "RBN",
-        "nome": "Rubínia",
-        "pontos_ranking": 2068
+        "selecao": "MEX",
+        "nome": "México",
+        "posicao_ranking": 28
       },
       {
-        "selecao": "TLS",
-        "nome": "Tálassa",
-        "pontos_ranking": 1832
+        "selecao": "NED",
+        "nome": "Países Baixos",
+        "posicao_ranking": 9
       },
       {
-        "selecao": "FLR",
-        "nome": "Florânia",
-        "pontos_ranking": 1471
+        "selecao": "ALG",
+        "nome": "Argélia",
+        "posicao_ranking": 73
       }
     ],
     "H": [
       {
-        "selecao": "LZR",
-        "nome": "Lazúria",
-        "pontos_ranking": 1581
+        "selecao": "USA",
+        "nome": "Estados Unidos",
+        "posicao_ranking": 4
       },
       {
-        "selecao": "QLN",
-        "nome": "Quelônia",
-        "pontos_ranking": 1604
+        "selecao": "PHI",
+        "nome": "Filipinas",
+        "posicao_ranking": 39
       },
       {
-        "selecao": "GRN",
-        "nome": "Granítia",
-        "pontos_ranking": 1907
+        "selecao": "IRL",
+        "nome": "Irlanda",
+        "posicao_ranking": 17
       },
       {
-        "selecao": "ISL",
-        "nome": "Isolda",
-        "pontos_ranking": 1793
+        "selecao": "SWE",
+        "nome": "Suécia",
+        "posicao_ranking": 10
       }
     ]
   },
   "mata_mata": {
+    "_sobre": "PROVISÓRIO, sem fonte: chaveamento de teste herdado do protótipo. Só a ligação entre os grupos G e H (1G x 2H, 1H x 2G) aparece em fonte (theScore). Conferir na tabela oficial da FIFA.",
+    "provisorio": true,
     "oitavas": [
       [
         "1A",

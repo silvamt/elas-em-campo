@@ -4,9 +4,9 @@
 
 import { criarRng, sementeAleatoria } from './aleatorio.js';
 import { indexarDados, fichaAtleta } from './dados.js';
-import { descreverAdequacao, POSICOES } from './motor.js';
+import { descreverAdequacao } from './motor.js';
 import {
-  FORMACOES, NOMES_POSICAO, criarMontagem, etapaMontagem, atletasDoElenco, garantirSorteio as garantirSorteioMontagem,
+  FORMACOES, NOMES_POSICAO, criarMontagem, etapaMontagem, opcoesDoSorteio, proximaVaga, garantirSorteio as garantirSorteioMontagem,
   vagasDaFormacao, escolherAtleta, escalarReservasAutomaticamente,
   escalacaoDoJogo, trocarTitularReserva
 } from './escalacao.js';
@@ -34,9 +34,10 @@ const nome = (id) => nomeExibicao(dados.atleta[id].nome_esportivo);
 const valor = (v) => (v == null ? 'sem dado' : v);
 const chavesConfig = (obj) => Object.keys(obj).filter((k) => !k.startsWith('_'));
 
+// Só a preferência de animação fica no aparelho: não há mais "continuar de
+// onde parei" (decisão do Marcus, 16/12/2026).
 function guardar() {
-  estado.rngEstado = rng.estado();
-  salvar(estado);
+  salvar({ animacoes: estado.animacoes });
 }
 
 function ir(tela) {
@@ -100,11 +101,10 @@ function desenhar() {
 const MODO_LENDAS_LIGADO = false;
 
 function abertura() {
-  const salvo = carregar();
-  const temProgresso = salvo && salvo.tela && salvo.tela !== 'abertura' && salvo.versao === 1;
+  // Sem o botão "Continuar de onde parei" (pedido do Marcus, 16/12/2026):
+  // cada visita começa na abertura. O aparelho só guarda a preferência de animação.
   return `${cabecalho(esc(t('titulo')), `<p>${esc(t('subtitulo'))}</p>`)}
   <section class="modos" aria-label="Escolha o modo">
-    ${temProgresso ? `<button class="botao destaque" data-acao="continuar">${esc(t('continuar'))}</button>` : ''}
     <button class="botao modo principal" data-acao="modo" data-valor="copa2027">
       <span class="modo-nome">${esc(t('modo_copa'))}</span>
       <span class="modo-desc">${esc(t('modo_copa_desc'))}</span>
@@ -182,17 +182,6 @@ function fichaHtml(id) {
   </dl>`;
 }
 
-// Ordem da lista na montagem (pedido do Marcus, 16/12/2026): agrupada por
-// posição, da goleira ao ataque, e em ordem alfabética dentro de cada grupo.
-// Nunca ordenar por força: ela é interna e não aparece na interface.
-const PLURAL_POSICAO = { GOL: 'Goleiras', LAT: 'Laterais', ZAG: 'Zagueiras', MEI: 'Meio-campistas', ATA: 'Atacantes' };
-function porPosicao(lista) {
-  return POSICOES.map((pos) => [pos, lista
-    .filter((a) => a.posicao === pos)
-    .sort((x, y) => x.nome_esportivo.localeCompare(y.nome_esportivo, 'pt-BR'))])
-    .filter(([, grupo]) => grupo.length);
-}
-
 function montagem() {
   const m = estado.montagem;
   const etapa = etapaMontagem(m);
@@ -202,28 +191,22 @@ function montagem() {
     <button class="botao destaque" data-acao="iniciar-campanha">Começar a campanha</button>`;
   }
   const progresso = `Titulares ${etapa.titulares.feitas} de ${etapa.titulares.total} · reservas ${etapa.reservas.feitas} de ${etapa.reservas.total}`;
-  const todas = atletasDoElenco(dados, m.sorteio, m);
-  // Só aparece quem pode ser escolhida; as outras ficam fora da lista.
-  const lista = todas.filter((a) => a.disponivel);
-  const cheias = [...new Set(todas.filter((a) => a.motivo === 'posicao_cheia').map((a) => NOMES_POSICAO[a.posicao].toLowerCase()))];
-  const usadas = todas.filter((a) => a.motivo === 'usada').length;
-  const escondidas = [
-    cheias.length ? `posições já completas no seu time: ${cheias.join(', ')}` : '',
-    usadas ? `${usadas} já no seu time` : ''
-  ].filter(Boolean).join('; ');
-  const corpo = `<p class="sorteado">Saiu: <strong>${esc(nomeElenco(m.sorteio))}</strong>${marcaFicticio()}</p>
-    <p class="nota">Escolha uma atleta: ela entra na posição dela, primeiro como titular e depois como reserva. Depois de cada escolha sai outra seleção.</p>
-    ${escondidas ? `<p class="nota">Fora da lista (${esc(escondidas)}).</p>` : ''}
-    ${porPosicao(lista).map(([pos, grupo]) => `<h3 class="grupo-posicao">${esc(PLURAL_POSICAO[pos])}</h3>
-    <ul class="atletas">${grupo.map((a) => `<li class="atleta">
+  // Sorteio por vaga: 4 atletas da posição, de países diferentes; o país da
+  // escolhida sai dos sorteios seguintes. Ordem alfabética, nunca por força.
+  const vaga = proximaVaga(m);
+  const opcoes = opcoesDoSorteio(dados, m).sort((x, y) => x.nome_esportivo.localeCompare(y.nome_esportivo, 'pt-BR'));
+  const tipoVaga = vaga.tipo === 'titular' ? 'titular' : 'reserva';
+  const corpo = `<p class="sorteado">Vaga: <strong>${esc(NOMES_POSICAO[vaga.posicao])}</strong> (${tipoVaga})${marcaFicticio()}</p>
+    <p class="nota">Escolha uma das atletas sorteadas. O país dela sai dos próximos sorteios.</p>
+    <ul class="atletas">${opcoes.map((a) => `<li class="atleta">
         <div class="atleta-linha">
           <span class="atleta-nome">${esc(nomeExibicao(a.nome_esportivo))}</span>
-          <span class="pos">${esc(NOMES_POSICAO[a.posicao])}</span>
+          <span class="pos">${esc(nomeElenco(a.elenco))}</span>
         </div>
         <p class="resumo-atleta">${esc(valor(a.jogos))} jogos · ${esc(valor(a.gols))} gols · ${esc(valor(a.amarelos))} amarelos</p>
         <details><summary>Ver ficha</summary>${fichaHtml(a.id)}</details>
-        <button class="botao escolher" data-acao="escolher" data-valor="${esc(a.id)}">Escolher (entra como ${a.destino.tipo === 'titular' ? 'titular' : 'reserva'})</button>
-      </li>`).join('')}</ul>`).join('')}`;
+        <button class="botao escolher" data-acao="escolher" data-valor="${esc(a.id)}">Escolher</button>
+      </li>`).join('')}</ul>`;
   const atalho = etapa.titulares.feitas === etapa.titulares.total
     ? '<button class="botao secundario" data-acao="auto-reservas">Escalar reservas automaticamente</button>' : '';
   return `${cabecalho('Monte seu time', `<p class="progresso" aria-live="polite">${esc(progresso)}</p>`)}
@@ -480,14 +463,6 @@ function novoEstado(modo) {
 
 const acoes = {
   modo(v) { rng = criarRng(sementeAleatoria()); estado = novoEstado(v); ir('config'); },
-  continuar() {
-    estado = carregar();
-    rng = criarRng(sementeAleatoria());
-    if (estado.rngEstado != null) rng.restaurar(estado.rngEstado);
-    if (estado.tela === 'partida') estado.partidaCompleta = true;
-    if (estado.tela === 'montagem') { garantirSorteio(); guardar(); }
-    desenhar();
-  },
   animacoes() {
     const ligar = !animacoesLigadas();
     estado = estado ?? { tela: 'abertura' };
@@ -568,9 +543,9 @@ async function iniciar() {
     copa = cp;
     configurarNomes(exib);
     dados = indexarDados(atletas, selecoes, config);
-    if (dados.ficticio || copa.ficticio) {
+    if (dados.ficticio || copa.ficticio || copa.provisorio) {
       const aviso = document.getElementById('aviso-ficticio');
-      aviso.textContent = t(dados.ficticio ? 'aviso_ficticio' : 'aviso_copa_teste');
+      aviso.textContent = t(dados.ficticio ? 'aviso_ficticio' : (copa.ficticio ? 'aviso_copa_teste' : 'aviso_copa_provisorio'));
       aviso.hidden = false;
     }
     rng = criarRng(sementeAleatoria());

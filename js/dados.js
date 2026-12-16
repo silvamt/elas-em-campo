@@ -5,7 +5,7 @@ import { forcaAtleta, mediasPorEdicao, propensaoCartao } from './motor.js';
 
 /**
  * atletasJson e selecoesJson: conteúdo de data/atletas.json e data/selecoes.json.
- * Devolve { elencos, listaElencos, atleta, forca, propensao, copasDaPessoa, ficticio }.
+ * Devolve { elencos, listaElencos, atleta, atletas, forca, propensao, copasDaPessoa, ficticio }.
  */
 export function indexarDados(atletasJson, selecoesJson, config) {
   const atletas = atletasJson.registros;
@@ -37,6 +37,7 @@ export function indexarDados(atletasJson, selecoesJson, config) {
     elencos,
     listaElencos: Object.values(elencos),
     atleta,
+    atletas: Object.values(atleta), // lista, para o sorteio por vaga da montagem
     forca,
     propensao,
     copasDaPessoa,

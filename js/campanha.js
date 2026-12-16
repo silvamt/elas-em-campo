@@ -18,13 +18,44 @@ const RODADAS = [[[0, 1], [2, 3]], [[0, 2], [1, 3]], [[0, 3], [1, 2]]];
 // Força de equipe das seleções controladas pelo computador
 // ---------------------------------------------------------------------------
 
-/** Força de equipe de 2027 a partir dos pontos do ranking (no protótipo, fictício). */
-export function forcaPorRanking(pontos, todosPontos, config) {
+/**
+ * Faixa de força das adversárias de 2027. Com "escala": "elencos", a faixa
+ * segue os elencos reais do jogo: a mais fraca de 2027 fica no percentil
+ * percentil_minimo das seleções históricas e a mais forte no percentil
+ * percentil_maximo. Assim, ranking e atletas ficam na mesma régua.
+ * Sem essa opção, usa forca_minima e forca_maxima fixas.
+ */
+const cacheEscala = new WeakMap();
+export function escalaCopa2027(dados, config) {
   const c = config.copa2027_forca;
-  const min = Math.min(...todosPontos);
-  const max = Math.max(...todosPontos);
-  if (max === min) return (c.forca_minima + c.forca_maxima) / 2;
-  return c.forca_minima + (c.forca_maxima - c.forca_minima) * (pontos - min) / (max - min);
+  if (c.escala !== 'elencos' || !dados) return { minima: c.forca_minima, maxima: c.forca_maxima };
+  if (cacheEscala.has(dados)) return cacheEscala.get(dados);
+  const forcas = dados.listaElencos.map((e) => forcaElenco(dados, e.id, config)).sort((a, b) => a - b);
+  const em = (p) => forcas[Math.round(p * (forcas.length - 1))];
+  const escala = { minima: em(c.percentil_minimo), maxima: em(c.percentil_maximo) };
+  cacheEscala.set(dados, escala);
+  return escala;
+}
+
+/**
+ * Força de equipe de 2027 a partir do ranking FIFA feminino.
+ * Com posicao_ranking (dado real): escala logarítmica da posição, porque a
+ * diferença entre a 1ª e a 10ª pesa mais que entre a 60ª e a 70ª.
+ * Com pontos_ranking (dados fictícios antigos): linear nos pontos.
+ * referencia: todas as seleções de 2027 com ranking, para fixar os extremos.
+ */
+export function forcaPorRanking(time, referencia, escala) {
+  const amplitude = escala.maxima - escala.minima;
+  if (time.posicao_ranking != null) {
+    const pos = referencia.map((t) => t.posicao_ranking).filter((p) => p != null);
+    const [lo, hi] = [Math.log(Math.min(...pos)), Math.log(Math.max(...pos))];
+    if (hi === lo) return escala.minima + amplitude / 2;
+    return escala.maxima - amplitude * (Math.log(time.posicao_ranking) - lo) / (hi - lo);
+  }
+  const pts = referencia.map((t) => t.pontos_ranking).filter((p) => p != null);
+  const [min, max] = [Math.min(...pts), Math.max(...pts)];
+  if (max === min) return escala.minima + amplitude / 2;
+  return escala.minima + amplitude * (time.pontos_ranking - min) / (max - min);
 }
 
 /** Força de equipe de um elenco histórico, a partir das próprias atletas. */
@@ -64,15 +95,25 @@ export function criarCampanha({ modo, dificuldade, estilo, montagem, dados, copa
   if (modo === 'copa2027') {
     const vaga = sortearVaga(copa, rng);
     c.vaga = { vaga: vaga.vaga, grupo: vaga.grupo, confronto: vaga.confronto };
-    const todosPontos = Object.values(copa.grupos).flat().filter((t) => t.pontos_ranking != null).map((t) => t.pontos_ranking);
+    // Referência do ranking: as seleções dos grupos e as da repescagem.
+    const referencia = [
+      ...Object.values(copa.grupos).flat().filter((t) => !t.vaga),
+      ...copa.repescagem.flatMap((r) => r.selecoes ?? [])
+    ];
+    const escala = escalaCopa2027(dados, config);
     for (const [letra, times] of Object.entries(copa.grupos)) {
       const lista = times.map((t) => {
         if (t.vaga === vaga.vaga) return usuario;
         if (t.vaga) {
-          // Outra vaga da repescagem: entra como seleção genérica de força média-baixa.
-          return { id: t.vaga, nome: `Vencedora ${copa.repescagem.find((r) => r.vaga === t.vaga).confronto.join('/')}`, forca: config.copa2027_forca.forca_minima + 4 };
+          // Outra vaga da repescagem: força média das duas seleções do confronto
+          // (ou, sem ranking delas, um pouco acima da mínima).
+          const r = copa.repescagem.find((x) => x.vaga === t.vaga);
+          const forca = r.selecoes?.length
+            ? r.selecoes.reduce((s, x) => s + forcaPorRanking(x, referencia, escala), 0) / r.selecoes.length
+            : escala.minima + config.copa2027_forca.bonus_repescagem;
+          return { id: t.vaga, nome: `Vencedora ${r.confronto.join('/')}`, forca };
         }
-        return { id: t.selecao, nome: t.nome, forca: forcaPorRanking(t.pontos_ranking, todosPontos, config) };
+        return { id: t.selecao, nome: t.nome, forca: forcaPorRanking(t, referencia, escala) };
       });
       if (letra === vaga.grupo) c.grupo = { letra, times: lista };
       else c.outrosGrupos[letra] = lista;

@@ -1,8 +1,7 @@
-// Sorteios do jogo: seleção + edição (montagem), árbitra, vaga da repescagem
+// Sorteios do jogo: árbitra, vaga da repescagem
 // e adversárias do Torneio das Lendas.
 
 import { escolher, escolherPonderado, embaralhar } from './aleatorio.js';
-export { sortearElenco } from './escalacao.js';
 
 // Sílabas para nomes INVENTADOS de árbitras (nunca nomes de árbitras reais).
 const SIL = ['an', 'be', 'ci', 'da', 'el', 'fi', 'ga', 'he', 'il', 'jo', 'ka', 'le', 'mi', 'no', 'or', 'pa', 'ri', 'sa', 'tu', 'vi', 'ya', 'ze'];

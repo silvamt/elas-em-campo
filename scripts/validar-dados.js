@@ -102,7 +102,7 @@ for (const [l, times] of Object.entries(copa.grupos ?? {})) {
     if (!t.selecao || !t.nome) erro(`copa2027 grupo ${l}: seleção sem código ou nome.`);
     if (selecoes2027.has(t.selecao)) erro(`copa2027: ${t.selecao} em mais de um grupo.`);
     selecoes2027.add(t.selecao);
-    if (typeof t.pontos_ranking !== 'number') erro(`copa2027 ${t.selecao}: sem pontos do ranking.`);
+    if (typeof t.posicao_ranking !== 'number' && typeof t.pontos_ranking !== 'number') erro(`copa2027 ${t.selecao}: sem posição nem pontos do ranking.`);
   }
 }
 if ((copa.repescagem ?? []).length !== 3) erro('copa2027: esperava 3 vagas de repescagem.');
@@ -110,6 +110,7 @@ for (const r of copa.repescagem ?? []) {
   if (!vagasNosGrupos.includes(r.vaga)) erro(`copa2027: vaga ${r.vaga} não aparece em nenhum grupo.`);
   if (!letras.includes(r.grupo) || !copa.grupos[r.grupo].some((t) => t.vaga === r.vaga)) erro(`copa2027: vaga ${r.vaga} indica o grupo ${r.grupo}, mas não está nele.`);
   if (!Array.isArray(r.confronto) || r.confronto.length !== 2) erro(`copa2027: vaga ${r.vaga} sem confronto de 2 seleções.`);
+  for (const x of r.selecoes ?? []) if (selecoes2027.has(x.selecao)) erro(`copa2027: ${x.selecao} está num grupo e também na repescagem.`);
 }
 const mm = copa.mata_mata ?? {};
 const tamanhos = { oitavas: 8, quartas: 4, semifinal: 2, final: 1 };
@@ -117,6 +118,8 @@ for (const [f, n] of Object.entries(tamanhos)) if ((mm[f] ?? []).length !== n) e
 const posicoesOitavas = (mm.oitavas ?? []).flat();
 for (const l of letras) for (const p of ['1', '2']) if (!posicoesOitavas.includes(p + l)) erro(`copa2027: ${p}${l} fora das oitavas.`);
 fontesValidas(copa, 'copa2027');
+if (copa.ranking) fontesValidas(copa.ranking, 'copa2027 ranking');
+if (copa.provisorio || copa.mata_mata?.provisorio) avisos.push('copa2027: chaveamento do mata-mata provisório, sem fonte oficial.');
 
 // ---------- relatório ----------
 const ficticios = atletas.filter((a) => a.ficticio).length + selecoes.filter((s) => s.ficticio).length + (copa.ficticio ? 1 : 0);

@@ -32,11 +32,7 @@ export function criarMontagem(formacao) {
   return { formacao, titulares, reservas: { GOL: null, LAT: null, ZAG: null, MEI: null, ATA: null }, sorteio: null };
 }
 
-/**
- * Em que ponto a montagem está. Cada atleta escolhida vai para a posição dela:
- * primeiro como titular e, com as vagas de titular dessa posição cheias, como
- * reserva do setor. Não há fases separadas para titulares e banco.
- */
+/** Em que ponto a montagem está (titulares primeiro, depois o banco). */
 export function etapaMontagem(m) {
   const vagas = Object.keys(m.titulares);
   const titulares = vagas.filter((v) => m.titulares[v]).length;
@@ -71,58 +67,99 @@ export function vagasLivres(m) {
 }
 
 /**
- * Para onde uma atleta iria se fosse escolhida agora: a primeira vaga livre de
- * titular na posição dela; senão, a reserva do setor; senão, nenhum lugar (null).
+ * Montagem por vaga (pedido do Marcus, 16/12/2026): para cada vaga sorteiam-se
+ * OPCOES_POR_SORTEIO atletas da posição, cada uma de um país diferente, e a
+ * pessoa escolhe uma. O país da atleta escolhida sai dos sorteios seguintes
+ * (o país inteiro, nas duas edições), para o time ficar misturado.
+ * Ordem das vagas: titulares na ordem da formação, depois o banco.
+ */
+export const OPCOES_POR_SORTEIO = 4;
+
+/** Próxima vaga a preencher, ou null com o time completo. */
+export function proximaVaga(m) {
+  const livre = vagasLivres(m)[0];
+  if (livre) return { tipo: 'titular', vaga: livre.id, posicao: livre.posicao };
+  const setor = SETORES_BANCO.find((s) => !m.reservas[s]);
+  return setor ? { tipo: 'reserva', setor, posicao: setor } : null;
+}
+
+/** Países (código da seleção) de onde já saiu alguma atleta do time. */
+export function paisesUsados(m, dados) {
+  return new Set(escolhidas(m).map((id) => dados.atleta[id].selecao));
+}
+
+/**
+ * Para onde uma atleta iria se fosse escolhida agora: a vaga da vez, se ela é
+ * da posição dessa vaga; senão, nenhum lugar (null).
  */
 export function destinoDaAtleta(m, atleta) {
-  const vaga = vagasLivres(m).find((v) => v.posicao === atleta.posicao);
-  if (vaga) return { tipo: 'titular', vaga: vaga.id, posicao: atleta.posicao };
-  if (!m.reservas[atleta.posicao]) return { tipo: 'reserva', setor: atleta.posicao, posicao: atleta.posicao };
-  return null;
+  const v = proximaVaga(m);
+  if (!v || v.posicao !== atleta.posicao) return null;
+  return v;
+}
+
+/** Atletas que podem sair no sorteio da vaga da vez. */
+export function candidatasDaVaga(dados, m) {
+  const v = proximaVaga(m);
+  if (!v) return [];
+  const pessoas = pessoasUsadas(m, dados);
+  const paises = paisesUsados(m, dados);
+  return dados.atletas.filter((a) => a.posicao === v.posicao && !pessoas.has(a.pessoa_id) && !paises.has(a.selecao));
 }
 
 /**
- * Atletas de um elenco, cada uma com o destino que teria e se pode ser escolhida.
- * motivo: 'usada' (mesma pessoa já está no time, em qualquer edição) ou
- * 'posicao_cheia' (titular e reserva dessa posição já escolhidas).
+ * Sorteia as opções da vaga da vez: países diferentes, uma atleta de cada
+ * (qualquer edição). Guarda em m.sorteio = { vaga, posicao, opcoes: [ids] }.
+ * A força interna não entra no sorteio.
  */
-export function atletasDoElenco(dados, idElenco, m) {
-  const usadas = pessoasUsadas(m, dados);
-  return dados.elencos[idElenco].atletas.map((a) => {
-    const destino = destinoDaAtleta(m, a);
-    const motivo = usadas.has(a.pessoa_id) ? 'usada' : (destino ? null : 'posicao_cheia');
-    return { ...a, destino, motivo, disponivel: !motivo };
-  });
+export function sortearOpcoes(dados, m, rng, quantidade = OPCOES_POR_SORTEIO) {
+  const v = proximaVaga(m);
+  const porPais = new Map();
+  for (const a of candidatasDaVaga(dados, m)) {
+    if (!porPais.has(a.selecao)) porPais.set(a.selecao, []);
+    porPais.get(a.selecao).push(a);
+  }
+  if (!porPais.size) throw new Error(`Nenhuma atleta disponível para a vaga de ${NOMES_POSICAO[v.posicao]}.`);
+  const paises = [...porPais.keys()];
+  const opcoes = [];
+  while (opcoes.length < quantidade && paises.length) {
+    const pais = paises.splice(Math.floor(rng() * paises.length), 1)[0];
+    opcoes.push(escolher(rng, porPais.get(pais)).id);
+  }
+  m.sorteio = { vaga: v.tipo === 'titular' ? v.vaga : `banco-${v.setor}`, posicao: v.posicao, opcoes };
+  return m.sorteio;
 }
 
-/** Sorteia seleção + edição. Só sorteia elencos com alguém que ainda cabe no time. */
-export function sortearElenco(dados, m, rng) {
-  const candidatos = dados.listaElencos.filter((e) => atletasDoElenco(dados, e.id, m).some((a) => a.disponivel));
-  if (!candidatos.length) throw new Error('Nenhum elenco tem atleta que caiba no time.');
-  const e = escolher(rng, candidatos);
-  m.sorteio = e.id;
-  return e;
-}
+/** Chave da vaga da vez, no mesmo formato de m.sorteio.vaga. */
+function chaveDaVaga(v) { return v.tipo === 'titular' ? v.vaga : `banco-${v.setor}`; }
 
 /**
- * O sorteio da montagem é automático: se falta elenco sorteado (início ou
- * depois de cada escolha) ou se ninguém do elenco atual cabe mais no time,
- * sorteia outro. Time completo: não sorteia.
+ * O sorteio é automático: ao entrar na tela e depois de cada escolha sai um
+ * novo sorteio para a vaga da vez. Time completo: não sorteia.
+ * Um sorteio salvo (formato antigo ou de outra vaga) é refeito.
  * Devolve true quando sorteou.
  */
 export function garantirSorteio(dados, m, rng) {
-  if (etapaMontagem(m).tipo === 'completa') { m.sorteio = null; return false; }
-  if (m.sorteio && atletasDoElenco(dados, m.sorteio, m).some((a) => a.disponivel)) return false;
-  sortearElenco(dados, m, rng);
+  const v = proximaVaga(m);
+  if (!v) { m.sorteio = null; return false; }
+  const s = m.sorteio;
+  if (s && typeof s === 'object' && s.vaga === chaveDaVaga(v) && s.opcoes?.length) return false;
+  sortearOpcoes(dados, m, rng);
   return true;
 }
 
-/** Coloca a atleta no destino dela (titular da posição ou reserva do setor). */
+/** Opções do sorteio atual, com os dados de cada atleta. */
+export function opcoesDoSorteio(dados, m) {
+  return (m.sorteio?.opcoes ?? []).map((id) => dados.atleta[id]);
+}
+
+/** Coloca a atleta escolhida na vaga da vez. Só aceita uma das opções sorteadas. */
 export function escolherAtleta(dados, m, idAtleta) {
   const a = dados.atleta[idAtleta];
+  if (!m.sorteio?.opcoes?.includes(idAtleta)) throw new Error('Essa atleta não está no sorteio desta vaga.');
   if (pessoasUsadas(m, dados).has(a.pessoa_id)) throw new Error('Atleta já está no time.');
   const destino = destinoDaAtleta(m, a);
-  if (!destino) throw new Error('Titular e reserva dessa posição já foram escolhidas.');
+  if (!destino) throw new Error('Essa atleta não é da posição desta vaga.');
   if (destino.tipo === 'titular') m.titulares[destino.vaga] = idAtleta;
   else m.reservas[destino.setor] = idAtleta;
   m.sorteio = null;
@@ -130,16 +167,13 @@ export function escolherAtleta(dados, m, idAtleta) {
 }
 
 /**
- * Escolha automática dentro do elenco sorteado (botão de escalar reservas e
- * script de simulação). Usa a força interna sem exibi-la e prefere preencher
- * vagas de titular. somenteReservas: só considera quem iria para o banco.
+ * Escolha automática entre as opções sorteadas (botão de escalar reservas e
+ * script de simulação). Usa a força interna sem exibi-la.
  */
-export function escolhaAutomatica(dados, m, somenteReservas = false) {
+export function escolhaAutomatica(dados, m) {
   let melhor = null;
-  for (const a of atletasDoElenco(dados, m.sorteio, m)) {
-    if (!a.disponivel || (somenteReservas && a.destino.tipo !== 'reserva')) continue;
-    const valor = dados.forca[a.id] * (a.destino.tipo === 'titular' ? 1 : 0.5);
-    if (!melhor || valor > melhor.valor) melhor = { atleta: a, valor };
+  for (const a of opcoesDoSorteio(dados, m)) {
+    if (!melhor || dados.forca[a.id] > dados.forca[melhor.id]) melhor = a;
   }
   return melhor;
 }
@@ -147,17 +181,17 @@ export function escolhaAutomatica(dados, m, somenteReservas = false) {
 /** Completa automaticamente as reservas que faltam (só depois das 11 titulares). */
 export function escalarReservasAutomaticamente(dados, m, rng) {
   if (vagasLivres(m).length) throw new Error('Escolha as titulares antes.');
-  while (etapaMontagem(m).tipo !== 'completa') {
-    if (!m.sorteio || !escolhaAutomatica(dados, m, true)) sortearElenco(dados, m, rng);
-    escolherAtleta(dados, m, escolhaAutomatica(dados, m, true).atleta.id);
+  while (proximaVaga(m)) {
+    garantirSorteio(dados, m, rng);
+    escolherAtleta(dados, m, escolhaAutomatica(dados, m).id);
   }
 }
 
 /** Completa toda a montagem automaticamente (script de simulação). */
 export function montarAutomaticamente(dados, m, rng) {
-  while (etapaMontagem(m).tipo !== 'completa') {
-    sortearElenco(dados, m, rng);
-    escolherAtleta(dados, m, escolhaAutomatica(dados, m).atleta.id);
+  while (proximaVaga(m)) {
+    garantirSorteio(dados, m, rng);
+    escolherAtleta(dados, m, escolhaAutomatica(dados, m).id);
   }
 }
 

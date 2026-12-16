@@ -8,7 +8,7 @@ import { lerJson } from './carregar-node.js';
 import { criarRng, escolher } from '../js/aleatorio.js';
 import { indexarDados } from '../js/dados.js';
 import {
-  FORMACOES, criarMontagem, etapaMontagem, garantirSorteio, atletasDoElenco, vagasLivres,
+  FORMACOES, criarMontagem, etapaMontagem, garantirSorteio, opcoesDoSorteio, proximaVaga, paisesUsados, OPCOES_POR_SORTEIO, vagasLivres,
   escolherAtleta, escalarReservasAutomaticamente, escolhidas, elencosUsados, vagasDaFormacao,
   escalacaoDoJogo, trocarTitularReserva
 } from '../js/escalacao.js';
@@ -25,40 +25,44 @@ const rng = criarRng(777);
 let falhas = 0;
 const falhar = (m) => { falhas++; if (falhas <= 20) console.log('FALHA:', m); };
 
-// Faz o que a tela faz depois de cada toque: garante um elenco já sorteado e
-// confere que ele tem alguém que cabe (a pessoa nunca vê uma lista vazia).
+// Faz o que a tela faz depois de cada toque: garante o sorteio da vaga da vez
+// e confere as opções (posição certa, países diferentes, nenhum país já usado).
 function depoisDoToque(d, m) {
   garantirSorteio(d, m, rng);
-  if (etapaMontagem(m).tipo === 'completa') {
-    if (m.sorteio) falhar('time completo com elenco sorteado');
+  const v = proximaVaga(m);
+  if (!v) {
+    if (m.sorteio) falhar('time completo com sorteio');
     return;
   }
-  if (!m.sorteio) falhar('montagem sem elenco sorteado');
-  else if (!atletasDoElenco(d, m.sorteio, m).some((a) => a.disponivel)) falhar('elenco sorteado sem ninguém que caiba');
+  const ops = opcoesDoSorteio(d, m);
+  if (!ops.length) { falhar('sorteio sem opções'); return; }
+  if (ops.length < Math.min(OPCOES_POR_SORTEIO, 3)) falhar(`sorteio com só ${ops.length} opções`);
+  if (ops.some((a) => a.posicao !== v.posicao)) falhar('opção fora da posição da vaga');
+  const paises = ops.map((a) => a.selecao);
+  if (new Set(paises).size !== paises.length) falhar('duas opções do mesmo país');
+  const usados = paisesUsados(m, d);
+  if (paises.some((p) => usados.has(p))) falhar('opção de país já usado');
 }
 
 function montarComoPessoa(d, formacao, autoBanco) {
   const m = criarMontagem(formacao);
-  depoisDoToque(d, m); // ao entrar na tela já aparece uma seleção sorteada
+  depoisDoToque(d, m); // ao entrar na tela o sorteio da 1ª vaga já aparece
   while (etapaMontagem(m).tipo !== 'completa') {
     if (autoBanco && !vagasLivres(m).length) { escalarReservasAutomaticamente(d, m, rng); depoisDoToque(d, m); continue; }
-    const lista = atletasDoElenco(d, m.sorteio, m);
-    // Quem não cabe (posição cheia ou atleta repetida) não pode ser escolhida.
-    const bloqueada = lista.find((a) => !a.disponivel);
-    if (bloqueada) {
-      let recusou = false;
-      try { escolherAtleta(d, m, bloqueada.id); } catch { recusou = true; }
-      if (!recusou) falhar(`aceitou atleta bloqueada (${bloqueada.motivo})`);
-    }
-    const escolhida = escolher(rng, lista.filter((a) => a.disponivel)).id;
+    // Atleta fora do sorteio não pode ser escolhida.
+    const fora = d.atletas.find((a) => !m.sorteio.opcoes.includes(a.id));
+    let recusou = false;
+    try { escolherAtleta(d, m, fora.id); } catch { recusou = true; }
+    if (!recusou) falhar('aceitou atleta fora do sorteio');
+    const escolhida = escolher(rng, m.sorteio.opcoes);
     escolherAtleta(d, m, escolhida);
     depoisDoToque(d, m);
     // Toque duplo: o segundo toque no mesmo botão é recusado e não muda o time.
     if (rng() < 0.1) {
       const antes = JSON.stringify(m);
-      let recusou = false;
-      try { escolherAtleta(d, m, escolhida); } catch { recusou = true; }
-      if (!recusou || JSON.stringify(m) !== antes) falhar('toque duplo mudou o time');
+      let recusou2 = false;
+      try { escolherAtleta(d, m, escolhida); } catch { recusou2 = true; }
+      if (!recusou2 || JSON.stringify(m) !== antes) falhar('toque duplo mudou o time');
     }
   }
   return m;
@@ -71,6 +75,8 @@ function conferirMontagem(d, m) {
   if (new Set(pessoas).size !== pessoas.length) falhar('atleta repetida no time');
   for (const v of vagasDaFormacao(m.formacao)) if (d.atleta[m.titulares[v.id]].posicao !== v.posicao) falhar('titular fora da posição na montagem');
   for (const [s, id] of Object.entries(m.reservas)) if (d.atleta[id].posicao !== s) falhar('reserva fora do setor na montagem');
+  const paises = ids.map((id) => d.atleta[id].selecao);
+  if (new Set(paises).size !== paises.length) falhar('dois países repetidos no time');
 }
 
 for (const modo of ['copa2027', 'lendas']) {
