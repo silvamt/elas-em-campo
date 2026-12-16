@@ -181,7 +181,11 @@ function montagem() {
       <button class="botao destaque dado" data-acao="sortear">🎲 Sortear seleção e edição</button>`;
   } else if (escolhendo) {
     const a = dados.atleta[escolhendo];
-    corpo = `<p>Em qual vaga <strong>${esc(nome(escolhendo))}</strong> vai jogar?</p>
+    const qtd = vagasDaFormacao(m.formacao).filter((v) => v.posicao === a.posicao).length;
+    const posTexto = NOMES_POSICAO[a.posicao].toLowerCase();
+    const ocupadas = qtd === 0 ? `Sua formação não tem vaga de ${posTexto}.`
+      : qtd === 1 ? `A vaga de ${posTexto} já está ocupada.` : `As vagas de ${posTexto} já estão ocupadas.`;
+    corpo = `<p>${esc(ocupadas)} Em qual vaga <strong>${esc(nome(escolhendo))}</strong> vai jogar?</p>
       <ul class="lista-acoes">${vagasLivres(m).map((v) => {
         const d = descreverAdequacao(a, v.posicao, config);
         return `<li><button class="botao vaga nivel-${d.nivel}" data-acao="vaga" data-valor="${esc(v.id)}">${esc(NOMES_POSICAO[v.posicao])} <span class="adequacao">${esc(d.texto)}</span></button></li>`;
@@ -479,7 +483,12 @@ const acoes = {
   escolher(id) {
     const m = estado.montagem;
     if (etapaMontagem(m).tipo === 'reserva') { escolherReserva(m, id); ir('montagem'); return; }
-    if (vagasLivres(m).length === 1) { escolherTitular(m, id, vagasLivres(m)[0].id); ir('montagem'); return; }
+    const livres = vagasLivres(m);
+    // A posição da atleta já foi mostrada na lista: se há vaga livre nessa
+    // posição (ou só sobrou uma vaga), ela vai direto para lá, sem perguntar.
+    const naPosicao = livres.find((v) => v.posicao === dados.atleta[id].posicao);
+    const destino = naPosicao ?? (livres.length === 1 ? livres[0] : null);
+    if (destino) { escolherTitular(m, id, destino.id); ir('montagem'); return; }
     escolhendo = id;
     desenhar();
   },
