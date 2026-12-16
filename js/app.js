@@ -7,7 +7,7 @@ import { indexarDados, fichaAtleta } from './dados.js';
 import { descreverAdequacao } from './motor.js';
 import {
   FORMACOES, NOMES_POSICAO, criarMontagem, etapaMontagem, atletasDoElenco, garantirSorteio as garantirSorteioMontagem,
-  vagasDaFormacao, escolherAtleta, removerAtleta, escalarReservasAutomaticamente,
+  vagasDaFormacao, escolherAtleta, escalarReservasAutomaticamente,
   escalacaoDoJogo, trocarTitularReserva
 } from './escalacao.js';
 import {
@@ -135,16 +135,15 @@ function telaConfig() {
 // Montagem do time
 // ---------------------------------------------------------------------------
 
-function listaDoTime(m, editavel = false) {
-  const tirar = (id) => (editavel && id
-    ? ` <button class="botao mini" data-acao="tirar" data-valor="${esc(id)}" aria-label="Tirar ${esc(nome(id))} do time">Tirar</button>` : '');
+// A escolha de cada atleta é definitiva: não há botão para tirar ninguém
+// (pedido do Marcus, 16/12/2026), para não dar para refazer o time até o ideal.
+function listaDoTime(m) {
   const linhas = vagasDaFormacao(m.formacao).map((v) => {
     const id = m.titulares[v.id];
-    return `<li><span class="pos">${esc(NOMES_POSICAO[v.posicao])}</span> ${id ? esc(nome(id)) : '<em>vaga</em>'}${tirar(id)}</li>`;
+    return `<li><span class="pos">${esc(NOMES_POSICAO[v.posicao])}</span> ${id ? esc(nome(id)) : '<em>vaga</em>'}</li>`;
   });
-  const reservas = Object.entries(m.reservas).map(([s, id]) => `<li><span class="pos">${esc(NOMES_POSICAO[s])}</span> ${id ? esc(nome(id)) : '<em>a sortear</em>'}${tirar(id)}</li>`);
+  const reservas = Object.entries(m.reservas).map(([s, id]) => `<li><span class="pos">${esc(NOMES_POSICAO[s])}</span> ${id ? esc(nome(id)) : '<em>a sortear</em>'}</li>`);
   return `<details class="time-atual"><summary>Ver o time até agora</summary>
-    ${editavel ? '<p class="nota">Tirar uma titular faz a reserva da mesma posição subir para o time titular.</p>' : ''}
     <h3>Titulares</h3><ul class="lista-time">${linhas.join('')}</ul>
     <h3>Banco</h3><ul class="lista-time">${reservas.join('')}</ul>
   </details>`;
@@ -177,7 +176,7 @@ function montagem() {
   const etapa = etapaMontagem(m);
   if (etapa.tipo === 'completa') {
     return `${cabecalho('Time completo!', '<p class="progresso">16 de 16 atletas</p>')}
-    ${listaDoTime(m, true).replace('<details class="time-atual">', '<details class="time-atual" open>')}
+    ${listaDoTime(m).replace('<details class="time-atual">', '<details class="time-atual" open>')}
     <button class="botao destaque" data-acao="iniciar-campanha">Começar a campanha</button>`;
   }
   const progresso = `Titulares ${etapa.titulares.feitas} de ${etapa.titulares.total} · reservas ${etapa.reservas.feitas} de ${etapa.reservas.total}`;
@@ -207,7 +206,7 @@ function montagem() {
   return `${cabecalho('Monte seu time', `<p class="progresso" aria-live="polite">${esc(progresso)}</p>`)}
     ${corpo}
     ${atalho}
-    ${listaDoTime(m, true)}`;
+    ${listaDoTime(m)}`;
 }
 
 // ---------------------------------------------------------------------------
@@ -474,7 +473,6 @@ const acoes = {
   },
   'voltar-abertura'() { ir('abertura'); },
   escolher(id) { escolherAtleta(dados, estado.montagem, id); ir('montagem'); },
-  tirar(id) { removerAtleta(estado.montagem, id); ir('montagem'); },
   'auto-reservas'() { escalarReservasAutomaticamente(dados, estado.montagem, rng); ir('montagem'); },
   'iniciar-campanha'() {
     estado.campanha = iniciarCampanha({

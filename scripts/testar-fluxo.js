@@ -9,7 +9,7 @@ import { criarRng, escolher } from '../js/aleatorio.js';
 import { indexarDados } from '../js/dados.js';
 import {
   FORMACOES, criarMontagem, etapaMontagem, garantirSorteio, atletasDoElenco, vagasLivres,
-  escolherAtleta, removerAtleta, escalarReservasAutomaticamente, escolhidas, elencosUsados, vagasDaFormacao,
+  escolherAtleta, escalarReservasAutomaticamente, escolhidas, elencosUsados, vagasDaFormacao,
   escalacaoDoJogo, trocarTitularReserva
 } from '../js/escalacao.js';
 import { iniciarCampanha, prepararProximoJogo, jogarJogoAtual, resumoCampanha } from '../js/campanha.js';
@@ -37,23 +37,10 @@ function depoisDoToque(d, m) {
   else if (!atletasDoElenco(d, m.sorteio, m).some((a) => a.disponivel)) falhar('elenco sorteado sem ninguém que caiba');
 }
 
-function tirarAlguem(d, m) {
-  const ids = escolhidas(m);
-  const tirada = escolher(rng, ids);
-  const vaga = Object.keys(m.titulares).find((v) => m.titulares[v] === tirada);
-  const reserva = vaga ? m.reservas[d.atleta[tirada].posicao] : null;
-  removerAtleta(m, tirada);
-  if (escolhidas(m).includes(tirada)) falhar('atleta tirada continua no time');
-  if (reserva && m.titulares[vaga] !== reserva) falhar('reserva não subiu ao tirar a titular');
-  depoisDoToque(d, m);
-}
-
 function montarComoPessoa(d, formacao, autoBanco) {
   const m = criarMontagem(formacao);
   depoisDoToque(d, m); // ao entrar na tela já aparece uma seleção sorteada
-  let tiradasComTimeCompleto = 0;
-  while (etapaMontagem(m).tipo !== 'completa' || (tiradasComTimeCompleto < 1 && rng() < 0.3)) {
-    if (etapaMontagem(m).tipo === 'completa') { tiradasComTimeCompleto++; tirarAlguem(d, m); continue; }
+  while (etapaMontagem(m).tipo !== 'completa') {
     if (autoBanco && !vagasLivres(m).length) { escalarReservasAutomaticamente(d, m, rng); depoisDoToque(d, m); continue; }
     const lista = atletasDoElenco(d, m.sorteio, m);
     // Quem não cabe (posição cheia ou atleta repetida) não pode ser escolhida.
@@ -73,8 +60,6 @@ function montarComoPessoa(d, formacao, autoBanco) {
       try { escolherAtleta(d, m, escolhida); } catch { recusou = true; }
       if (!recusou || JSON.stringify(m) !== antes) falhar('toque duplo mudou o time');
     }
-    // De vez em quando tira alguém (como o botão "Tirar"): a reserva sobe se for titular.
-    if (rng() < 0.08) tirarAlguem(d, m);
   }
   return m;
 }

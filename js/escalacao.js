@@ -105,9 +105,9 @@ export function sortearElenco(dados, m, rng) {
 }
 
 /**
- * O sorteio da montagem é automático: se falta elenco sorteado (início, depois
- * de cada escolha, ao tirar alguém de um time já completo) ou se ninguém do
- * elenco atual cabe mais no time, sorteia outro. Time completo: não sorteia.
+ * O sorteio da montagem é automático: se falta elenco sorteado (início ou
+ * depois de cada escolha) ou se ninguém do elenco atual cabe mais no time,
+ * sorteia outro. Time completo: não sorteia.
  * Devolve true quando sorteou.
  */
 export function garantirSorteio(dados, m, rng) {
@@ -127,23 +127,6 @@ export function escolherAtleta(dados, m, idAtleta) {
   else m.reservas[destino.setor] = idAtleta;
   m.sorteio = null;
   return destino;
-}
-
-/**
- * Tira uma atleta do time durante a montagem. Se ela era titular e a posição
- * tem reserva, a reserva sobe para titular (mantém a regra "primeira escolhida
- * é a titular, segunda é a reserva").
- */
-export function removerAtleta(m, idAtleta) {
-  const vaga = Object.keys(m.titulares).find((v) => m.titulares[v] === idAtleta);
-  if (vaga) {
-    const pos = vagasDaFormacao(m.formacao).find((v) => v.id === vaga).posicao;
-    m.titulares[vaga] = m.reservas[pos] ?? null;
-    m.reservas[pos] = null;
-    return;
-  }
-  const setor = Object.keys(m.reservas).find((s) => m.reservas[s] === idAtleta);
-  if (setor) m.reservas[setor] = null;
 }
 
 /**
