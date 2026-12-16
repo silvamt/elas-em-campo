@@ -1,0 +1,569 @@
+// Interface do protótipo (etapa 1): telas simples, mobile first, sem o visual final.
+// Toda a lógica de jogo fica nos módulos (escalacao, motor, campanha); aqui só
+// desenhamos as telas e reagimos aos toques.
+
+import { criarRng, sementeAleatoria } from './aleatorio.js';
+import { indexarDados, fichaAtleta } from './dados.js';
+import { descreverAdequacao } from './motor.js';
+import {
+  FORMACOES, NOMES_POSICAO, criarMontagem, etapaMontagem, sortearElenco, atletasDoElenco,
+  vagasLivres, vagasDaFormacao, escolherTitular, escolherReserva, escalarReservasAutomaticamente,
+  escalacaoDoJogo, trocarTitularReserva
+} from './escalacao.js';
+import {
+  iniciarCampanha, prepararProximoJogo, jogarJogoAtual, resumoCampanha, tabelaGrupo,
+  NOMES_FASE
+} from './campanha.js';
+import { salvar, carregar, apagar } from './estado.js';
+import { configurarNomes, nomeExibicao } from './nomes.js';
+import { t } from './textos.js';
+
+const app = document.getElementById('app');
+let config, copa, dados, rng;
+let estado = null;
+let escolhendo = null;      // atleta escolhida esperando a vaga (só na tela, não salva)
+let animacaoAtiva = null;   // timer da animação em curso
+
+const reduzirMovimento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ---------------------------------------------------------------------------
+// Utilidades
+// ---------------------------------------------------------------------------
+
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const nome = (id) => nomeExibicao(dados.atleta[id].nome_esportivo);
+const valor = (v) => (v == null ? 'sem dado' : v);
+const chavesConfig = (obj) => Object.keys(obj).filter((k) => !k.startsWith('_'));
+
+function guardar() {
+  estado.rngEstado = rng.estado();
+  salvar(estado);
+}
+
+function ir(tela) {
+  pararAnimacao();
+  estado.tela = tela;
+  guardar();
+  desenhar();
+}
+
+function pararAnimacao() {
+  if (animacaoAtiva) { clearTimeout(animacaoAtiva); animacaoAtiva = null; }
+}
+
+function animacoesLigadas() { return estado?.animacoes ?? !reduzirMovimento; }
+
+function nomeElenco(id) {
+  const e = dados.elencos[id];
+  return `${e.nome} ${e.edicao}`;
+}
+
+function marcaFicticio() {
+  return dados.ficticio ? ' <span class="selo-ficticio">fictício</span>' : '';
+}
+
+function cabecalho(titulo, extra = '') {
+  return `<header class="topo">
+    <p class="marca">${esc(t('titulo'))}</p>
+    <h1 tabindex="-1" id="titulo-tela">${titulo}</h1>
+    ${extra}
+  </header>`;
+}
+
+function desenhar() {
+  const telas = { abertura, config: telaConfig, montagem, vaga: telaVaga, prejogo, partida, fim };
+  app.innerHTML = (telas[estado.tela] ?? abertura)();
+  const h1 = document.getElementById('titulo-tela');
+  if (h1) h1.focus({ preventScroll: false });
+  if (estado.tela === 'vaga') iniciarRoleta();
+  if (estado.tela === 'partida') iniciarAnimacaoPartida();
+}
+
+// ---------------------------------------------------------------------------
+// Abertura
+// ---------------------------------------------------------------------------
+
+function abertura() {
+  const salvo = carregar();
+  const temProgresso = salvo && salvo.tela && salvo.tela !== 'abertura' && salvo.versao === 1;
+  return `${cabecalho(esc(t('titulo')), `<p>${esc(t('subtitulo'))}</p>`)}
+  <section class="modos" aria-label="Escolha o modo">
+    ${temProgresso ? `<button class="botao destaque" data-acao="continuar">${esc(t('continuar'))}</button>` : ''}
+    <button class="botao modo principal" data-acao="modo" data-valor="copa2027">
+      <span class="modo-nome">${esc(t('modo_copa'))}</span>
+      <span class="modo-desc">${esc(t('modo_copa_desc'))}</span>
+    </button>
+    <button class="botao modo" data-acao="modo" data-valor="lendas">
+      <span class="modo-nome">${esc(t('modo_lendas'))}</span>
+      <span class="modo-desc">${esc(t('modo_lendas_desc'))}</span>
+    </button>
+  </section>
+  <section class="opcoes">
+    <button class="botao secundario" data-acao="animacoes" aria-pressed="${animacoesLigadas()}">${esc(animacoesLigadas() ? t('animacoes_on') : t('animacoes_off'))}</button>
+  </section>
+  <p class="nota">${esc(t('aviso_nao_oficial'))}</p>`;
+}
+
+// ---------------------------------------------------------------------------
+// Configuração
+// ---------------------------------------------------------------------------
+
+function grupoRadio(nomeCampo, legenda, opcoes, atual) {
+  return `<fieldset class="escolha">
+    <legend>${esc(legenda)}</legend>
+    ${opcoes.map(([v, rot]) => `<label class="opcao"><input type="radio" name="${nomeCampo}" value="${esc(v)}" ${v === atual ? 'checked' : ''}> <span>${esc(rot)}</span></label>`).join('')}
+  </fieldset>`;
+}
+
+function telaConfig() {
+  return `${cabecalho('Configure seu time', `<p>Modo: <strong>${esc(estado.modo === 'copa2027' ? t('modo_copa') : t('modo_lendas'))}</strong></p>`)}
+  <form id="form-config" class="pilha">
+    ${grupoRadio('formacao', t('formacao'), Object.keys(FORMACOES).map((f) => [f, f]), estado.formacao)}
+    ${grupoRadio('estilo', t('estilo'), chavesConfig(config.estilos).map((e) => [e, t(`estilos.${e}`)]), estado.estilo)}
+    ${grupoRadio('dificuldade', t('dificuldade'), chavesConfig(config.dificuldade).map((d) => [d, config.dificuldade[d].nome]), estado.dificuldade)}
+    <button type="submit" class="botao destaque">${esc(t('montar'))}</button>
+  </form>
+  <button class="botao secundario" data-acao="voltar-abertura">Voltar</button>`;
+}
+
+// ---------------------------------------------------------------------------
+// Montagem do time
+// ---------------------------------------------------------------------------
+
+function listaDoTime(m) {
+  const linhas = vagasDaFormacao(m.formacao).map((v) => {
+    const id = m.titulares[v.id];
+    return `<li><span class="pos">${esc(NOMES_POSICAO[v.posicao])}</span> ${id ? esc(nome(id)) : '<em>vaga</em>'}</li>`;
+  });
+  const reservas = Object.entries(m.reservas).map(([s, id]) => `<li><span class="pos">${esc(NOMES_POSICAO[s])}</span> ${id ? esc(nome(id)) : '<em>a sortear</em>'}</li>`);
+  return `<details class="time-atual"><summary>Ver o time até agora</summary>
+    <h3>Titulares</h3><ul class="lista-time">${linhas.join('')}</ul>
+    <h3>Banco</h3><ul class="lista-time">${reservas.join('')}</ul>
+  </details>`;
+}
+
+function fichaHtml(id) {
+  const f = fichaAtleta(dados, id);
+  const premios = f.premios.length ? f.premios.join(', ') : 'nenhum';
+  const fontes = f.fontes.length
+    ? f.fontes.map((u) => `<a href="${esc(u)}" rel="noopener" target="_blank">${esc(u)}</a>`).join('<br>')
+    : (f.ficticio ? 'dado fictício de teste (sem fonte)' : 'sem fonte');
+  return `<dl class="ficha">
+    <dt>Posição</dt><dd>${esc(NOMES_POSICAO[f.posicao])}${f.posicoesSecundarias.length ? ` (também ${esc(f.posicoesSecundarias.map((p) => NOMES_POSICAO[p]).join(', '))})` : ''}</dd>
+    <dt>Copas no jogo</dt><dd>${esc(f.copas.join(', '))}</dd>
+    <dt>Títulos</dt><dd>${esc(f.titulos.length ? f.titulos.join(', ') : 'nenhum')}</dd>
+    <dt>Jogos em ${f.edicao}</dt><dd>${esc(valor(f.jogos))}</dd>
+    <dt>Minutos</dt><dd>${esc(valor(f.minutos))}</dd>
+    <dt>Gols</dt><dd>${esc(valor(f.gols))}</dd>
+    <dt>Assistências</dt><dd>${esc(valor(f.assistencias))}</dd>
+    <dt>Amarelos / vermelhos</dt><dd>${esc(valor(f.amarelos))} / ${esc(valor(f.vermelhos))}</dd>
+    <dt>Faltas cometidas / sofridas</dt><dd>${esc(valor(f.faltasCometidas))} / ${esc(valor(f.faltasSofridas))}</dd>
+    <dt>Prêmios</dt><dd>${esc(premios)}</dd>
+    <dt>Curiosidade</dt><dd>${esc(f.curiosidade ?? (f.ficticio ? 'sem curiosidade (atleta fictícia)' : 'sem curiosidade registrada'))}</dd>
+    <dt>Fonte</dt><dd>${fontes}</dd>
+  </dl>`;
+}
+
+function montagem() {
+  const m = estado.montagem;
+  const etapa = etapaMontagem(m);
+  if (etapa.tipo === 'completa') {
+    return `${cabecalho('Time completo!', '<p class="progresso">16 de 16 atletas</p>')}
+    ${listaDoTime(m).replace('<details class="time-atual">', '<details class="time-atual" open>')}
+    <button class="botao destaque" data-acao="iniciar-campanha">Começar a campanha</button>`;
+  }
+  const progresso = etapa.tipo === 'titular'
+    ? `Titular ${etapa.numero} de ${etapa.total}`
+    : `Reserva ${etapa.numero} de ${etapa.total}: ${NOMES_POSICAO[etapa.setor]}`;
+  let corpo;
+  if (!m.sorteio) {
+    corpo = `<p>Role o dado para sortear uma seleção e uma edição. Você escolhe uma atleta desse elenco${etapa.tipo === 'reserva' ? ` para o banco (setor: ${esc(NOMES_POSICAO[etapa.setor])})` : ''}.</p>
+      <button class="botao destaque dado" data-acao="sortear">🎲 Sortear seleção e edição</button>`;
+  } else if (escolhendo) {
+    const a = dados.atleta[escolhendo];
+    corpo = `<p>Em qual vaga <strong>${esc(nome(escolhendo))}</strong> vai jogar?</p>
+      <ul class="lista-acoes">${vagasLivres(m).map((v) => {
+        const d = descreverAdequacao(a, v.posicao, config);
+        return `<li><button class="botao vaga nivel-${d.nivel}" data-acao="vaga" data-valor="${esc(v.id)}">${esc(NOMES_POSICAO[v.posicao])} <span class="adequacao">${esc(d.texto)}</span></button></li>`;
+      }).join('')}</ul>
+      <button class="botao secundario" data-acao="cancelar-escolha">Escolher outra atleta</button>`;
+  } else {
+    const lista = atletasDoElenco(dados, m.sorteio, m);
+    corpo = `<p class="sorteado">Saiu: <strong>${esc(nomeElenco(m.sorteio))}</strong>${marcaFicticio()}</p>
+      <ul class="atletas">${lista.map((a) => {
+        const adeq = etapa.tipo === 'reserva' ? descreverAdequacao(a, etapa.setor, config) : null;
+        return `<li class="atleta ${a.disponivel ? '' : 'indisponivel'}">
+          <div class="atleta-linha">
+            <span class="atleta-nome">${esc(nomeExibicao(a.nome_esportivo))}</span>
+            <span class="pos">${esc(NOMES_POSICAO[a.posicao])}</span>
+          </div>
+          <p class="resumo-atleta">${esc(valor(a.jogos))} jogos · ${esc(valor(a.gols))} gols · ${esc(valor(a.amarelos))} amarelos${adeq ? ` · <span class="adequacao nivel-${adeq.nivel}">${esc(adeq.texto)}</span>` : ''}</p>
+          <details><summary>Ver ficha</summary>${fichaHtml(a.id)}</details>
+          ${a.disponivel
+            ? `<button class="botao escolher" data-acao="escolher" data-valor="${esc(a.id)}">Escolher</button>`
+            : '<p class="nota">Já está no seu time (mesma atleta, talvez em outra edição).</p>'}
+        </li>`;
+      }).join('')}</ul>`;
+  }
+  const atalho = etapa.tipo === 'reserva'
+    ? '<button class="botao secundario" data-acao="auto-reservas">Escalar reservas automaticamente</button>' : '';
+  return `${cabecalho('Monte seu time', `<p class="progresso" aria-live="polite">${esc(progresso)}</p>`)}
+    ${corpo}
+    ${atalho}
+    ${listaDoTime(m)}`;
+}
+
+// ---------------------------------------------------------------------------
+// Sorteio da vaga (Copa 2027) ou do grupo (Lendas)
+// ---------------------------------------------------------------------------
+
+function listaGrupo(c) {
+  return `<ul class="grupo">${c.grupo.times.map((x) => `<li>${x.usuario ? `<strong>${esc(c.nomeTime)}</strong>` : esc(x.nome)}</li>`).join('')}</ul>`;
+}
+
+function telaVaga() {
+  const c = estado.campanha;
+  if (c.modo === 'copa2027') {
+    const revelado = estado.vagaRevelada;
+    return `${cabecalho('Sorteio da vaga', '<p>Seu time ocupa uma das três vagas da repescagem intercontinental.</p>')}
+      ${dados.ficticio ? '<p class="aviso">Grupos e repescagem de TESTE, inventados. Os dados oficiais da FIFA entram na etapa 3.</p>' : ''}
+      <div id="roleta" class="roleta" aria-live="polite">${revelado ? esc(`${c.vaga.confronto[0]} x ${c.vaga.confronto[1]}`) : 'Sorteando...'}</div>
+      <div id="revelacao" ${revelado ? '' : 'hidden'}>
+        <p class="pergunta">E se o seu time tivesse ficado com essa vaga?</p>
+        <p>Seu time entra no lugar da vencedora de <strong>${esc(c.vaga.confronto.join(' x '))}</strong>, no <strong>Grupo ${esc(c.vaga.grupo)}</strong>. É só um cenário: a seleção real não é eliminada.</p>
+        ${listaGrupo(c)}
+        <button class="botao destaque" data-acao="ir-prejogo">Ir para o primeiro jogo</button>
+      </div>
+      ${revelado ? '' : `<button class="botao secundario" data-acao="pular-roleta">${esc(t('pular'))}</button>`}`;
+  }
+  return `${cabecalho('Seu grupo', '<p>Três seleções históricas completas, sorteadas.</p>')}
+    ${listaGrupo(c)}
+    <button class="botao destaque" data-acao="ir-prejogo">Ir para o primeiro jogo</button>`;
+}
+
+function iniciarRoleta() {
+  const c = estado.campanha;
+  if (c.modo !== 'copa2027' || estado.vagaRevelada) return;
+  if (!animacoesLigadas()) { revelarVaga(); return; }
+  const el = document.getElementById('roleta');
+  const opcoes = copa.repescagem.map((r) => `${r.confronto[0]} x ${r.confronto[1]}`);
+  let i = 0;
+  const passo = () => {
+    el.textContent = opcoes[i % opcoes.length];
+    i++;
+    // 400 ms por troca: menos de 3 mudanças por segundo (segurança para fotossensibilidade).
+    animacaoAtiva = i < 7 ? setTimeout(passo, 400) : setTimeout(revelarVaga, 400);
+  };
+  passo();
+}
+
+function revelarVaga() {
+  pararAnimacao();
+  estado.vagaRevelada = true;
+  guardar();
+  desenhar();
+}
+
+// ---------------------------------------------------------------------------
+// Pré-jogo
+// ---------------------------------------------------------------------------
+
+function tabelaHtml(c) {
+  const tab = tabelaGrupo(c.grupo.times, c.jogosGrupo);
+  return `<table class="tabela">
+    <caption>Grupo ${esc(c.grupo.letra)}</caption>
+    <thead><tr><th scope="col">Seleção</th><th scope="col"><abbr title="Pontos">P</abbr></th><th scope="col"><abbr title="Jogos">J</abbr></th><th scope="col"><abbr title="Vitórias">V</abbr></th><th scope="col"><abbr title="Empates">E</abbr></th><th scope="col"><abbr title="Derrotas">D</abbr></th><th scope="col"><abbr title="Saldo de gols">SG</abbr></th></tr></thead>
+    <tbody>${tab.map((l) => `<tr class="${l.usuario ? 'usuario' : ''}"><th scope="row">${esc(l.usuario ? c.nomeTime : l.nome)}</th><td>${l.pts}</td><td>${l.j}</td><td>${l.v}</td><td>${l.e}</td><td>${l.d}</td><td>${l.gp - l.gc}</td></tr>`).join('')}</tbody>
+  </table>`;
+}
+
+function prejogo() {
+  const c = estado.campanha;
+  const jogo = prepararProximoJogo(c, dados, config, rng);
+  guardar();
+  if (!jogo) return fim();
+  const m = estado.montagem;
+  const susp = new Set(c.suspensas);
+  const { linhas, vazias } = escalacaoDoJogo(m, susp);
+  const limite = config.suspensao.amarelos_para_suspensao;
+  const escalacao = linhas.map((l) => {
+    const pend = (c.amarelos[l.atleta] ?? 0) === limite - 1 ? ' <span class="pendurada">pendurada</span>' : '';
+    const sub = l.substituiu ? ` <span class="nota">(entra no lugar de ${esc(nome(l.substituiu))}, suspensa)</span>` : '';
+    const adeq = descreverAdequacao(dados.atleta[l.atleta], l.posicao, config);
+    const fora = adeq.nivel !== 'ok' ? ` <span class="adequacao nivel-${adeq.nivel}">${esc(adeq.texto)}</span>` : '';
+    return `<li><span class="pos">${esc(NOMES_POSICAO[l.posicao])}</span> ${esc(nome(l.atleta))}${pend}${sub}${fora}</li>`;
+  }).join('');
+  const opcoesTitular = vagasDaFormacao(m.formacao).map((v) => `<option value="${esc(v.id)}">${esc(NOMES_POSICAO[v.posicao])}: ${esc(nome(m.titulares[v.id]))}</option>`).join('');
+  const opcoesReserva = Object.entries(m.reservas).map(([s, id]) => `<option value="${esc(s)}">${esc(NOMES_POSICAO[s])}: ${esc(nome(id))}${susp.has(id) ? ' (suspensa)' : ''}</option>`).join('');
+  const aviso = config.suspensao.provisorio
+    ? '<p class="nota">Regra de suspensão provisória: vermelho suspende 1 jogo; 2 amarelos suspendem. A regra oficial ainda será conferida no regulamento.</p>' : '';
+  return `${cabecalho(`Jogo ${jogo.numero} de 7`, `<p class="progresso">${esc(NOMES_FASE[jogo.fase])}</p>`)}
+    <section class="confronto">
+      <p class="versus"><strong>${esc(c.nomeTime)}</strong> x <strong>${esc(jogo.adversaria.nome)}</strong>${marcaFicticio()}</p>
+      <p class="arbitra">Árbitra: <strong>${esc(jogo.arbitra.nome)}</strong> <span class="nota">(nome inventado)</span><br>
+      <span class="perfil perfil-${esc(jogo.arbitra.perfil)}">${esc(t(`perfil_dica.${jogo.arbitra.perfil}`))}</span></p>
+    </section>
+    <button class="botao destaque" data-acao="jogar">Jogar</button>
+    <section>
+      <h2>Escalação deste jogo</h2>
+      ${vazias.length ? `<p class="aviso">Sem reserva disponível: o time joga com ${11 - vazias.length}.</p>` : ''}
+      <ul class="lista-time">${escalacao}</ul>
+      ${c.suspensas.length ? `<p>Suspensas: ${esc(c.suspensas.map(nome).join(', '))}.</p>` : ''}
+      ${aviso}
+      <details class="troca"><summary>Trocar uma titular por uma reserva</summary>
+        <form id="form-troca" class="pilha">
+          <label>Titular <select name="vaga">${opcoesTitular}</select></label>
+          <label>Reserva <select name="setor">${opcoesReserva}</select></label>
+          <button type="submit" class="botao secundario">Trocar</button>
+        </form>
+      </details>
+    </section>
+    ${jogo.fase === 'grupos' ? tabelaHtml(c) : ''}`;
+}
+
+// ---------------------------------------------------------------------------
+// Partida
+// ---------------------------------------------------------------------------
+
+function descreverEvento(ev, c, jogo) {
+  const time = ev.lado === 0 ? c.nomeTime : jogo.adversaria.nome;
+  const quem = ev.jogadora && dados.atleta[ev.jogadora] ? nome(ev.jogadora) : null;
+  const icone = {
+    gol: '<span class="icone gol" aria-hidden="true">⚽</span>',
+    gol_penalti: '<span class="icone gol" aria-hidden="true">⚽</span>',
+    penalti_perdido: '<span class="icone perdido" aria-hidden="true">✕</span>',
+    amarelo: '<span class="cartao amarelo" aria-hidden="true"></span>',
+    segundo_amarelo: '<span class="cartao amarelo" aria-hidden="true"></span><span class="cartao vermelho" aria-hidden="true"></span>',
+    vermelho: '<span class="cartao vermelho" aria-hidden="true"></span>'
+  }[ev.tipo];
+  const placar = ev.placar ? ` <strong>${ev.placar[0]} x ${ev.placar[1]}</strong>` : '';
+  return `<li class="evento ev-${ev.tipo} lado-${ev.lado}"><span class="minuto">${ev.minuto}'</span> ${icone} <span>${esc(t(`eventos.${ev.tipo}`))}: ${esc(quem ?? '')}${quem ? ' ' : ''}(${esc(time)})${placar}</span></li>`;
+}
+
+function partida() {
+  const c = estado.campanha;
+  const jogo = c.jogos[c.jogos.length - 1];
+  const final = estado.partidaCompleta || !animacoesLigadas();
+  const eventos = jogo.eventos.map((ev) => descreverEvento(ev, c, jogo)).join('');
+  const pen = jogo.penaltis ? `<section class="penaltis"><h2>Disputa de pênaltis</h2><ol>${jogo.penaltis.cobrancas.map((k) => `<li>${esc(k.lado === 0 ? c.nomeTime : jogo.adversaria.nome)}: ${esc(k.nome ? nomeExibicao(k.nome) : 'cobradora')} ${k.convertido ? '<strong>converteu</strong>' : '<strong>perdeu</strong>'} (${k.placar[0]} x ${k.placar[1]})</li>`).join('')}</ol>
+    <p><strong>Pênaltis: ${jogo.penaltis.gols[0]} x ${jogo.penaltis.gols[1]}</strong></p></section>` : '';
+  const resultado = jogo.venceu ? 'Vitória!' : jogo.empate ? 'Empate' : 'Derrota';
+  const proximo = c.situacao === 'em_andamento'
+    ? '<button class="botao destaque" data-acao="ir-prejogo">Próximo jogo</button>'
+    : '<button class="botao destaque" data-acao="ir-fim">Ver resumo da campanha</button>';
+  return `${cabecalho(`Jogo ${jogo.numero} de 7`, `<p class="progresso">${esc(NOMES_FASE[jogo.fase])} · árbitra ${esc(jogo.arbitra.nome)} (${esc(jogo.arbitra.perfil)})</p>`)}
+    <p class="placar" id="placar" aria-live="polite">${final ? `${esc(c.nomeTime)} <strong>${jogo.placar[0]} x ${jogo.placar[1]}</strong> ${esc(jogo.adversaria.nome)}` : `${esc(c.nomeTime)} <strong>0 x 0</strong> ${esc(jogo.adversaria.nome)}`}</p>
+    <p class="relogio" id="relogio">${final ? 'Fim de jogo' : "0'"}</p>
+    <ol class="eventos" id="eventos" aria-live="polite">${final ? eventos : ''}</ol>
+    ${final ? `${pen}<p class="resultado">${resultado}</p>
+      <p class="nota">Faltas: ${jogo.faltas[0]} x ${jogo.faltas[1]}</p>
+      ${c.situacao === 'em_andamento' && jogo.fase === 'grupos' ? tabelaHtml(c) : ''}
+      ${situacaoTexto(c, jogo)}
+      ${proximo}` : `<button class="botao secundario" data-acao="pular-partida">${esc(t('pular'))}</button>`}`;
+}
+
+function situacaoTexto(c, jogo) {
+  if (c.eliminadaNoGrupo) return '<p class="aviso">Seu time não passou da fase de grupos.</p>';
+  if (jogo.numero === 3 && c.situacao === 'em_andamento') return '<p>Classificada para as oitavas de final!</p>';
+  if (c.situacao === 'campea') return '<p class="resultado">Campeã!</p>';
+  return '';
+}
+
+function iniciarAnimacaoPartida() {
+  if (estado.partidaCompleta || !animacoesLigadas()) return;
+  const c = estado.campanha;
+  const jogo = c.jogos[c.jogos.length - 1];
+  const lista = document.getElementById('eventos');
+  const relogio = document.getElementById('relogio');
+  const placar = document.getElementById('placar');
+  let minuto = 0;
+  let idx = 0;
+  const passo = () => {
+    minuto += 3;
+    relogio.textContent = `${Math.min(minuto, 90)}'`;
+    while (idx < jogo.eventos.length && jogo.eventos[idx].minuto <= minuto) {
+      const ev = jogo.eventos[idx++];
+      lista.insertAdjacentHTML('beforeend', descreverEvento(ev, c, jogo));
+      if (ev.placar) placar.innerHTML = `${esc(c.nomeTime)} <strong>${ev.placar[0]} x ${ev.placar[1]}</strong> ${esc(jogo.adversaria.nome)}`;
+    }
+    animacaoAtiva = minuto < 90 ? setTimeout(passo, 120) : setTimeout(terminarPartida, 400);
+  };
+  passo();
+}
+
+function terminarPartida() {
+  pararAnimacao();
+  estado.partidaCompleta = true;
+  guardar();
+  desenhar();
+}
+
+// ---------------------------------------------------------------------------
+// Fim da campanha
+// ---------------------------------------------------------------------------
+
+function textoResumo(c, r) {
+  const linhas = [`Elas em Campo — ${c.modo === 'copa2027' ? 'Copa 2027' : 'Torneio das Lendas'}${dados.ficticio ? ' (protótipo, dados fictícios)' : ''}`];
+  linhas.push(`Resultado: ${r.resultado}${r.perfeita ? ' — CAMPANHA PERFEITA!' : ''}`);
+  for (const j of c.jogos) {
+    linhas.push(`Jogo ${j.numero} (${NOMES_FASE[j.fase]}): ${c.nomeTime} ${j.placar[0]} x ${j.placar[1]} ${j.adversaria.nome}${j.penaltis ? ` (pênaltis ${j.penaltis.gols[0]} x ${j.penaltis.gols[1]})` : ''}`);
+  }
+  if (r.artilheiras.length) linhas.push(`Artilheira: ${nomeExibicao(r.artilheiras[0].nome)} (${r.artilheiras[0].gols} gols)`);
+  linhas.push(`Cartões: ${r.amarelos} amarelos, ${r.vermelhos} vermelhos`);
+  if (r.maisRigorosa) linhas.push(`Árbitra mais rigorosa: ${r.maisRigorosa.nome} (${r.maisRigorosa.cartoes} cartões no jogo ${r.maisRigorosa.jogo})`);
+  const m = estado.montagem;
+  linhas.push(`Escalação (${m.formacao}): ${vagasDaFormacao(m.formacao).map((v) => nome(m.titulares[v.id])).join(', ')}`);
+  return linhas.join('\n');
+}
+
+function fim() {
+  const c = estado.campanha;
+  const r = resumoCampanha(c, dados);
+  return `${cabecalho(esc(r.resultado), r.perfeita ? '<p class="destaque-texto">Campanha perfeita: 7 vitórias!</p>' : '')}
+    <section>
+      <h2>Jogos</h2>
+      <ol class="jogos">${c.jogos.map((j) => `<li>${esc(NOMES_FASE[j.fase])}: ${esc(c.nomeTime)} <strong>${j.placar[0]} x ${j.placar[1]}</strong> ${esc(j.adversaria.nome)}${j.penaltis ? ` (pênaltis ${j.penaltis.gols[0]} x ${j.penaltis.gols[1]})` : ''}</li>`).join('')}</ol>
+      <h2>Artilheiras do time</h2>
+      ${r.artilheiras.length ? `<ol>${r.artilheiras.map((a) => `<li>${esc(nomeExibicao(a.nome))}: ${a.gols} gol${a.gols > 1 ? 's' : ''}</li>`).join('')}</ol>` : '<p>Nenhum gol.</p>'}
+      <h2>Disciplina</h2>
+      <p>${r.amarelos} amarelos e ${r.vermelhos} vermelhos para o seu time.</p>
+      ${r.maisRigorosa ? `<p>Árbitra mais rigorosa: <strong>${esc(r.maisRigorosa.nome)}</strong> (${esc(r.maisRigorosa.perfil)}), ${r.maisRigorosa.cartoes} cartões no jogo ${r.maisRigorosa.jogo}.</p>` : ''}
+      <p>Gols: ${r.golsPro} pró, ${r.golsContra} contra.</p>
+    </section>
+    <label class="pilha">Resumo para compartilhar (texto)
+      <textarea id="resumo-texto" rows="8" readonly>${esc(textoResumo(c, r))}</textarea>
+    </label>
+    <button class="botao secundario" data-acao="copiar">Copiar resumo</button>
+    <p id="copiado" class="nota" aria-live="polite"></p>
+    <button class="botao destaque" data-acao="novo-jogo">Jogar de novo</button>`;
+}
+
+// ---------------------------------------------------------------------------
+// Ações
+// ---------------------------------------------------------------------------
+
+function novoEstado(modo) {
+  return {
+    versao: 1,
+    tela: 'config',
+    modo,
+    formacao: '4-4-2',
+    estilo: 'equilibrado',
+    dificuldade: 'normal',
+    animacoes: estado?.animacoes ?? !reduzirMovimento,
+    montagem: null,
+    campanha: null
+  };
+}
+
+const acoes = {
+  modo(v) { rng = criarRng(sementeAleatoria()); estado = novoEstado(v); ir('config'); },
+  continuar() {
+    estado = carregar();
+    rng = criarRng(sementeAleatoria());
+    if (estado.rngEstado != null) rng.restaurar(estado.rngEstado);
+    if (estado.tela === 'partida') estado.partidaCompleta = true;
+    desenhar();
+  },
+  animacoes() {
+    const ligar = !animacoesLigadas();
+    estado = estado ?? { tela: 'abertura' };
+    estado.animacoes = ligar;
+    desenhar();
+  },
+  'voltar-abertura'() { ir('abertura'); },
+  sortear() { sortearElenco(dados, estado.montagem, rng); escolhendo = null; ir('montagem'); },
+  escolher(id) {
+    const m = estado.montagem;
+    if (etapaMontagem(m).tipo === 'reserva') { escolherReserva(m, id); ir('montagem'); return; }
+    if (vagasLivres(m).length === 1) { escolherTitular(m, id, vagasLivres(m)[0].id); ir('montagem'); return; }
+    escolhendo = id;
+    desenhar();
+  },
+  vaga(idVaga) { escolherTitular(estado.montagem, escolhendo, idVaga); escolhendo = null; ir('montagem'); },
+  'cancelar-escolha'() { escolhendo = null; desenhar(); },
+  'auto-reservas'() { escalarReservasAutomaticamente(dados, estado.montagem, config, rng); ir('montagem'); },
+  'iniciar-campanha'() {
+    estado.campanha = iniciarCampanha({
+      modo: estado.modo, dificuldade: estado.dificuldade, estilo: estado.estilo,
+      montagem: estado.montagem, dados, copa, config, rng
+    });
+    estado.vagaRevelada = false;
+    ir('vaga');
+  },
+  'pular-roleta'() { revelarVaga(); },
+  'ir-prejogo'() { ir(estado.campanha.situacao === 'em_andamento' ? 'prejogo' : 'fim'); },
+  jogar() {
+    jogarJogoAtual(estado.campanha, estado.montagem, dados, config, rng);
+    estado.partidaCompleta = false;
+    ir('partida');
+  },
+  'pular-partida'() { terminarPartida(); },
+  'ir-fim'() { ir('fim'); },
+  async copiar() {
+    const txt = document.getElementById('resumo-texto').value;
+    try { await navigator.clipboard.writeText(txt); document.getElementById('copiado').textContent = 'Resumo copiado.'; } catch {
+      document.getElementById('resumo-texto').select();
+      document.getElementById('copiado').textContent = 'Selecione o texto e copie.';
+    }
+  },
+  'novo-jogo'() { apagar(); estado = { tela: 'abertura', animacoes: estado.animacoes }; desenhar(); }
+};
+
+app.addEventListener('click', (e) => {
+  const alvo = e.target.closest('[data-acao]');
+  if (!alvo) return;
+  const fn = acoes[alvo.dataset.acao];
+  if (fn) fn(alvo.dataset.valor);
+});
+
+app.addEventListener('submit', (e) => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  if (e.target.id === 'form-config') {
+    estado.formacao = f.get('formacao');
+    estado.estilo = f.get('estilo');
+    estado.dificuldade = f.get('dificuldade');
+    estado.montagem = criarMontagem(estado.formacao);
+    ir('montagem');
+  } else if (e.target.id === 'form-troca') {
+    trocarTitularReserva(estado.montagem, f.get('vaga'), f.get('setor'));
+    ir('prejogo');
+  }
+});
+
+// ---------------------------------------------------------------------------
+// Início
+// ---------------------------------------------------------------------------
+
+async function lerJson(caminho) {
+  const r = await fetch(caminho);
+  if (!r.ok) throw new Error(`Não consegui carregar ${caminho}.`);
+  return r.json();
+}
+
+async function iniciar() {
+  try {
+    const [cfg, exib, atletas, selecoes, cp] = await Promise.all([
+      lerJson('config/motor.json'), lerJson('config/exibicao.json'),
+      lerJson('data/atletas.json'), lerJson('data/selecoes.json'), lerJson('data/copa2027.json')
+    ]);
+    config = cfg;
+    copa = cp;
+    configurarNomes(exib);
+    dados = indexarDados(atletas, selecoes, config);
+    if (dados.ficticio) {
+      const aviso = document.getElementById('aviso-ficticio');
+      aviso.textContent = t('aviso_ficticio');
+      aviso.hidden = false;
+    }
+    rng = criarRng(sementeAleatoria());
+    estado = { tela: 'abertura', animacoes: carregar()?.animacoes ?? !reduzirMovimento };
+    desenhar();
+  } catch (err) {
+    app.innerHTML = `<p class="aviso">Erro ao carregar o jogo: ${esc(err.message)}. Abra por um servidor local (veja o README).</p>`;
+  }
+}
+
+iniciar();
+

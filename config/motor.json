@@ -1,0 +1,223 @@
+{
+  "_sobre": "Parâmetros do motor de simulação. Ajuste fino aqui, sem mexer no código. Valores marcados [INFORMAR] são provisórios e precisam ser conferidos na fonte oficial.",
+  "forca_atleta": {
+    "_sobre": "Força interna (nunca exibida). Escala aproximada de 40 a 100.",
+    "base": 45,
+    "peso_participacao": 22,
+    "peso_campanha": 15,
+    "peso_producao": 10,
+    "producao_maxima_por_jogo": 1.0,
+    "peso_por_premio": 3,
+    "premios_maximos_contados": 3,
+    "valor_campanha": {
+      "grupos": 0,
+      "oitavas": 0.3,
+      "quartas": 0.5,
+      "semifinal": 0.75,
+      "vice": 0.9,
+      "campea": 1
+    }
+  },
+  "adequacao_posicao": {
+    "_sobre": "Multiplicador da força conforme a posição em que a atleta joga.",
+    "mesma": 1.0,
+    "secundaria": 0.92,
+    "vizinha": 0.78,
+    "distante": 0.6,
+    "goleira_fora_do_gol_ou_linha_no_gol": 0.3,
+    "vizinhas": {
+      "LAT": [
+        "ZAG",
+        "MEI"
+      ],
+      "ZAG": [
+        "LAT",
+        "MEI"
+      ],
+      "MEI": [
+        "LAT",
+        "ZAG",
+        "ATA"
+      ],
+      "ATA": [
+        "MEI"
+      ]
+    }
+  },
+  "setores": {
+    "_sobre": "Como os setores formam ataque, defesa e meio do time.",
+    "ataque": {
+      "ATA": 0.55,
+      "MEI": 0.35,
+      "DEF": 0.1
+    },
+    "defesa": {
+      "GOL": 0.35,
+      "DEF": 0.45,
+      "MEI": 0.2
+    },
+    "meio": {
+      "MEI": 0.7,
+      "DEF": 0.15,
+      "ATA": 0.15
+    }
+  },
+  "estilos": {
+    "ofensivo": {
+      "ataque": 1.07,
+      "defesa": 0.94,
+      "meio": 1.0,
+      "faltas": 1.0
+    },
+    "equilibrado": {
+      "ataque": 1.0,
+      "defesa": 1.0,
+      "meio": 1.0,
+      "faltas": 1.0
+    },
+    "defensivo": {
+      "ataque": 0.92,
+      "defesa": 1.07,
+      "meio": 0.98,
+      "faltas": 1.2
+    },
+    "posse": {
+      "ataque": 1.02,
+      "defesa": 1.01,
+      "meio": 1.06,
+      "faltas": 0.85
+    }
+  },
+  "formacoes_bonus": {
+    "_sobre": "Pequeno ajuste de encaixe entre formação e estilo (multiplica ataque e defesa).",
+    "4-3-3": {
+      "ofensivo": 1.03,
+      "posse": 1.02
+    },
+    "4-4-2": {
+      "equilibrado": 1.02
+    },
+    "3-5-2": {
+      "posse": 1.03
+    },
+    "4-5-1": {
+      "defensivo": 1.03
+    }
+  },
+  "gols": {
+    "_sobre": "Gols esperados por time em 90 minutos = media * exp(sensibilidade * (ataque - defesa adversária) / 10) * fator de meio.",
+    "media_por_time": 0.98,
+    "sensibilidade": 0.38,
+    "peso_meio": 0.25,
+    "lambda_minimo": 0.15,
+    "lambda_maximo": 5.0
+  },
+  "dificuldade": {
+    "_sobre": "forca_adversaria multiplica a força das adversárias. ruido é o desvio-padrão (em pontos de força) sorteado a cada jogo.",
+    "facil": {
+      "forca_adversaria": 0.9,
+      "ruido": 3,
+      "nome": "Fácil"
+    },
+    "normal": {
+      "forca_adversaria": 0.97,
+      "ruido": 4,
+      "nome": "Normal"
+    },
+    "dificil": {
+      "forca_adversaria": 1.04,
+      "ruido": 5,
+      "nome": "Difícil"
+    }
+  },
+  "copa2027_forca": {
+    "_sobre": "Força de equipe das adversárias de 2027, a partir dos pontos do ranking FIFA feminino (no protótipo, ranking fictício).",
+    "forca_minima": 58,
+    "forca_maxima": 88
+  },
+  "arbitragem": {
+    "_sobre": "Perfis das árbitras fictícias. Multiplicam a chance de cartão e de pênalti marcado.",
+    "probabilidade_perfil": {
+      "rigorosa": 0.3,
+      "equilibrada": 0.45,
+      "permissiva": 0.25
+    },
+    "perfis": {
+      "rigorosa": {
+        "amarelo": 1.45,
+        "vermelho_direto": 1.6,
+        "penalti": 1.3,
+        "nome": "rigorosa"
+      },
+      "equilibrada": {
+        "amarelo": 1.0,
+        "vermelho_direto": 1.0,
+        "penalti": 1.0,
+        "nome": "equilibrada"
+      },
+      "permissiva": {
+        "amarelo": 0.65,
+        "vermelho_direto": 0.55,
+        "penalti": 0.75,
+        "nome": "permissiva"
+      }
+    }
+  },
+  "faltas_e_cartoes": {
+    "faltas_por_time_por_jogo": 11,
+    "peso_posicao_falta": {
+      "GOL": 0.05,
+      "LAT": 1.0,
+      "ZAG": 1.25,
+      "MEI": 1.15,
+      "ATA": 0.8
+    },
+    "chance_amarelo_por_falta": 0.1,
+    "chance_vermelho_direto_por_falta": 0.0012,
+    "chance_penalti_por_falta": 0.012,
+    "conversao_penalti": 0.76,
+    "contexto_perdendo_fim_de_jogo": {
+      "a_partir_do_minuto": 75,
+      "multiplicador_faltas": 1.3
+    },
+    "propensao_minima": 0.4,
+    "propensao_maxima": 2.5,
+    "peso_posicao_gol": {
+      "GOL": 0,
+      "LAT": 0.12,
+      "ZAG": 0.15,
+      "MEI": 0.45,
+      "ATA": 1.0
+    }
+  },
+  "suavizacao_cartoes": {
+    "_sobre": "Modelo gama-Poisson: taxa = (cartões + alfa) / (jogos + beta), com alfa/beta = média da posição na mesma edição. beta é o peso da média da posição, em jogos: quanto maior, mais forte o puxão para a média.",
+    "beta_jogos": 6,
+    "peso_faltas_quando_existir": 0.5
+  },
+  "expulsao": {
+    "_sobre": "Com uma jogadora a menos, o setor dela perde a contribuição dela e o time inteiro perde um pouco de fôlego.",
+    "penalidade_geral": 0.04
+  },
+  "penaltis": {
+    "conversao_base": 0.72,
+    "efeito_forca": 0.004,
+    "conversao_minima": 0.5,
+    "conversao_maxima": 0.9,
+    "peso_cobradora": {
+      "GOL": 0.1,
+      "LAT": 0.6,
+      "ZAG": 0.6,
+      "MEI": 0.9,
+      "ATA": 1.0
+    }
+  },
+  "suspensao": {
+    "_sobre": "[INFORMAR] Regras PROVISÓRIAS. Conferir no regulamento oficial da Copa do Mundo Feminina 2027 (FIFA) quantos amarelos suspendem e quando são zerados. Não foram definidas de fonte.",
+    "provisorio": true,
+    "fonte": "[INFORMAR]",
+    "jogos_por_vermelho": 1,
+    "amarelos_para_suspensao": 2,
+    "zerar_amarelos_depois_da_fase": "quartas"
+  }
+}

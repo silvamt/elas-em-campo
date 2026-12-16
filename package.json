@@ -1,0 +1,14 @@
+{
+  "name": "elas-em-campo",
+  "version": "0.1.0",
+  "description": "Jogo de navegador, gratuito e sem fins comerciais, sobre a história do futebol feminino.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "gerar-ficticios": "node scripts/gerar-dados-ficticios.js",
+    "validar": "node scripts/validar-dados.js",
+    "simular": "node scripts/simular-campanhas.js",
+    "testar": "node scripts/testar-fluxo.js",
+    "servir": "python3 -m http.server 8080"
+  }
+}
