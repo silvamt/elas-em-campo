@@ -114,6 +114,37 @@ export function roleta(elemento, opcoes, escolhida) {
 }
 
 // ---------------------------------------------------------------------------
+// Sorteio do grupo do Torneio das Lendas: as três adversárias aparecem uma a
+// uma; cada caixa pisca entre outras seleções históricas antes de parar na
+// sorteada. Troca no máximo a cada PISCA_MS (menos de 3 vezes por segundo).
+// ---------------------------------------------------------------------------
+
+export function sorteioGrupo(elemento, finais, candidatas) {
+  const L = 224, A = 100;
+  const { ctx } = criarPalco(elemento, L, A, `Sorteio do grupo: ${finais.join(', ')}`);
+  const PISCADAS = 4; // trocas de nome em cada caixa antes de parar
+  const fase = PISCADAS * PISCA_MS + 300; // duração de cada caixa
+  const total = finais.length * fase + 700;
+  const lista = candidatas.length ? candidatas : finais;
+  return animar((t) => {
+    ret(ctx, 0, 0, L, A, COR.fundo);
+    finais.forEach((nome, i) => {
+      const y = 8 + i * 30;
+      const local = t - i * fase;
+      const parou = local >= PISCADAS * PISCA_MS;
+      const vazia = local < 0;
+      const mostrado = vazia ? '?' : (parou ? nome : lista[(i * 7 + Math.floor(local / PISCA_MS)) % lista.length]);
+      ret(ctx, 6, y + 2, L - 10, 24, COR.preto);
+      ret(ctx, 4, y, L - 10, 24, parou ? COR.verde : (vazia ? COR.painel : COR.lilas));
+      ret(ctx, 4, y, L - 10, 2, parou ? COR.branco : COR.roxo);
+      texto(ctx, mostrado, L / 2 - 1, y + 8, vazia ? COR.nevoa : COR.preto, 'center');
+      if (parou) sprite(ctx, ['....#', '...##', '#.##.', '###..', '.#...'], 10, y + 9, { '#': COR.preto }, 1);
+    });
+    return t < total;
+  });
+}
+
+// ---------------------------------------------------------------------------
 // Partida: campo visto de cima, jogadoras em bloco e a bola em lances curtos
 // que ilustram os eventos já calculados pelo motor (gol, pênalti, cartão).
 // Depois do tempo normal, se houver, a disputa de pênaltis cobrança a cobrança.

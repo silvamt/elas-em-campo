@@ -203,7 +203,11 @@ export function prepararProximoJogo(c, dados, config, rng) {
 
 /** Lado da adversária para a partida da pessoa. */
 function ladoAdversaria(c, adversaria, dados, config) {
-  const mult = config.dificuldade[c.dificuldade].forca_adversaria;
+  // No Torneio das Lendas as adversárias são elencos completos (e no mata-mata
+  // as mais fortes do sorteio): um ajuste próprio deixa a dificuldade parecida
+  // com a da Copa 2027 (config/motor.json, "lendas_forca").
+  const extra = c.modo === 'lendas' ? (config.lendas_forca?.multiplicador ?? 1) : 1;
+  const mult = config.dificuldade[c.dificuldade].forca_adversaria * extra;
   if (adversaria.elenco) {
     const linhas = melhorOnze(dados, adversaria.elenco, config);
     return criarLado({ nome: adversaria.nome, jogadoras: jogadorasDoLado(dados, linhas, config), multiplicador: mult });

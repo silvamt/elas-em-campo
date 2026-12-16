@@ -130,6 +130,10 @@
       "nome": "Difícil"
     }
   },
+  "lendas_forca": {
+    "_sobre": "Torneio das Lendas: multiplica a força das adversárias históricas, além da dificuldade. Calibrado em 16/12/2026 para a chance de título ficar parecida com a da Copa 2027.",
+    "multiplicador": 1.05
+  },
   "copa2027_forca": {
     "_sobre": "Força de equipe das adversárias de 2027, a partir dos pontos do ranking FIFA feminino (no protótipo, ranking fictício). Com escala 'elencos', a faixa segue os elencos históricos reais do jogo: a 2027 mais fraca fica no percentil_minimo das seleções históricas (força do melhor onze) e a mais forte no percentil_maximo. forca_minima e forca_maxima só valem se escala não for 'elencos'. bonus_repescagem: força das outras vagas da repescagem acima da mínima.",
     "escala": "elencos",

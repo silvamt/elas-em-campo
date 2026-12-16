@@ -11,7 +11,7 @@ export const TEXTOS = {
   modo_copa: 'Copa 2027',
   modo_copa_desc: 'E se o seu time tivesse ficado com uma vaga da repescagem? A vaga é sorteada.',
   modo_lendas: 'Torneio das Lendas',
-  modo_lendas_desc: 'Enfrente seleções históricas completas.',
+  modo_lendas_desc: 'Enfrente seleções históricas reais, das Copas de 2011 a 2023.',
   recomecar: 'Começar de novo',
   pular: 'Pular animação',
   animacoes_on: 'Animações: ligadas',

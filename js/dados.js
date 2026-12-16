@@ -5,7 +5,7 @@ import { forcaAtleta, mediasPorEdicao, propensaoCartao } from './motor.js';
 
 /**
  * atletasJson e selecoesJson: conteúdo de data/atletas.json e data/selecoes.json.
- * Devolve { elencos, listaElencos, atleta, atletas, forca, propensao, copasDaPessoa, ficticio }.
+ * Devolve { elencos, listaElencos, atleta, atletas, forca, propensao, copasDaPessoa, elencosDaPessoa, ficticio }.
  */
 export function indexarDados(atletasJson, selecoesJson, config) {
   const atletas = atletasJson.registros;
@@ -27,11 +27,14 @@ export function indexarDados(atletasJson, selecoesJson, config) {
     forca[a.id] = forcaAtleta(a, elencos[a.elenco], config);
     propensao[a.id] = propensaoCartao(a, medias, config);
   }
-  // Copas e títulos de cada pessoa (para a ficha).
+  // Copas e títulos de cada pessoa (para a ficha) e elencos em que ela jogou
+  // (para o Torneio das Lendas não pôr a mesma pessoa dos dois lados).
   const copasDaPessoa = {};
+  const elencosDaPessoa = {};
   for (const a of Object.values(atleta)) {
     copasDaPessoa[a.pessoa_id] ??= [];
     copasDaPessoa[a.pessoa_id].push({ edicao: a.edicao, campanha: elencos[a.elenco].campanha });
+    (elencosDaPessoa[a.pessoa_id] ??= []).push(a.elenco);
   }
   return {
     elencos,
@@ -41,6 +44,7 @@ export function indexarDados(atletasJson, selecoesJson, config) {
     forca,
     propensao,
     copasDaPessoa,
+    elencosDaPessoa,
     ficticio: Boolean(atletasJson.ficticio || selecoesJson.ficticio)
   };
 }

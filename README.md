@@ -30,7 +30,7 @@ Depois abra `http://localhost:8080` no navegador (no celular, use o endereço do
 
 ```bash
 node scripts/validar-dados.js        # esquema, IDs únicos, posições, fontes, copa2027.json
-node scripts/simular-campanhas.js    # milhares de campanhas: taxa de título e de campanha perfeita
+node scripts/simular-campanhas.js    # milhares de campanhas nos dois modos: taxa de título e de campanha perfeita (--so-copa: só a Copa 2027)
 node scripts/testar-fluxo.js         # fluxo completo com escolhas aleatórias e regras do jogo
 node scripts/gerar-dados-ficticios.js  # recria os dados fictícios em data/ficticio/ (mesma semente = mesmos dados)
 node scripts/importar-statsbomb.js 2023=<pasta>  # gera os dados reais a partir do StatsBomb Open Data
@@ -38,7 +38,7 @@ node scripts/importar-statsbomb.js 2023=<pasta>  # gera os dados reais a partir 
 
 ## O que o protótipo já faz
 
-- Modo **Copa 2027**, formação, estilo e dificuldade. O **Torneio das Lendas** está desligado por enquanto (`MODO_LENDAS_LIGADO` em `js/app.js`); o código continua lá.
+- Modo **Copa 2027** (em destaque) ou **Torneio das Lendas**, formação, estilo e dificuldade. O Lendas pode ser escondido de novo com `MODO_LENDAS_LIGADO` em `js/app.js`.
 - Montagem por vaga: para cada vaga (as 11 titulares na ordem da formação, depois as 5 reservas: goleira, lateral, zagueira, meio-campista, atacante) saem **4 atletas daquela posição, de países diferentes**, e a pessoa escolhe uma. O **país** da escolhida (em todas as edições) sai dos sorteios seguintes, então o time tem 16 países diferentes. As opções aparecem em ordem alfabética, nunca por força. Fora de posição só acontece no banco (reserva de outro setor) ou em troca manual, com penalidade avisada em texto.
 - Ficha da atleta só com números do registro (jogos, minutos, gols, assistências, cartões, faltas, prêmios, fonte). **Nenhuma nota ou "overall" aparece.**
 - Motor: força interna por setor, gols por processo de Poisson minuto a minuto, árbitra fictícia com perfil (rigorosa, equilibrada, permissiva), faltas, amarelo, segundo amarelo, vermelho direto, pênalti, expulsão (time com uma a menos) e disputa de pênaltis no mata-mata.
@@ -63,7 +63,7 @@ Ainda falta: dados oficiais de 2027 e página Sobre.
 - **Montagem por vaga com 4 opções (16/12/2026),** a pedido do Marcus, para caber melhor no celular: substitui o sorteio de seleção + edição. Para cada vaga saem 4 atletas da posição, de 4 países diferentes (sorteio uniforme entre os países disponíveis e, dentro do país, entre as atletas da posição em todas as edições). O país inteiro da atleta escolhida sai dos sorteios seguintes (há 41 países entre 2011, 2015, 2019 e 2023, para 16 vagas). Quantidade de opções: `OPCOES_POR_SORTEIO` em `js/escalacao.js`. Cada escolha é definitiva (a troca titular/reserva antes de cada jogo continua). O botão "escalar reservas automaticamente" aparece depois das 11 titulares.
 - **Nomes exibidos como estão nos dados (16/12/2026).** A troca provisória de vogais por números (ex.: "Marta" → "M4rt4") foi desligada a pedido do Marcus. A regra continua em `config/exibicao.json` (`trocar_letras_por_numeros: false`) e em `js/nomes.js`, caso se queira religar. **A dúvida jurídica sobre o uso dos nomes continua para a consulta com advogado.**
 - **Ordem dos dados reais (etapa 3):** começar só pela **Copa de 2023** e, se der certo, voltar edição por edição (2019, 2015...). O sorteio e a montagem já funcionam com uma única edição (testado em `scripts/testar-fluxo.js`).
-- **Torneio das Lendas desligado (16/12/2026),** a pedido do Marcus: a prioridade é o modo Copa 2027.
+- **Torneio das Lendas desligado e religado (16/12/2026),** a pedido do Marcus: primeiro ficou escondido para priorizar a Copa 2027; com os dados reais de 2011 a 2023 (96 seleções históricas) voltou como segunda opção na abertura. As três adversárias do grupo aparecem uma a uma numa animação em pixel. Nenhuma adversária pode ter atleta do time: ficam de fora a seleção e edição de onde saiu cada atleta e também as outras Copas em que a mesma pessoa jogou (senão a mesma atleta poderia aparecer dos dois lados). A dificuldade tem um ajuste próprio (`lendas_forca` em `config/motor.json`, 1,05 sobre a força das adversárias) para o título sair com chance parecida com a da Copa 2027.
 - **Fonte dos dados reais (16/12/2026):** StatsBomb Open Data, porque traz escalação, minutos, gols, assistências, faltas e cartões de cada jogo em arquivo aberto. A lista oficial de convocadas da FIFA (PDF) não pôde ser baixada daqui.
 - **36 elencos fictícios** (12 seleções inventadas × 3 edições), em vez de cerca de 16 do plano: o Torneio das Lendas precisa de 7 adversárias que não sejam de onde saiu alguma atleta do time, e com 16 elencos isso muitas vezes não seria possível.
 - Vitória nos pênaltis conta para avançar, mas **não conta para a "campanha perfeita"** (7 vitórias no tempo normal).

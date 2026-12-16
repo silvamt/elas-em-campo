@@ -17,7 +17,7 @@ import {
 import { salvar, carregar, apagar } from './estado.js';
 import { configurarNomes, nomeExibicao } from './nomes.js';
 import { t } from './textos.js';
-import { carregarFonte, embaralhar, roleta, partidaAnimada, titulo as animarTitulo } from './animacoes.js';
+import { carregarFonte, embaralhar, roleta, sorteioGrupo, partidaAnimada, titulo as animarTitulo } from './animacoes.js';
 import { somLigado, ligarSom, retomarAudio, tocar } from './sons.js';
 import { desenharCartao, canvasParaBlob, compartilharArquivo } from './compartilhar.js';
 
@@ -118,10 +118,10 @@ function desenhar() {
 // Abertura
 // ---------------------------------------------------------------------------
 
-// Torneio das Lendas desligado por enquanto (pedido do Marcus, 16/12/2026):
-// a prioridade é o modo Copa 2027. O código do modo continua aqui e em
-// campanha.js; para voltar, é só trocar para true.
-const MODO_LENDAS_LIGADO = false;
+// Torneio das Lendas: ficou desligado de manhã e foi religado no mesmo dia, a
+// pedido do Marcus (16/12/2026), com as seleções reais de 2011 a 2023. A Copa
+// 2027 continua como o modo em destaque. Para esconder de novo, trocar para false.
+const MODO_LENDAS_LIGADO = true;
 
 function abertura() {
   // Sem o botão "Continuar de onde parei" (pedido do Marcus, 16/12/2026):
@@ -302,16 +302,31 @@ function telaVaga() {
       </div>
       ${revelado ? '' : `<button class="botao secundario" data-acao="pular-roleta">${esc(t('pular'))}</button>`}`;
   }
-  return `${cabecalho('Seu grupo', '<p>Três seleções históricas completas, sorteadas.</p>')}
-    ${listaGrupo(c)}
-    <button class="botao destaque" data-acao="ir-prejogo">Ir para o primeiro jogo</button>`;
+  // Torneio das Lendas: as três adversárias aparecem uma a uma.
+  const revelado = estado.vagaRevelada;
+  return `${cabecalho('Seu grupo', '<p>Três seleções históricas completas, sorteadas. Nenhuma tem atleta do seu time.</p>')}
+    <div id="roleta" class="roleta palco-caixa" aria-live="polite" ${revelado ? 'hidden' : ''}>Sorteando...</div>
+    <div id="revelacao" ${revelado ? '' : 'hidden'}>
+      ${listaGrupo(c)}
+      <button class="botao destaque" data-acao="ir-prejogo">Ir para o primeiro jogo</button>
+    </div>
+    ${revelado ? '' : `<button class="botao secundario" data-acao="pular-roleta">${esc(t('pular'))}</button>`}`;
 }
 
 function iniciarRoleta() {
   const c = estado.campanha;
-  if (c.modo !== 'copa2027' || estado.vagaRevelada) return;
+  if (estado.vagaRevelada) return;
   if (!animacoesLigadas()) { revelarVaga(); return; }
   const el = document.getElementById('roleta');
+  if (c.modo === 'lendas') {
+    const adversarias = c.grupo.times.filter((x) => !x.usuario);
+    const finais = adversarias.map((x) => x.nome);
+    // Nomes que piscam antes de parar: outras seleções históricas (só ilustração).
+    const outras = dados.listaElencos.map((e) => `${e.nome} ${e.edicao}`).filter((n) => !finais.includes(n));
+    const candidatas = outras.sort(() => Math.random() - 0.5).slice(0, 12);
+    rodarAnimacao(sorteioGrupo(el, finais, candidatas), () => { tocar('sorteio'); revelarVaga(); });
+    return;
+  }
   const opcoes = copa.repescagem.map((r) => `${r.confronto[0]} x ${r.confronto[1]}`);
   const escolhida = Math.max(0, opcoes.indexOf(`${c.vaga.confronto[0]} x ${c.vaga.confronto[1]}`));
   rodarAnimacao(roleta(el, opcoes, escolhida), () => { tocar('sorteio'); revelarVaga(); });

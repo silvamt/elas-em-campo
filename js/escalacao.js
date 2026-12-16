@@ -58,8 +58,19 @@ export function pessoasUsadas(m, dados) {
 }
 
 /** Elencos (seleção + edição) de onde saiu alguma atleta do time. */
+/**
+ * Elencos (seleção + edição) de onde saíram as atletas do time: o da edição
+ * escolhida e também os das outras Copas que a mesma pessoa jogou, para o
+ * Torneio das Lendas nunca sortear uma adversária com uma atleta do time.
+ */
 export function elencosUsados(m, dados) {
-  return new Set(escolhidas(m).map((id) => dados.atleta[id].elenco));
+  const usados = new Set();
+  for (const id of escolhidas(m)) {
+    const a = dados.atleta[id];
+    usados.add(a.elenco);
+    for (const e of dados.elencosDaPessoa?.[a.pessoa_id] ?? []) usados.add(e);
+  }
+  return usados;
 }
 
 export function vagasLivres(m) {

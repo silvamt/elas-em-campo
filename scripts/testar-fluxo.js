@@ -93,6 +93,12 @@ for (const modo of ['copa2027', 'lendas']) {
       if (new Set(linhas.map((l) => l.atleta)).size !== linhas.length) falhar('mesma atleta em duas vagas');
       const adv = c.jogoAtual.adversaria;
       if (modo === 'lendas' && usados.has(adv.elenco)) falhar(`adversária ${adv.elenco} de onde saiu atleta do time`);
+      // Conferência independente: nenhuma pessoa do time joga na adversária (em nenhuma edição).
+      if (modo === 'lendas') {
+        const pessoasTime = new Set(escolhidas(m).map((id) => dados.atleta[id].pessoa_id));
+        const repetida = dados.elencos[adv.elenco].atletas.find((a) => pessoasTime.has(a.pessoa_id));
+        if (repetida) falhar(`${repetida.nome_esportivo} no time e na adversária ${adv.elenco}`);
+      }
       const j = jogarJogoAtual(c, m, dados, config, rng);
       if (j.fase !== 'grupos' && j.empate) falhar('mata-mata sem vencedor');
       // JSON ida e volta: o estado precisa ser salvável no navegador.
