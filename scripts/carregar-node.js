@@ -7,7 +7,7 @@ const raiz = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const lerJson = (rel) => JSON.parse(readFileSync(join(raiz, rel), 'utf8'));
 
 // Crédito das fontes, gravado no começo de data/atletas.json e data/selecoes.json.
-export const CREDITO_DADOS = 'Dados reais das Copas do Mundo Femininas. 2019 e 2023: StatsBomb Open Data (https://github.com/statsbomb/open-data), uso não comercial com crédito à StatsBomb. 2015: FBref (https://fbref.com), com gols conferidos no RSSSF (https://rsssf.org). Prêmios: fontes em scripts/fontes/. Gerado por scripts/importar-statsbomb.js e scripts/importar-fbref-2015.js; não editar à mão.';
+export const CREDITO_DADOS = 'Dados reais das Copas do Mundo Femininas. 2019 e 2023: StatsBomb Open Data (https://github.com/statsbomb/open-data), uso não comercial com crédito à StatsBomb. 2011 e 2015: FBref (https://fbref.com), com gols conferidos no RSSSF (https://rsssf.org). Prêmios: fontes em scripts/fontes/. Gerado por scripts/importar-statsbomb.js e scripts/importar-fbref.js; não editar à mão.';
 
 // Grava os dados reais trocando só as edições importadas agora e mantendo as
 // outras que já estavam nos arquivos (cada importador cuida das suas edições).

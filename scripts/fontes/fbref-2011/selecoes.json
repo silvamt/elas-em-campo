@@ -1,0 +1,241 @@
+{
+ "_sobre": "Copa de 2011 (Alemanha, 16 seleções). Cada CSV desta pasta foi transcrito da tabela 'Standard Stats' da página do elenco no FBref (colunas: jogos, titular, minutos, gols, assistências, amarelos, vermelhos). O Canadá não tem página de elenco que abra daqui: CAN.csv soma os relatórios dos 3 jogos no FBref; os cartões do Canadá ficam sem dado porque dois relatórios deixam a coluna de cartões em branco. Linhas repetidas com 0 jogos (Nigéria, México, Japão) são ignoradas. Quatro atletas sem posição no FBref usam a posição da lista de inscritas da Wikipédia (posicoes_manuais). Os gols de todas as seleções foram conferidos com o RSSSF (soma por seleção, sem o gol contra de Daiane, creditado aos EUA). Fase e jogos de cada seleção: RSSSF.",
+ "rsssf": "https://rsssf.org/tablesw/wwc2011f.html",
+ "selecoes": {
+  "AUS": {
+   "nome": "Austrália",
+   "campanha": "quartas",
+   "resultado": "Quartas de final",
+   "jogos": 4,
+   "fonte": "https://fbref.com/en/squads/a3aba642/2011/Australia"
+  },
+  "BRA": {
+   "nome": "Brasil",
+   "campanha": "quartas",
+   "resultado": "Quartas de final",
+   "jogos": 4,
+   "fonte": "https://aws.fbref.com/en/squads/1ef8bee8/2011/c106/Brazil-Women-Stats-Womens-World-Cup"
+  },
+  "CAN": {
+   "nome": "Canadá",
+   "campanha": "grupos",
+   "resultado": "Fase de grupos",
+   "jogos": 3,
+   "fonte": [
+    "https://aws.fbref.com/en/matches/0d1a64f1/Germany-Canada-June-26-2011-Womens-World-Cup",
+    "https://aws.fbref.com/en/matches/9c6631d3/Canada-France-June-30-2011-Womens-World-Cup",
+    "https://aws.fbref.com/en/matches/15f5a69f/Canada-Nigeria-July-5-2011-Womens-World-Cup"
+   ]
+  },
+  "COL": {
+   "nome": "Colômbia",
+   "campanha": "grupos",
+   "resultado": "Fase de grupos",
+   "jogos": 3,
+   "fonte": "https://fbref.com/en/squads/1fe6955e/2011/Colombia"
+  },
+  "ENG": {
+   "nome": "Inglaterra",
+   "campanha": "quartas",
+   "resultado": "Quartas de final",
+   "jogos": 4,
+   "fonte": "https://aws.fbref.com/en/squads/5849ebe1/2011/England-Women-Stats"
+  },
+  "EQG": {
+   "nome": "Guiné Equatorial",
+   "campanha": "grupos",
+   "resultado": "Fase de grupos",
+   "jogos": 3,
+   "fonte": "https://fbref.com/en/squads/17562985/2011/Equatorial-Guinea"
+  },
+  "FRA": {
+   "nome": "França",
+   "campanha": "semifinal",
+   "resultado": "4º lugar",
+   "jogos": 6,
+   "fonte": "https://fbref.com/en/squads/064c6283/2011/France"
+  },
+  "GER": {
+   "nome": "Alemanha",
+   "campanha": "quartas",
+   "resultado": "Quartas de final",
+   "jogos": 4,
+   "fonte": "https://fbref.com/en/squads/0a9f476d/2011/Germany-Stats"
+  },
+  "JPN": {
+   "nome": "Japão",
+   "campanha": "campea",
+   "resultado": "Campeã",
+   "jogos": 6,
+   "fonte": "https://aws.fbref.com/en/squads/4210f192/2011/Japan-Women-Stats"
+  },
+  "MEX": {
+   "nome": "México",
+   "campanha": "grupos",
+   "resultado": "Fase de grupos",
+   "jogos": 3,
+   "fonte": "https://aws.fbref.com/en/squads/38307241/2011/Mexico-Women-Stats"
+  },
+  "NGA": {
+   "nome": "Nigéria",
+   "campanha": "grupos",
+   "resultado": "Fase de grupos",
+   "jogos": 3,
+   "fonte": "https://aws.fbref.com/en/squads/2bbd2880/2011/Nigeria-Women-Stats"
+  },
+  "NOR": {
+   "nome": "Noruega",
+   "campanha": "grupos",
+   "resultado": "Fase de grupos",
+   "jogos": 3,
+   "fonte": "https://www.fbref.com/en/squads/1ec54f37/2011/Norway-Women-Stats"
+  },
+  "NZL": {
+   "nome": "Nova Zelândia",
+   "campanha": "grupos",
+   "resultado": "Fase de grupos",
+   "jogos": 3,
+   "fonte": "https://aws.fbref.com/en/squads/eb8b58bd/2011/New-Zealand-Women-Stats"
+  },
+  "PRK": {
+   "nome": "Coreia do Norte",
+   "campanha": "grupos",
+   "resultado": "Fase de grupos",
+   "jogos": 3,
+   "fonte": "https://fbref.com/en/squads/f7a76569/2011/Korea-DPR-Women-Stats"
+  },
+  "SWE": {
+   "nome": "Suécia",
+   "campanha": "semifinal",
+   "resultado": "3º lugar",
+   "jogos": 6,
+   "fonte": "https://aws.fbref.com/en/squads/4173add7/2011/Sweden-Women-Stats"
+  },
+  "USA": {
+   "nome": "Estados Unidos",
+   "campanha": "vice",
+   "resultado": "Vice-campeã",
+   "jogos": 6,
+   "fonte": "https://fbref.com/en/squads/1c912aa0/2011/United-States-Stats"
+  }
+ },
+ "posicoes_manuais": [
+  {
+   "selecao": "BRA",
+   "atleta": "Ester",
+   "pos": "MF",
+   "fonte": "lista de inscritas da Wikipédia (MF), https://en.wikipedia.org/wiki/2011_FIFA_Women%27s_World_Cup_squads"
+  },
+  {
+   "selecao": "MEX",
+   "atleta": "Teresa Noyola",
+   "pos": "MF",
+   "fonte": "lista de inscritas da Wikipédia (MF), https://en.wikipedia.org/wiki/2011_FIFA_Women%27s_World_Cup_squads"
+  },
+  {
+   "selecao": "NGA",
+   "atleta": "Ogonna Chukwudi",
+   "pos": "MF",
+   "fonte": "lista de inscritas da Wikipédia (MF), https://en.wikipedia.org/wiki/2011_FIFA_Women%27s_World_Cup_squads"
+  },
+  {
+   "selecao": "PRK",
+   "atleta": "Choe Mi-gyong",
+   "pos": "FW",
+   "fonte": "lista de inscritas da Wikipédia (FW), https://en.wikipedia.org/wiki/2011_FIFA_Women%27s_World_Cup_squads"
+  }
+ ],
+ "_ligacoes": "Mesma pessoa com nome diferente em 2011 e em outra Copa já importada (apelido, nome completo ou nome de casada), conferidas uma a uma (mesma seleção e posição); as mesmas ligações já usadas em 2015, mais Nagasato/Ōgimi. Ligações duvidosas ficam de fora (cada uma vira uma pessoa separada).",
+ "ligacoes_manuais": [
+  {
+   "selecao": "COL",
+   "fbref": "Catalina Usme",
+   "outra": "María Usme"
+  },
+  {
+   "selecao": "ENG",
+   "fbref": "Steph Houghton",
+   "outra": "Stephanie Houghton"
+  },
+  {
+   "selecao": "JPN",
+   "fbref": "Yūki Nagasato",
+   "outra": "Yūki Ōgimi",
+   "fonte": "https://en.wikipedia.org/wiki/Y%C5%ABki_Nagasato (chamada de Yūki Ōgimi de 2012 a 2016)"
+  },
+  {
+   "selecao": "NGA",
+   "fbref": "Desire Oparanozie",
+   "outra": "Ugochi Desire Oparanozie"
+  },
+  {
+   "selecao": "NZL",
+   "fbref": "Ali Riley",
+   "outra": "Alexandra Riley"
+  },
+  {
+   "selecao": "NZL",
+   "fbref": "Betsy Hassett",
+   "outra": "Elizabeth Doon Hassett"
+  },
+  {
+   "selecao": "SWE",
+   "fbref": "Sofia Jakobsson",
+   "outra": "Eva Sofia Jakobsson"
+  },
+  {
+   "selecao": "USA",
+   "fbref": "Becky Sauerbrunn",
+   "outra": "Rebecca Elizabeth Sauerbrunn"
+  },
+  {
+   "selecao": "USA",
+   "fbref": "Carli Lloyd",
+   "outra": "Carli Anne Hollins"
+  }
+ ],
+ "correcoes": [],
+ "premios": [
+  {
+   "premio": "Bola de Ouro",
+   "selecao": "JPN",
+   "atleta": "Homare Sawa"
+  },
+  {
+   "premio": "Bola de Prata",
+   "selecao": "USA",
+   "atleta": "Abby Wambach"
+  },
+  {
+   "premio": "Bola de Bronze",
+   "selecao": "USA",
+   "atleta": "Hope Solo"
+  },
+  {
+   "premio": "Chuteira de Ouro",
+   "selecao": "JPN",
+   "atleta": "Homare Sawa"
+  },
+  {
+   "premio": "Chuteira de Prata",
+   "selecao": "BRA",
+   "atleta": "Marta"
+  },
+  {
+   "premio": "Chuteira de Bronze",
+   "selecao": "USA",
+   "atleta": "Abby Wambach"
+  },
+  {
+   "premio": "Luva de Ouro",
+   "selecao": "USA",
+   "atleta": "Hope Solo"
+  },
+  {
+   "premio": "Melhor jovem",
+   "selecao": "AUS",
+   "atleta": "Caitlin Foord"
+  }
+ ],
+ "fonte_premios": "https://en.wikipedia.org/wiki/FIFA_Women%27s_World_Cup_awards (Sawa e Foord conferidas também em https://www.si.com/more-sports/2011/07/18/wwc-review)"
+}

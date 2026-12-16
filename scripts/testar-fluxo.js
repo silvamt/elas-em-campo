@@ -107,9 +107,13 @@ for (const modo of ['copa2027', 'lendas']) {
 }
 
 // Uma única edição (ex.: só 2023): a montagem e o modo Copa 2027 precisam funcionar.
+// Fica de fora a edição que sozinha não tem laterais em países suficientes (2011:
+// o FBref não separa lateral de zagueira, só quem jogou depois herda "lateral").
+const puladas = [];
 for (const edicao of [...new Set(selecoesJson.registros.map((s) => s.edicao))]) {
   const sel = { ...selecoesJson, registros: selecoesJson.registros.filter((s) => s.edicao === edicao) };
   const atl = { ...atletasJson, registros: atletasJson.registros.filter((a) => a.edicao === edicao) };
+  if (new Set(atl.registros.filter((a) => a.posicao === 'LAT').map((a) => a.selecao)).size < 8) { puladas.push(edicao); continue; }
   const d1 = indexarDados(atl, sel, config);
   const m = montarComoPessoa(d1, '4-4-2', true);
   conferirMontagem(d1, m);
@@ -127,5 +131,6 @@ for (const [entrada, esperado] of Object.entries(casos)) if (nomeExibicao(entrad
 configurarNomes({ nomes_atletas: { trocar_letras_por_numeros: false, mapa: {} } });
 if (nomeExibicao('Marta') !== 'Marta') falhar('regra de nomes não desliga');
 
+if (puladas.length) console.log(`Montagem com uma edição só: pulada para ${puladas.join(', ')} (poucas laterais sozinha; no jogo as edições vêm juntas).`);
 console.log(falhas ? `${falhas} falha(s).` : `OK: ${2 * N} campanhas com escolhas aleatórias, montagem com uma edição só e nomes exibidos conferidos.`);
 process.exit(falhas ? 1 : 0);
