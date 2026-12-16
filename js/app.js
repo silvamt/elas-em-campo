@@ -31,6 +31,12 @@ const reduzirMovimento = window.matchMedia('(prefers-reduced-motion: reduce)').m
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const nome = (id) => nomeExibicao(dados.atleta[id].nome_esportivo);
+// País e ano entre parênteses logo depois do nome (pedido do Marcus, 16/12/2026).
+const origem = (id) => { const e = dados.elencos[dados.atleta[id].elenco]; return `(${e.nome}, ${e.edicao})`; };
+// Nome + origem em HTML, com a origem num tom mais suave para caber no celular.
+const nomeHtml = (id) => `${esc(nome(id))} <span class="origem">${esc(origem(id))}</span>`;
+// Nome + origem em texto puro (para <option>, que não aceita HTML).
+const nomeTexto = (id) => `${nome(id)} ${origem(id)}`;
 const valor = (v) => (v == null ? 'sem dado' : v);
 const chavesConfig = (obj) => Object.keys(obj).filter((k) => !k.startsWith('_'));
 
@@ -58,11 +64,6 @@ function pararAnimacao() {
 }
 
 function animacoesLigadas() { return estado?.animacoes ?? !reduzirMovimento; }
-
-function nomeElenco(id) {
-  const e = dados.elencos[id];
-  return `${e.nome} ${e.edicao}`;
-}
 
 function marcaFicticio() {
   return dados.ficticio ? ' <span class="selo-ficticio">fictício</span>' : '';
@@ -151,9 +152,9 @@ function telaConfig() {
 function listaDoTime(m) {
   const linhas = vagasDaFormacao(m.formacao).map((v) => {
     const id = m.titulares[v.id];
-    return `<li><span class="pos">${esc(NOMES_POSICAO[v.posicao])}</span> ${id ? esc(nome(id)) : '<em>vaga</em>'}</li>`;
+    return `<li><span class="pos">${esc(NOMES_POSICAO[v.posicao])}</span> ${id ? nomeHtml(id) : '<em>vaga</em>'}</li>`;
   });
-  const reservas = Object.entries(m.reservas).map(([s, id]) => `<li><span class="pos">${esc(NOMES_POSICAO[s])}</span> ${id ? esc(nome(id)) : '<em>a sortear</em>'}</li>`);
+  const reservas = Object.entries(m.reservas).map(([s, id]) => `<li><span class="pos">${esc(NOMES_POSICAO[s])}</span> ${id ? nomeHtml(id) : '<em>a sortear</em>'}</li>`);
   return `<details class="time-atual"><summary>Ver o time até agora</summary>
     <h3>Titulares</h3><ul class="lista-time">${linhas.join('')}</ul>
     <h3>Banco</h3><ul class="lista-time">${reservas.join('')}</ul>
@@ -199,10 +200,7 @@ function montagem() {
   const corpo = `<p class="sorteado">Vaga: <strong>${esc(NOMES_POSICAO[vaga.posicao])}</strong> (${tipoVaga})${marcaFicticio()}</p>
     <p class="nota">Escolha uma das atletas sorteadas. O país dela sai dos próximos sorteios.</p>
     <ul class="atletas">${opcoes.map((a) => `<li class="atleta">
-        <div class="atleta-linha">
-          <span class="atleta-nome">${esc(nomeExibicao(a.nome_esportivo))}</span>
-          <span class="pos">${esc(nomeElenco(a.elenco))}</span>
-        </div>
+        <p class="atleta-nome">${nomeHtml(a.id)}</p>
         <p class="resumo-atleta">${esc(valor(a.jogos))} jogos · ${esc(valor(a.gols))} gols · ${esc(valor(a.amarelos))} amarelos</p>
         <details><summary>Ver ficha</summary>${fichaHtml(a.id)}</details>
         <button class="botao escolher" data-acao="escolher" data-valor="${esc(a.id)}">Escolher</button>
@@ -296,10 +294,10 @@ function prejogo() {
     const sub = l.substituiu ? ` <span class="nota">(entra no lugar de ${esc(nome(l.substituiu))}, suspensa)</span>` : '';
     const adeq = descreverAdequacao(dados.atleta[l.atleta], l.posicao, config);
     const fora = adeq.nivel !== 'ok' ? ` <span class="adequacao nivel-${adeq.nivel}">${esc(adeq.texto)}</span>` : '';
-    return `<li><span class="pos">${esc(NOMES_POSICAO[l.posicao])}</span> ${esc(nome(l.atleta))}${pend}${sub}${fora}</li>`;
+    return `<li><span class="pos">${esc(NOMES_POSICAO[l.posicao])}</span> ${nomeHtml(l.atleta)}${pend}${sub}${fora}</li>`;
   }).join('');
-  const opcoesTitular = vagasDaFormacao(m.formacao).map((v) => `<option value="${esc(v.id)}">${esc(NOMES_POSICAO[v.posicao])}: ${esc(nome(m.titulares[v.id]))}</option>`).join('');
-  const opcoesReserva = Object.entries(m.reservas).map(([s, id]) => `<option value="${esc(s)}">${esc(NOMES_POSICAO[s])}: ${esc(nome(id))}${susp.has(id) ? ' (suspensa)' : ''}</option>`).join('');
+  const opcoesTitular = vagasDaFormacao(m.formacao).map((v) => `<option value="${esc(v.id)}">${esc(NOMES_POSICAO[v.posicao])}: ${esc(nomeTexto(m.titulares[v.id]))}</option>`).join('');
+  const opcoesReserva = Object.entries(m.reservas).map(([s, id]) => `<option value="${esc(s)}">${esc(NOMES_POSICAO[s])}: ${esc(nomeTexto(id))}${susp.has(id) ? ' (suspensa)' : ''}</option>`).join('');
   const aviso = config.suspensao.provisorio
     ? '<p class="nota">Regra de suspensão provisória: vermelho suspende 1 jogo; 2 amarelos suspendem. A regra oficial ainda será conferida no regulamento.</p>' : '';
   return `${cabecalho(`Jogo ${jogo.numero} de 7`, `<p class="progresso">${esc(NOMES_FASE[jogo.fase])}</p>`)}
