@@ -104,6 +104,19 @@ export function sortearElenco(dados, m, rng) {
   return e;
 }
 
+/**
+ * O sorteio da montagem é automático: se falta elenco sorteado (início, depois
+ * de cada escolha, ao tirar alguém de um time já completo) ou se ninguém do
+ * elenco atual cabe mais no time, sorteia outro. Time completo: não sorteia.
+ * Devolve true quando sorteou.
+ */
+export function garantirSorteio(dados, m, rng) {
+  if (etapaMontagem(m).tipo === 'completa') { m.sorteio = null; return false; }
+  if (m.sorteio && atletasDoElenco(dados, m.sorteio, m).some((a) => a.disponivel)) return false;
+  sortearElenco(dados, m, rng);
+  return true;
+}
+
 /** Coloca a atleta no destino dela (titular da posição ou reserva do setor). */
 export function escolherAtleta(dados, m, idAtleta) {
   const a = dados.atleta[idAtleta];

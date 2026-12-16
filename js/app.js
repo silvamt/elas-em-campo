@@ -6,7 +6,7 @@ import { criarRng, sementeAleatoria } from './aleatorio.js';
 import { indexarDados, fichaAtleta } from './dados.js';
 import { descreverAdequacao } from './motor.js';
 import {
-  FORMACOES, NOMES_POSICAO, criarMontagem, etapaMontagem, sortearElenco, atletasDoElenco,
+  FORMACOES, NOMES_POSICAO, criarMontagem, etapaMontagem, atletasDoElenco, garantirSorteio as garantirSorteioMontagem,
   vagasDaFormacao, escolherAtleta, removerAtleta, escalarReservasAutomaticamente,
   escalacaoDoJogo, trocarTitularReserva
 } from './escalacao.js';
@@ -42,8 +42,14 @@ function guardar() {
 function ir(tela) {
   pararAnimacao();
   estado.tela = tela;
+  garantirSorteio();
   guardar();
   desenhar();
+}
+
+/** Na montagem, a seleção + edição já aparece sorteada (sem botão de dado). */
+function garantirSorteio() {
+  if (estado?.tela === 'montagem' && estado.montagem) garantirSorteioMontagem(dados, estado.montagem, rng);
 }
 
 function pararAnimacao() {
@@ -175,32 +181,27 @@ function montagem() {
     <button class="botao destaque" data-acao="iniciar-campanha">Começar a campanha</button>`;
   }
   const progresso = `Titulares ${etapa.titulares.feitas} de ${etapa.titulares.total} · reservas ${etapa.reservas.feitas} de ${etapa.reservas.total}`;
-  let corpo;
-  if (!m.sorteio) {
-    corpo = `<p>Role o dado para sortear uma seleção e uma edição. Você escolhe uma atleta desse elenco, e ela entra na posição dela: primeiro como titular, depois como reserva.</p>
-      <button class="botao destaque dado" data-acao="sortear">🎲 Sortear seleção e edição</button>`;
-  } else {
-    const todas = atletasDoElenco(dados, m.sorteio, m);
-    // Só aparece quem pode ser escolhida; as outras ficam fora da lista.
-    const lista = todas.filter((a) => a.disponivel);
-    const cheias = [...new Set(todas.filter((a) => a.motivo === 'posicao_cheia').map((a) => NOMES_POSICAO[a.posicao].toLowerCase()))];
-    const usadas = todas.filter((a) => a.motivo === 'usada').length;
-    const escondidas = [
-      cheias.length ? `posições já completas no seu time: ${cheias.join(', ')}` : '',
-      usadas ? `${usadas} já no seu time` : ''
-    ].filter(Boolean).join('; ');
-    corpo = `<p class="sorteado">Saiu: <strong>${esc(nomeElenco(m.sorteio))}</strong>${marcaFicticio()}</p>
-      ${escondidas ? `<p class="nota">Fora da lista (${esc(escondidas)}).</p>` : ''}
-      <ul class="atletas">${lista.map((a) => `<li class="atleta">
-          <div class="atleta-linha">
-            <span class="atleta-nome">${esc(nomeExibicao(a.nome_esportivo))}</span>
-            <span class="pos">${esc(NOMES_POSICAO[a.posicao])}</span>
-          </div>
-          <p class="resumo-atleta">${esc(valor(a.jogos))} jogos · ${esc(valor(a.gols))} gols · ${esc(valor(a.amarelos))} amarelos</p>
-          <details><summary>Ver ficha</summary>${fichaHtml(a.id)}</details>
-          <button class="botao escolher" data-acao="escolher" data-valor="${esc(a.id)}">Escolher (entra como ${a.destino.tipo === 'titular' ? 'titular' : 'reserva'})</button>
-        </li>`).join('')}</ul>`;
-  }
+  const todas = atletasDoElenco(dados, m.sorteio, m);
+  // Só aparece quem pode ser escolhida; as outras ficam fora da lista.
+  const lista = todas.filter((a) => a.disponivel);
+  const cheias = [...new Set(todas.filter((a) => a.motivo === 'posicao_cheia').map((a) => NOMES_POSICAO[a.posicao].toLowerCase()))];
+  const usadas = todas.filter((a) => a.motivo === 'usada').length;
+  const escondidas = [
+    cheias.length ? `posições já completas no seu time: ${cheias.join(', ')}` : '',
+    usadas ? `${usadas} já no seu time` : ''
+  ].filter(Boolean).join('; ');
+  const corpo = `<p class="sorteado">Saiu: <strong>${esc(nomeElenco(m.sorteio))}</strong>${marcaFicticio()}</p>
+    <p class="nota">Escolha uma atleta: ela entra na posição dela, primeiro como titular e depois como reserva. Depois de cada escolha sai outra seleção.</p>
+    ${escondidas ? `<p class="nota">Fora da lista (${esc(escondidas)}).</p>` : ''}
+    <ul class="atletas">${lista.map((a) => `<li class="atleta">
+        <div class="atleta-linha">
+          <span class="atleta-nome">${esc(nomeExibicao(a.nome_esportivo))}</span>
+          <span class="pos">${esc(NOMES_POSICAO[a.posicao])}</span>
+        </div>
+        <p class="resumo-atleta">${esc(valor(a.jogos))} jogos · ${esc(valor(a.gols))} gols · ${esc(valor(a.amarelos))} amarelos</p>
+        <details><summary>Ver ficha</summary>${fichaHtml(a.id)}</details>
+        <button class="botao escolher" data-acao="escolher" data-valor="${esc(a.id)}">Escolher (entra como ${a.destino.tipo === 'titular' ? 'titular' : 'reserva'})</button>
+      </li>`).join('')}</ul>`;
   const atalho = etapa.titulares.feitas === etapa.titulares.total
     ? '<button class="botao secundario" data-acao="auto-reservas">Escalar reservas automaticamente</button>' : '';
   return `${cabecalho('Monte seu time', `<p class="progresso" aria-live="polite">${esc(progresso)}</p>`)}
@@ -462,6 +463,7 @@ const acoes = {
     rng = criarRng(sementeAleatoria());
     if (estado.rngEstado != null) rng.restaurar(estado.rngEstado);
     if (estado.tela === 'partida') estado.partidaCompleta = true;
+    if (estado.tela === 'montagem') { garantirSorteio(); guardar(); }
     desenhar();
   },
   animacoes() {
@@ -471,7 +473,6 @@ const acoes = {
     desenhar();
   },
   'voltar-abertura'() { ir('abertura'); },
-  sortear() { sortearElenco(dados, estado.montagem, rng); ir('montagem'); },
   escolher(id) { escolherAtleta(dados, estado.montagem, id); ir('montagem'); },
   tirar(id) { removerAtleta(estado.montagem, id); ir('montagem'); },
   'auto-reservas'() { escalarReservasAutomaticamente(dados, estado.montagem, rng); ir('montagem'); },

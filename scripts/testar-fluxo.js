@@ -8,7 +8,7 @@ import { lerJson } from './carregar-node.js';
 import { criarRng, escolher } from '../js/aleatorio.js';
 import { indexarDados } from '../js/dados.js';
 import {
-  FORMACOES, criarMontagem, etapaMontagem, sortearElenco, atletasDoElenco, vagasLivres,
+  FORMACOES, criarMontagem, etapaMontagem, garantirSorteio, atletasDoElenco, vagasLivres,
   escolherAtleta, removerAtleta, escalarReservasAutomaticamente, escolhidas, elencosUsados, vagasDaFormacao,
   escalacaoDoJogo, trocarTitularReserva
 } from '../js/escalacao.js';
@@ -25,11 +25,36 @@ const rng = criarRng(777);
 let falhas = 0;
 const falhar = (m) => { falhas++; if (falhas <= 20) console.log('FALHA:', m); };
 
+// Faz o que a tela faz depois de cada toque: garante um elenco já sorteado e
+// confere que ele tem alguém que cabe (a pessoa nunca vê uma lista vazia).
+function depoisDoToque(d, m) {
+  garantirSorteio(d, m, rng);
+  if (etapaMontagem(m).tipo === 'completa') {
+    if (m.sorteio) falhar('time completo com elenco sorteado');
+    return;
+  }
+  if (!m.sorteio) falhar('montagem sem elenco sorteado');
+  else if (!atletasDoElenco(d, m.sorteio, m).some((a) => a.disponivel)) falhar('elenco sorteado sem ninguém que caiba');
+}
+
+function tirarAlguem(d, m) {
+  const ids = escolhidas(m);
+  const tirada = escolher(rng, ids);
+  const vaga = Object.keys(m.titulares).find((v) => m.titulares[v] === tirada);
+  const reserva = vaga ? m.reservas[d.atleta[tirada].posicao] : null;
+  removerAtleta(m, tirada);
+  if (escolhidas(m).includes(tirada)) falhar('atleta tirada continua no time');
+  if (reserva && m.titulares[vaga] !== reserva) falhar('reserva não subiu ao tirar a titular');
+  depoisDoToque(d, m);
+}
+
 function montarComoPessoa(d, formacao, autoBanco) {
   const m = criarMontagem(formacao);
-  while (etapaMontagem(m).tipo !== 'completa') {
-    if (autoBanco && !vagasLivres(m).length) { escalarReservasAutomaticamente(d, m, rng); break; }
-    sortearElenco(d, m, rng);
+  depoisDoToque(d, m); // ao entrar na tela já aparece uma seleção sorteada
+  let tiradasComTimeCompleto = 0;
+  while (etapaMontagem(m).tipo !== 'completa' || (tiradasComTimeCompleto < 1 && rng() < 0.3)) {
+    if (etapaMontagem(m).tipo === 'completa') { tiradasComTimeCompleto++; tirarAlguem(d, m); continue; }
+    if (autoBanco && !vagasLivres(m).length) { escalarReservasAutomaticamente(d, m, rng); depoisDoToque(d, m); continue; }
     const lista = atletasDoElenco(d, m.sorteio, m);
     // Quem não cabe (posição cheia ou atleta repetida) não pode ser escolhida.
     const bloqueada = lista.find((a) => !a.disponivel);
@@ -38,17 +63,18 @@ function montarComoPessoa(d, formacao, autoBanco) {
       try { escolherAtleta(d, m, bloqueada.id); } catch { recusou = true; }
       if (!recusou) falhar(`aceitou atleta bloqueada (${bloqueada.motivo})`);
     }
-    escolherAtleta(d, m, escolher(rng, lista.filter((a) => a.disponivel)).id);
-    // De vez em quando tira alguém (como o botão "Tirar"): a reserva sobe se for titular.
-    if (rng() < 0.08) {
-      const ids = escolhidas(m);
-      const tirada = escolher(rng, ids);
-      const vaga = Object.keys(m.titulares).find((v) => m.titulares[v] === tirada);
-      const reserva = vaga ? m.reservas[d.atleta[tirada].posicao] : null;
-      removerAtleta(m, tirada);
-      if (escolhidas(m).includes(tirada)) falhar('atleta tirada continua no time');
-      if (reserva && m.titulares[vaga] !== reserva) falhar('reserva não subiu ao tirar a titular');
+    const escolhida = escolher(rng, lista.filter((a) => a.disponivel)).id;
+    escolherAtleta(d, m, escolhida);
+    depoisDoToque(d, m);
+    // Toque duplo: o segundo toque no mesmo botão é recusado e não muda o time.
+    if (rng() < 0.1) {
+      const antes = JSON.stringify(m);
+      let recusou = false;
+      try { escolherAtleta(d, m, escolhida); } catch { recusou = true; }
+      if (!recusou || JSON.stringify(m) !== antes) falhar('toque duplo mudou o time');
     }
+    // De vez em quando tira alguém (como o botão "Tirar"): a reserva sobe se for titular.
+    if (rng() < 0.08) tirarAlguem(d, m);
   }
   return m;
 }
