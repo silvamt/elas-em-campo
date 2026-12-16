@@ -16,6 +16,8 @@ export const TEXTOS = {
   pular: 'Pular animação',
   animacoes_on: 'Animações: ligadas',
   animacoes_off: 'Animações: desligadas',
+  som_on: 'Som: ligado',
+  som_off: 'Som: desligado',
   formacao: 'Formação',
   estilo: 'Estilo de jogo',
   dificuldade: 'Dificuldade',

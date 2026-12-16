@@ -176,3 +176,8 @@ abbr { text-decoration: none; }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
 }
+
+/* Imagem de compartilhamento (gerada no aparelho) e link com cara de botão. */
+.imagem-resumo { display: block; width: 100%; max-width: 360px; height: auto; margin: .75rem auto; image-rendering: pixelated; border: 2px solid var(--borda); }
+a.botao { display: block; text-align: center; text-decoration: none; color: var(--texto); }
+.compartilhar { margin-top: 1.5rem; }

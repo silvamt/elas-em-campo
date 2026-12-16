@@ -410,3 +410,57 @@ export function partidaAnimada(elemento, jogo, avisos = {}) {
     return true;
   }, 180000);
 }
+
+// ---------------------------------------------------------------------------
+// Título: troféu genérico em pixel (taça de duas alças, desenhada para o jogo,
+// sem imitar nenhuma taça oficial) e confete caindo.
+// ---------------------------------------------------------------------------
+
+const TROFEU = [
+  '...pppppppppp...',
+  'aa.pyyyyyyyop.aa',
+  'a..pyyyyyyyop..a',
+  'a..pyyyyyyyop..a',
+  '.a.pyyyyyyyop.a.',
+  '..apyyyyyyyopa..',
+  '...pyyyyyyyop...',
+  '....pyyyyyop....',
+  '.....pyyyop.....',
+  '......pyop......',
+  '.......yo.......',
+  '.......yo.......',
+  '......pyop......',
+  '.....pyyyop.....',
+  '....pppppppp....',
+  '....pvvvvvvp....',
+  '....pvvvvvvp....',
+  '....pppppppp....'
+];
+
+function desenharTrofeu(ctx, x, y) {
+  sprite(ctx, TROFEU, x, y, { p: COR.preto, y: COR.amarelo, o: COR.laranja, a: COR.amarelo, v: COR.roxo }, 3);
+}
+
+export function titulo(elemento, animado = true) {
+  const L = 160, A = 96;
+  const { ctx } = criarPalco(elemento, L, A, 'Troféu do título, com confete');
+  const tx = Math.round((L - 16 * 3) / 2), ty = 14;
+  const sorte = geradorLance(2027);
+  const cores = [COR.rosa, COR.verde, COR.azul, COR.lilas, COR.amarelo, COR.laranja];
+  const confete = Array.from({ length: 48 }, () => ({
+    x: sorte() * L, y: -sorte() * A, v: 0.025 + sorte() * 0.035, cor: cores[Math.floor(sorte() * cores.length)],
+    fase: sorte() * 6, chao: A - 3 - Math.floor(sorte() * 4)
+  }));
+  const quadro = (t) => {
+    ret(ctx, 0, 0, L, A, COR.fundo);
+    for (let x = 0; x < L; x += 16) ret(ctx, x, A - 8, 16, 8, (x / 16) % 2 ? COR.grama2 : COR.grama1);
+    desenharTrofeu(ctx, tx, ty);
+    for (const c of confete) {
+      const y = Math.min(c.chao, c.y + c.v * t);
+      const x = c.x + (y < c.chao ? Math.sin(t / 300 + c.fase) * 3 : 0);
+      ret(ctx, x, y, 2, y < c.chao ? 2 : 1, c.cor);
+    }
+  };
+  if (!animado) { quadro(100000); return null; }
+  return animar((t) => { quadro(t); return t < 4200; });
+}

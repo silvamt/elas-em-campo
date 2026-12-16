@@ -43,10 +43,19 @@ node scripts/importar-statsbomb.js 2023=<pasta>  # gera os dados reais a partir 
 - Motor: força interna por setor, gols por processo de Poisson minuto a minuto, árbitra fictícia com perfil (rigorosa, equilibrada, permissiva), faltas, amarelo, segundo amarelo, vermelho direto, pênalti, expulsão (time com uma a menos) e disputa de pênaltis no mata-mata.
 - Suspensões e banco: a reserva do mesmo setor entra sozinha; se não der, entra a de outro setor com penalidade. Troca manual antes de cada jogo.
 - Campanha de 7 jogos nos dois modos, com tabela do grupo, chaveamento (Copa 2027) e resumo final em texto para copiar.
-- Sem "continuar de onde parei" (decisão de 16/12/2026): cada visita começa na abertura. O aparelho só guarda a preferência de animação (localStorage). Nada sai do aparelho.
-- Botão para desligar animações (respeita `prefers-reduced-motion`) e botão "pular" nas animações. A roleta troca no máximo 2,5 vezes por segundo.
+- Sem "continuar de onde parei" (decisão de 16/12/2026): cada visita começa na abertura. O aparelho só guarda as preferências de animação e de som (localStorage). Nada sai do aparelho.
+- **Visual em 8 bits (etapa 4):** paleta de 16 cores chapadas, fonte de pixel nos títulos, botões e números, e fonte do sistema nos textos longos. As animações são desenhadas em código num canvas de baixa resolução, ampliado com `image-rendering: pixelated`:
+  - embaralhar das 4 atletas a cada vaga (no lugar do dado, pedido de 16/12/2026);
+  - roleta da vaga da repescagem;
+  - partida vista de cima, com jogadoras em bloco e a bola ilustrando os lances que o motor já calculou; gol com placar grande; árbitra levantando o cartão com cor, ícone (! ou X) e texto; expulsa sai do desenho;
+  - disputa de pênaltis cobrança a cobrança, com a goleira pulando e um ícone por cobrança (visto ou X);
+  - troféu genérico em pixel com confete, no título.
+- Acessibilidade das animações: botão "pular" em todas, botão para desligar (respeita `prefers-reduced-motion`), nada troca mais de 3 vezes por segundo (`PISCA_MS` = 340 ms em `js/pixel.js`) e os lances da partida continuam em texto embaixo do canvas.
+- Som em estilo chiptune gerado com a Web Audio API (`js/sons.js`), sem arquivos de áudio. **Começa desligado**; o botão fica na abertura e antes de cada jogo.
+- Imagem de compartilhamento gerada no próprio aparelho (`js/compartilhar.js`, 1080 x 1440, sem fotos): resultado, jogos, artilheira, cartões, árbitra mais rigorosa e escalação. Botão de compartilhar do aparelho, quando existe, e "Baixar imagem".
+- **Fonte de pixel:** "Elas Pixel", subconjunto da Press Start 2P (de Cody "CodeMan38" Boisclair), sob a SIL Open Font License 1.1, renomeada por causa do nome reservado da licença. Licença e créditos em `assets/fontes/`.
 
-Ainda falta: dados oficiais de 2027, visual final em 8 bits, som, imagem de compartilhamento e página Sobre.
+Ainda falta: dados oficiais de 2027 e página Sobre.
 
 ## Decisões registradas
 
@@ -71,7 +80,7 @@ Ainda falta: dados oficiais de 2027, visual final em 8 bits, som, imagem de comp
 1. ~~Protótipo jogável com dados fictícios~~ (esta etapa).
 2. ~~Motor calibrado~~ (16/12/2026): adversárias de 2027 na mesma régua dos elencos reais (`copa2027_forca` em `config/motor.json`) e dificuldade ajustada para título em cerca de 25% (fácil), 12% (normal) e 4% (difícil) com o time escolhido bem.
 3. Dados reais: **Copas de 2023, 2019 e 2015 feitas**; depois, edição por edição. A lista de convocadas da FIFA (nomes da camisa) ainda falta. Cada número com fonte; campo sem dado = `null`.
-4. Interface final em 8 bits, animações, tela de resultado e imagem de compartilhamento.
+4. ~~Interface final em 8 bits~~ (16/12/2026): visual, animações, som e imagem de compartilhamento. Falta testar com pessoas reais no celular, cronometrando uma partida completa.
 5. Página Sobre e revisão ética e jurídica (incluindo os nomes das atletas).
 6. Lançamento até maio de 2027.
 
@@ -79,7 +88,7 @@ Ainda falta: dados oficiais de 2027, visual final em 8 bits, som, imagem de comp
 
 ```
 index.html            interface (uma página)
-css/estilo.css        estilo provisório, mobile first
+css/estilo.css        estilo em 8 bits, mobile first
 js/app.js             telas e toques
 js/escalacao.js       formações, montagem, banco, escalação do jogo
 js/sorteio.js         sorteios (seleção+edição, árbitra, vaga, adversárias)
@@ -90,6 +99,11 @@ js/nomes.js           nome exibido das atletas
 js/estado.js          salvamento local
 js/textos.js          textos da interface (pronto para tradução)
 js/aleatorio.js       sorteios com semente
+js/pixel.js           paleta, palco em canvas, números em pixel, laço de animação
+js/animacoes.js       embaralhar, roleta, partida, pênaltis e troféu
+js/sons.js            sons chiptune (Web Audio), começam desligados
+js/compartilhar.js    imagem do resultado gerada no aparelho
+assets/fontes/        fonte de pixel (OFL) com licença e créditos
 config/motor.json     parâmetros do motor
 config/exibicao.json  regra de exibição dos nomes
 data/                 atletas e seleções reais; copa2027.json de teste; data/ficticio/ com os fictícios

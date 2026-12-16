@@ -17,7 +17,9 @@ import {
 import { salvar, carregar, apagar } from './estado.js';
 import { configurarNomes, nomeExibicao } from './nomes.js';
 import { t } from './textos.js';
-import { carregarFonte, embaralhar, roleta, partidaAnimada } from './animacoes.js';
+import { carregarFonte, embaralhar, roleta, partidaAnimada, titulo as animarTitulo } from './animacoes.js';
+import { somLigado, ligarSom, retomarAudio, tocar } from './sons.js';
+import { desenharCartao, canvasParaBlob, compartilharArquivo } from './compartilhar.js';
 
 const app = document.getElementById('app');
 let config, copa, dados, rng;
@@ -41,10 +43,16 @@ const nomeTexto = (id) => `${nome(id)} ${origem(id)}`;
 const valor = (v) => (v == null ? 'sem dado' : v);
 const chavesConfig = (obj) => Object.keys(obj).filter((k) => !k.startsWith('_'));
 
-// Só a preferência de animação fica no aparelho: não há mais "continuar de
-// onde parei" (decisão do Marcus, 16/12/2026).
+// Só as preferências de animação e de som ficam no aparelho: não há mais
+// "continuar de onde parei" (decisão do Marcus, 16/12/2026).
 function guardar() {
-  salvar({ animacoes: estado.animacoes });
+  salvar({ animacoes: estado.animacoes, som: somLigado() });
+}
+
+let imagemResumo = null;    // { blob, url } da última imagem de compartilhamento
+
+function botaoSom() {
+  return `<button class="botao secundario" data-acao="som" aria-pressed="${somLigado()}">${esc(somLigado() ? t('som_on') : t('som_off'))}</button>`;
 }
 
 function ir(tela) {
@@ -103,6 +111,7 @@ function desenhar() {
   if (estado.tela === 'vaga') iniciarRoleta();
   if (estado.tela === 'montagem') iniciarEmbaralhar();
   if (estado.tela === 'partida') iniciarAnimacaoPartida();
+  if (estado.tela === 'fim') iniciarTitulo();
 }
 
 // ---------------------------------------------------------------------------
@@ -130,6 +139,7 @@ function abertura() {
   </section>
   <section class="opcoes">
     <button class="botao secundario" data-acao="animacoes" aria-pressed="${animacoesLigadas()}">${esc(animacoesLigadas() ? t('animacoes_on') : t('animacoes_off'))}</button>
+    ${botaoSom()}
   </section>
   <p class="nota">${esc(t('aviso_nao_oficial'))}</p>`;
 }
@@ -304,7 +314,7 @@ function iniciarRoleta() {
   const el = document.getElementById('roleta');
   const opcoes = copa.repescagem.map((r) => `${r.confronto[0]} x ${r.confronto[1]}`);
   const escolhida = Math.max(0, opcoes.indexOf(`${c.vaga.confronto[0]} x ${c.vaga.confronto[1]}`));
-  rodarAnimacao(roleta(el, opcoes, escolhida), revelarVaga);
+  rodarAnimacao(roleta(el, opcoes, escolhida), () => { tocar('sorteio'); revelarVaga(); });
 }
 
 function revelarVaga() {
@@ -357,6 +367,7 @@ function prejogo() {
       <span class="perfil perfil-${esc(jogo.arbitra.perfil)}">${esc(t(`perfil_dica.${jogo.arbitra.perfil}`))}</span></p>
     </section>
     <button class="botao destaque" data-acao="jogar">Jogar</button>
+    ${botaoSom()}
     <section>
       <h2>Escalação deste jogo</h2>
       ${vazias.length ? `<p class="aviso">Sem reserva disponível: o time joga com ${11 - vazias.length}.</p>` : ''}
@@ -434,15 +445,18 @@ function iniciarAnimacaoPartida() {
   const controle = partidaAnimada(document.getElementById('palco-partida'), jogo, {
     aoMinuto(m) { relogio.textContent = `${m}'`; },
     aoEvento(ev) {
+      tocar({ gol: 'gol', gol_penalti: 'gol', penalti_perdido: 'perdido' }[ev.tipo] ?? 'cartao');
       lista.insertAdjacentHTML('beforeend', descreverEvento(ev, c, jogo));
       if (ev.placar) placar.innerHTML = `${esc(c.nomeTime)} <strong>${ev.placar[0]} x ${ev.placar[1]}</strong> ${esc(jogo.adversaria.nome)}`;
     },
-    aoFimTempo() { relogio.textContent = jogo.penaltis ? 'Disputa de pênaltis' : 'Fim de jogo'; },
+    aoFimTempo() { tocar('apito'); relogio.textContent = jogo.penaltis ? 'Disputa de pênaltis' : 'Fim de jogo'; },
     aoCobranca(k) {
+      tocar(k.convertido ? 'sorteio' : 'perdido');
       const time = k.lado === 0 ? c.nomeTime : jogo.adversaria.nome;
       lista.insertAdjacentHTML('beforeend', `<li class="evento lado-${k.lado}"><span class="minuto">pên.</span> <span>${esc(time)}: ${esc(k.nome ? nomeExibicao(k.nome) : 'cobradora')} ${k.convertido ? 'converteu' : 'perdeu'} (${k.placar[0]} x ${k.placar[1]})</span></li>`);
     }
   });
+  tocar('apito');
   rodarAnimacao(controle, terminarPartida);
 }
 
@@ -474,7 +488,11 @@ function textoResumo(c, r) {
 function fim() {
   const c = estado.campanha;
   const r = resumoCampanha(c, dados);
+  const campea = c.situacao === 'campea';
+  const trofeu = campea ? `<div id="palco-titulo" class="palco-caixa"></div>
+    ${animacoesLigadas() && !estado.tituloVisto ? `<button class="botao secundario" id="pular-titulo" data-acao="pular-titulo">${esc(t('pular'))}</button>` : ''}` : '';
   return `${cabecalho(esc(r.resultado), r.perfeita ? '<p class="destaque-texto">Campanha perfeita: 7 vitórias!</p>' : '')}
+    ${trofeu}
     <section>
       <h2>Jogos</h2>
       <ol class="jogos">${c.jogos.map((j) => `<li>${esc(NOMES_FASE[j.fase])}: ${esc(c.nomeTime)} <strong>${j.placar[0]} x ${j.placar[1]}</strong> ${esc(j.adversaria.nome)}${j.penaltis ? ` (pênaltis ${j.penaltis.gols[0]} x ${j.penaltis.gols[1]})` : ''}</li>`).join('')}</ol>
@@ -490,7 +508,40 @@ function fim() {
     </label>
     <button class="botao secundario" data-acao="copiar">Copiar resumo</button>
     <p id="copiado" class="nota" aria-live="polite"></p>
+    <section class="compartilhar">
+      <h2>Imagem para compartilhar</h2>
+      <p class="nota">A imagem é feita aqui no seu aparelho, sem fotos, e nada é enviado para servidor.</p>
+      <button class="botao secundario" data-acao="gerar-imagem">Gerar imagem</button>
+      <div id="area-imagem" aria-live="polite"></div>
+    </section>
     <button class="botao destaque" data-acao="novo-jogo">Jogar de novo</button>`;
+}
+
+function iniciarTitulo() {
+  const el = document.getElementById('palco-titulo');
+  if (!el) return;
+  if (!animacoesLigadas() || estado.tituloVisto) { animarTitulo(el, false); return; }
+  estado.tituloVisto = true;
+  tocar('titulo');
+  rodarAnimacao(animarTitulo(el, true), () => document.getElementById('pular-titulo')?.remove());
+}
+
+/** Dados da campanha para a imagem de compartilhamento. */
+function infoCartao(c, r) {
+  const fase = (j) => (j.fase === 'grupos' ? `Grupo, ${j.numero}º` : { oitavas: 'Oitavas', quartas: 'Quartas', semifinal: 'Semifinal', final: 'Final' }[j.fase]);
+  const m = estado.montagem;
+  return {
+    cenario: c.modo === 'copa2027' ? 'E se o seu time tivesse ficado com a vaga?' : 'Torneio das Lendas',
+    resultado: r.resultado,
+    perfeita: r.perfeita,
+    jogos: c.jogos.map((j) => ({ fase: fase(j), placar: j.placar, adversaria: j.adversaria.nome, penaltis: j.penaltis?.gols, venceu: j.venceu, empate: j.empate })),
+    artilheira: r.artilheiras.length ? `${nomeExibicao(r.artilheiras[0].nome)}, ${r.artilheiras[0].gols} gol${r.artilheiras[0].gols > 1 ? 's' : ''}` : 'Nenhum gol',
+    cartoes: `${r.amarelos} amarelos e ${r.vermelhos} vermelhos`,
+    arbitra: r.maisRigorosa ? `${r.maisRigorosa.nome} (nome inventado), ${r.maisRigorosa.cartoes} cartões` : '',
+    formacao: m.formacao,
+    escalacao: vagasDaFormacao(m.formacao).map((v) => nome(m.titulares[v.id])),
+    aviso: 'Jogo sem fins comerciais. Não é um produto oficial.'
+  };
 }
 
 // ---------------------------------------------------------------------------
@@ -563,7 +614,45 @@ const acoes = {
       document.getElementById('copiado').textContent = 'Selecione o texto e copie.';
     }
   },
-  'novo-jogo'() { apagar(); estado = { tela: 'abertura', animacoes: estado.animacoes }; desenhar(); }
+  'novo-jogo'() { apagar(); estado = { tela: 'abertura', animacoes: estado.animacoes }; guardar(); desenhar(); },
+  som() {
+    ligarSom(!somLigado());
+    guardar();
+    tocar('apito');
+    // Troca só o botão, para não reiniciar a tela (e as animações) inteira.
+    document.querySelectorAll('[data-acao="som"]').forEach((b) => {
+      b.setAttribute('aria-pressed', String(somLigado()));
+      b.textContent = somLigado() ? t('som_on') : t('som_off');
+    });
+  },
+  'pular-titulo'() {
+    pararAnimacao();
+    const el = document.getElementById('palco-titulo');
+    if (el) animarTitulo(el, false);
+    document.getElementById('pular-titulo')?.remove();
+  },
+  async 'gerar-imagem'() {
+    const c = estado.campanha;
+    const area = document.getElementById('area-imagem');
+    const info = infoCartao(c, resumoCampanha(c, dados));
+    let blob;
+    try { blob = await canvasParaBlob(desenharCartao(info)); } catch {
+      area.innerHTML = '<p class="aviso">Não consegui gerar a imagem neste navegador. O resumo em texto continua acima.</p>';
+      return;
+    }
+    if (imagemResumo) URL.revokeObjectURL(imagemResumo.url);
+    imagemResumo = { blob, url: URL.createObjectURL(blob) };
+    const alt = `Resumo da campanha: ${info.resultado}. ${info.jogos.map((j) => `${j.fase}: ${j.placar[0]} x ${j.placar[1]} contra ${j.adversaria}`).join('; ')}.`;
+    const podeCompartilhar = Boolean(navigator.canShare) && typeof File === 'function';
+    area.innerHTML = `<img class="imagem-resumo" src="${imagemResumo.url}" alt="${esc(alt)}">
+      ${podeCompartilhar ? '<button class="botao destaque" data-acao="compartilhar-imagem">Compartilhar imagem</button>' : ''}
+      <a class="botao secundario" href="${imagemResumo.url}" download="elas-em-campo.png">Baixar imagem</a>`;
+  },
+  async 'compartilhar-imagem'() {
+    if (!imagemResumo) return;
+    const ok = await compartilharArquivo(imagemResumo.blob, document.getElementById('resumo-texto')?.value ?? '');
+    if (!ok) document.getElementById('copiado').textContent = 'Não deu para abrir o compartilhamento. Use "Baixar imagem".';
+  }
 };
 
 app.addEventListener('click', (e) => {
@@ -571,6 +660,7 @@ app.addEventListener('click', (e) => {
   if (!alvo) return;
   const fn = acoes[alvo.dataset.acao];
   if (!fn) return;
+  retomarAudio();
   // Toque duplo ou tela desatualizada: em vez de travar, redesenha a tela atual.
   try { fn(alvo.dataset.valor); } catch (erro) { console.warn(erro); desenhar(); }
 });
@@ -611,7 +701,9 @@ async function iniciar() {
     }
     await carregarFonte();
     rng = criarRng(sementeAleatoria());
-    estado = { tela: 'abertura', animacoes: carregar()?.animacoes ?? !reduzirMovimento };
+    const salvo = carregar();
+    ligarSom(salvo?.som ?? false);   // começa sem som; só liga se a pessoa ligou antes
+    estado = { tela: 'abertura', animacoes: salvo?.animacoes ?? !reduzirMovimento };
     desenhar();
   } catch (err) {
     app.innerHTML = `<p class="aviso">Erro ao carregar o jogo: ${esc(err.message)}. Abra por um servidor local (veja o README).</p>`;
