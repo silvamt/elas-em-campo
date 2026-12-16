@@ -1,0 +1,40 @@
+// Textos da interface em português do Brasil.
+// Estrutura pronta para tradução: no futuro, criar en.js e es.js com as mesmas chaves.
+
+export const TEXTOS = {
+  titulo: 'Elas em Campo',
+  subtitulo: 'Monte um time com atletas de Copas do Mundo Femininas e tente vencer 7 jogos seguidos.',
+  aviso_ficticio: 'Protótipo com DADOS FICTÍCIOS de teste: seleções, atletas e números foram inventados e não representam ninguém real.',
+  aviso_nao_oficial: 'Jogo gratuito, sem fins comerciais e sem vínculo com FIFA, CBF, federações ou clubes.',
+  modo_copa: 'Copa 2027',
+  modo_copa_desc: 'E se o seu time tivesse ficado com uma vaga da repescagem? A vaga é sorteada.',
+  modo_lendas: 'Torneio das Lendas',
+  modo_lendas_desc: 'Enfrente seleções históricas completas.',
+  continuar: 'Continuar de onde parei',
+  recomecar: 'Começar de novo',
+  pular: 'Pular animação',
+  animacoes_on: 'Animações: ligadas',
+  animacoes_off: 'Animações: desligadas',
+  formacao: 'Formação',
+  estilo: 'Estilo de jogo',
+  dificuldade: 'Dificuldade',
+  montar: 'Montar o time',
+  estilos: { ofensivo: 'Ofensivo', equilibrado: 'Equilibrado', defensivo: 'Defensivo', posse: 'Posse de bola' },
+  perfil_dica: {
+    rigorosa: 'Hoje a árbitra é rigorosa: mais cartões e mais pênaltis marcados.',
+    equilibrada: 'Hoje a árbitra é equilibrada.',
+    permissiva: 'Hoje a árbitra é permissiva: deixa o jogo correr, com menos cartões.'
+  },
+  eventos: {
+    gol: 'Gol',
+    gol_penalti: 'Gol de pênalti',
+    penalti_perdido: 'Pênalti perdido',
+    amarelo: 'Cartão amarelo',
+    segundo_amarelo: 'Segundo amarelo: expulsa',
+    vermelho: 'Cartão vermelho: expulsa'
+  }
+};
+
+export function t(chave) {
+  return chave.split('.').reduce((o, k) => (o ? o[k] : undefined), TEXTOS) ?? chave;
+}

@@ -1,0 +1,97 @@
+// Teste do fluxo completo, sem navegador: monta times com escolhas aleatórias
+// (inclusive fora de posição), joga campanhas nos dois modos e confere as regras.
+// Também testa a montagem com UMA única edição (como será o início dos dados reais).
+//
+// Uso: node scripts/testar-fluxo.js [campanhas]
+
+import { lerJson } from './carregar-node.js';
+import { criarRng, escolher } from '../js/aleatorio.js';
+import { indexarDados } from '../js/dados.js';
+import {
+  FORMACOES, criarMontagem, etapaMontagem, sortearElenco, atletasDoElenco, vagasLivres,
+  escolherTitular, escolherReserva, escalarReservasAutomaticamente, escolhidas, elencosUsados,
+  escalacaoDoJogo, trocarTitularReserva
+} from '../js/escalacao.js';
+import { iniciarCampanha, prepararProximoJogo, jogarJogoAtual, resumoCampanha } from '../js/campanha.js';
+import { nomeExibicao, configurarNomes } from '../js/nomes.js';
+
+const N = Number(process.argv[2] ?? 300);
+const config = lerJson('config/motor.json');
+const atletasJson = lerJson('data/atletas.json');
+const selecoesJson = lerJson('data/selecoes.json');
+const dados = indexarDados(atletasJson, selecoesJson, config);
+const copa = lerJson('data/copa2027.json');
+const rng = criarRng(777);
+let falhas = 0;
+const falhar = (m) => { falhas++; if (falhas <= 20) console.log('FALHA:', m); };
+
+function montarComoPessoa(d, formacao, autoBanco) {
+  const m = criarMontagem(formacao);
+  while (etapaMontagem(m).tipo === 'titular') {
+    sortearElenco(d, m, rng);
+    const lista = atletasDoElenco(d, m.sorteio, m).filter((a) => a.disponivel);
+    const a = escolher(rng, lista);
+    escolherTitular(m, a.id, escolher(rng, vagasLivres(m)).id);
+  }
+  if (autoBanco) escalarReservasAutomaticamente(d, m, config, rng);
+  while (etapaMontagem(m).tipo === 'reserva') {
+    sortearElenco(d, m, rng);
+    escolherReserva(m, escolher(rng, atletasDoElenco(d, m.sorteio, m).filter((a) => a.disponivel)).id);
+  }
+  return m;
+}
+
+function conferirMontagem(d, m) {
+  const ids = escolhidas(m);
+  if (ids.length !== 16) falhar(`time com ${ids.length} atletas`);
+  const pessoas = ids.map((id) => d.atleta[id].pessoa_id);
+  if (new Set(pessoas).size !== pessoas.length) falhar('atleta repetida no time');
+}
+
+for (const modo of ['copa2027', 'lendas']) {
+  for (let n = 0; n < N; n++) {
+    const m = montarComoPessoa(dados, escolher(rng, Object.keys(FORMACOES)), rng() < 0.5);
+    conferirMontagem(dados, m);
+    const c = iniciarCampanha({ modo, dificuldade: escolher(rng, ['facil', 'normal', 'dificil']), estilo: 'equilibrado', montagem: m, dados, copa, config, rng });
+    const usados = elencosUsados(m, dados);
+    while (prepararProximoJogo(c, dados, config, rng)) {
+      if (rng() < 0.1) trocarTitularReserva(m, escolher(rng, Object.keys(m.titulares)), escolher(rng, Object.keys(m.reservas)));
+      const susp = new Set(c.suspensas);
+      const { linhas } = escalacaoDoJogo(m, susp);
+      if (linhas.some((l) => susp.has(l.atleta))) falhar('suspensa escalada');
+      if (new Set(linhas.map((l) => l.atleta)).size !== linhas.length) falhar('mesma atleta em duas vagas');
+      const adv = c.jogoAtual.adversaria;
+      if (modo === 'lendas' && usados.has(adv.elenco)) falhar(`adversária ${adv.elenco} de onde saiu atleta do time`);
+      const j = jogarJogoAtual(c, m, dados, config, rng);
+      if (j.fase !== 'grupos' && j.empate) falhar('mata-mata sem vencedor');
+      // JSON ida e volta: o estado precisa ser salvável no navegador.
+      const copia = JSON.parse(JSON.stringify(c));
+      if (copia.jogos.length !== c.jogos.length) falhar('estado não serializável');
+    }
+    if (c.situacao === 'em_andamento') falhar('campanha não terminou');
+    if (modo === 'lendas' && new Set(c.enfrentadas).size !== c.enfrentadas.length) falhar('adversária repetida no Torneio das Lendas');
+    const r = resumoCampanha(c, dados);
+    if (r.perfeita && c.jogos.length !== 7) falhar('perfeita sem 7 jogos');
+  }
+}
+
+// Uma única edição (ex.: só 2023): a montagem e o modo Copa 2027 precisam funcionar.
+for (const edicao of [...new Set(selecoesJson.registros.map((s) => s.edicao))]) {
+  const sel = { ...selecoesJson, registros: selecoesJson.registros.filter((s) => s.edicao === edicao) };
+  const atl = { ...atletasJson, registros: atletasJson.registros.filter((a) => a.edicao === edicao) };
+  const d1 = indexarDados(atl, sel, config);
+  const m = montarComoPessoa(d1, '4-4-2', true);
+  conferirMontagem(d1, m);
+  const c = iniciarCampanha({ modo: 'copa2027', dificuldade: 'normal', estilo: 'posse', montagem: m, dados: d1, copa, config, rng });
+  while (prepararProximoJogo(c, d1, config, rng)) jogarJogoAtual(c, m, d1, config, rng);
+}
+
+// Nome exibido: troca de vogais por números, com acentos e maiúsculas.
+configurarNomes(lerJson('config/exibicao.json'));
+const casos = { Marta: 'M4rt4', 'Débora Ônix': 'D3b0r4 0n1x', ÍRIS: '1R1S', 'Ãngela Grüner': '4ng3l4 Grün3r' };
+for (const [entrada, esperado] of Object.entries(casos)) if (nomeExibicao(entrada) !== esperado) falhar(`nomeExibicao(${entrada}) = ${nomeExibicao(entrada)}`);
+configurarNomes({ nomes_atletas: { trocar_letras_por_numeros: false, mapa: {} } });
+if (nomeExibicao('Marta') !== 'Marta') falhar('regra de nomes não desliga');
+
+console.log(falhas ? `${falhas} falha(s).` : `OK: ${2 * N} campanhas com escolhas aleatórias, montagem com uma edição só e nomes exibidos conferidos.`);
+process.exit(falhas ? 1 : 0);

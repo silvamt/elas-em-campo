@@ -1,0 +1,273 @@
+{
+  "ficticio": true,
+  "aviso": "TESTE: grupos, repescagem, ranking e chaveamento INVENTADOS para o protótipo. Substituir pelos dados oficiais da FIFA (sorteio de 11/12/2026) na etapa 3.",
+  "fontes": [],
+  "repescagem": [
+    {
+      "vaga": "R1",
+      "confronto": [
+        "Galvânia",
+        "Ilhéria"
+      ],
+      "grupo": "F"
+    },
+    {
+      "vaga": "R2",
+      "confronto": [
+        "Solária",
+        "Dunávia"
+      ],
+      "grupo": "C"
+    },
+    {
+      "vaga": "R3",
+      "confronto": [
+        "Xavéria",
+        "Cerúlea"
+      ],
+      "grupo": "A"
+    }
+  ],
+  "grupos": {
+    "A": [
+      {
+        "selecao": "JCR",
+        "nome": "Jacarandá",
+        "pontos_ranking": 1469
+      },
+      {
+        "vaga": "R3"
+      },
+      {
+        "selecao": "PRD",
+        "nome": "Pradária",
+        "pontos_ranking": 1746
+      },
+      {
+        "selecao": "KRM",
+        "nome": "Karmélia",
+        "pontos_ranking": 1611
+      }
+    ],
+    "B": [
+      {
+        "selecao": "BRL",
+        "nome": "Borélia",
+        "pontos_ranking": 1593
+      },
+      {
+        "selecao": "OPL",
+        "nome": "Opalina",
+        "pontos_ranking": 1924
+      },
+      {
+        "selecao": "JDR",
+        "nome": "Jadeira",
+        "pontos_ranking": 1525
+      },
+      {
+        "selecao": "STL",
+        "nome": "Estelária",
+        "pontos_ranking": 1520
+      }
+    ],
+    "C": [
+      {
+        "selecao": "RVL",
+        "nome": "Revélia",
+        "pontos_ranking": 1735
+      },
+      {
+        "vaga": "R2"
+      },
+      {
+        "selecao": "NVR",
+        "nome": "Nevária",
+        "pontos_ranking": 1622
+      },
+      {
+        "selecao": "CLM",
+        "nome": "Calmária",
+        "pontos_ranking": 1751
+      }
+    ],
+    "D": [
+      {
+        "selecao": "MNT",
+        "nome": "Montávia",
+        "pontos_ranking": 1530
+      },
+      {
+        "selecao": "ARV",
+        "nome": "Arvoredo",
+        "pontos_ranking": 1869
+      },
+      {
+        "selecao": "VNT",
+        "nome": "Ventúria",
+        "pontos_ranking": 1636
+      },
+      {
+        "selecao": "ZFR",
+        "nome": "Zefíria",
+        "pontos_ranking": 1895
+      }
+    ],
+    "E": [
+      {
+        "selecao": "UMB",
+        "nome": "Umbrália",
+        "pontos_ranking": 1632
+      },
+      {
+        "selecao": "BRM",
+        "nome": "Brumária",
+        "pontos_ranking": 1521
+      },
+      {
+        "selecao": "HRT",
+        "nome": "Hortênsia",
+        "pontos_ranking": 1728
+      },
+      {
+        "selecao": "ESM",
+        "nome": "Esmérya",
+        "pontos_ranking": 1812
+      }
+    ],
+    "F": [
+      {
+        "vaga": "R1"
+      },
+      {
+        "selecao": "FRQ",
+        "nome": "Faráquia",
+        "pontos_ranking": 1772
+      },
+      {
+        "selecao": "NRT",
+        "nome": "Nortúria",
+        "pontos_ranking": 2094
+      },
+      {
+        "selecao": "QRT",
+        "nome": "Quartzina",
+        "pontos_ranking": 1782
+      }
+    ],
+    "G": [
+      {
+        "selecao": "LMN",
+        "nome": "Lumenor",
+        "pontos_ranking": 1637
+      },
+      {
+        "selecao": "RBN",
+        "nome": "Rubínia",
+        "pontos_ranking": 2068
+      },
+      {
+        "selecao": "TLS",
+        "nome": "Tálassa",
+        "pontos_ranking": 1832
+      },
+      {
+        "selecao": "FLR",
+        "nome": "Florânia",
+        "pontos_ranking": 1471
+      }
+    ],
+    "H": [
+      {
+        "selecao": "LZR",
+        "nome": "Lazúria",
+        "pontos_ranking": 1581
+      },
+      {
+        "selecao": "QLN",
+        "nome": "Quelônia",
+        "pontos_ranking": 1604
+      },
+      {
+        "selecao": "GRN",
+        "nome": "Granítia",
+        "pontos_ranking": 1907
+      },
+      {
+        "selecao": "ISL",
+        "nome": "Isolda",
+        "pontos_ranking": 1793
+      }
+    ]
+  },
+  "mata_mata": {
+    "oitavas": [
+      [
+        "1A",
+        "2B"
+      ],
+      [
+        "1C",
+        "2D"
+      ],
+      [
+        "1E",
+        "2F"
+      ],
+      [
+        "1G",
+        "2H"
+      ],
+      [
+        "1B",
+        "2A"
+      ],
+      [
+        "1D",
+        "2C"
+      ],
+      [
+        "1F",
+        "2E"
+      ],
+      [
+        "1H",
+        "2G"
+      ]
+    ],
+    "quartas": [
+      [
+        "O1",
+        "O2"
+      ],
+      [
+        "O3",
+        "O4"
+      ],
+      [
+        "O5",
+        "O6"
+      ],
+      [
+        "O7",
+        "O8"
+      ]
+    ],
+    "semifinal": [
+      [
+        "Q1",
+        "Q2"
+      ],
+      [
+        "Q3",
+        "Q4"
+      ]
+    ],
+    "final": [
+      [
+        "S1",
+        "S2"
+      ]
+    ]
+  }
+}
