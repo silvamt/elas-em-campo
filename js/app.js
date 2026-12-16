@@ -17,12 +17,11 @@ import {
 import { salvar, carregar, apagar } from './estado.js';
 import { configurarNomes, nomeExibicao } from './nomes.js';
 import { t } from './textos.js';
-import { carregarFonte, embaralhar, roleta } from './animacoes.js';
+import { carregarFonte, embaralhar, roleta, partidaAnimada } from './animacoes.js';
 
 const app = document.getElementById('app');
 let config, copa, dados, rng;
 let estado = null;
-let animacaoAtiva = null;   // timer da animação em curso
 let controleAnim = null;    // animação em canvas em curso (tem parar())
 
 const reduzirMovimento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -62,7 +61,6 @@ function garantirSorteio() {
 }
 
 function pararAnimacao() {
-  if (animacaoAtiva) { clearTimeout(animacaoAtiva); animacaoAtiva = null; }
   // Parada vinda de fora (pular ou troca de tela): quem parou decide o que vem depois.
   if (controleAnim) { const c = controleAnim; controleAnim = null; c.cancelado = true; c.parar(); }
 }
@@ -407,6 +405,7 @@ function partida() {
     ? '<button class="botao destaque" data-acao="ir-prejogo">Próximo jogo</button>'
     : '<button class="botao destaque" data-acao="ir-fim">Ver resumo da campanha</button>';
   return `${cabecalho(`Jogo ${jogo.numero} de 7`, `<p class="progresso">${esc(NOMES_FASE[jogo.fase])} · árbitra ${esc(jogo.arbitra.nome)} (${esc(jogo.arbitra.perfil)})</p>`)}
+    ${final ? '' : '<div id="palco-partida" class="palco-caixa"></div>'}
     <p class="placar" id="placar" aria-live="polite">${final ? `${esc(c.nomeTime)} <strong>${jogo.placar[0]} x ${jogo.placar[1]}</strong> ${esc(jogo.adversaria.nome)}` : `${esc(c.nomeTime)} <strong>0 x 0</strong> ${esc(jogo.adversaria.nome)}`}</p>
     <p class="relogio" id="relogio">${final ? 'Fim de jogo' : "0'"}</p>
     <ol class="eventos" id="eventos" aria-live="polite">${final ? eventos : ''}</ol>
@@ -431,19 +430,20 @@ function iniciarAnimacaoPartida() {
   const lista = document.getElementById('eventos');
   const relogio = document.getElementById('relogio');
   const placar = document.getElementById('placar');
-  let minuto = 0;
-  let idx = 0;
-  const passo = () => {
-    minuto += 3;
-    relogio.textContent = `${Math.min(minuto, 90)}'`;
-    while (idx < jogo.eventos.length && jogo.eventos[idx].minuto <= minuto) {
-      const ev = jogo.eventos[idx++];
+  // O canvas ilustra; o texto abaixo dele conta os mesmos lances, para leitores de tela.
+  const controle = partidaAnimada(document.getElementById('palco-partida'), jogo, {
+    aoMinuto(m) { relogio.textContent = `${m}'`; },
+    aoEvento(ev) {
       lista.insertAdjacentHTML('beforeend', descreverEvento(ev, c, jogo));
       if (ev.placar) placar.innerHTML = `${esc(c.nomeTime)} <strong>${ev.placar[0]} x ${ev.placar[1]}</strong> ${esc(jogo.adversaria.nome)}`;
+    },
+    aoFimTempo() { relogio.textContent = jogo.penaltis ? 'Disputa de pênaltis' : 'Fim de jogo'; },
+    aoCobranca(k) {
+      const time = k.lado === 0 ? c.nomeTime : jogo.adversaria.nome;
+      lista.insertAdjacentHTML('beforeend', `<li class="evento lado-${k.lado}"><span class="minuto">pên.</span> <span>${esc(time)}: ${esc(k.nome ? nomeExibicao(k.nome) : 'cobradora')} ${k.convertido ? 'converteu' : 'perdeu'} (${k.placar[0]} x ${k.placar[1]})</span></li>`);
     }
-    animacaoAtiva = minuto < 90 ? setTimeout(passo, 120) : setTimeout(terminarPartida, 400);
-  };
-  passo();
+  });
+  rodarAnimacao(controle, terminarPartida);
 }
 
 function terminarPartida() {
