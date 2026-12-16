@@ -20,7 +20,8 @@ const rng = criarRng(semente);
 
 const ESTILOS = Object.keys(config.estilos).filter((k) => !k.startsWith('_'));
 const DIFICULDADES = Object.keys(config.dificuldade).filter((k) => !k.startsWith('_'));
-const MODOS = ['copa2027', 'lendas'];
+// Torneio das Lendas desligado no jogo por enquanto: a simulação foca na Copa 2027.
+const MODOS = process.argv.includes('--lendas') ? ['copa2027', 'lendas'] : ['copa2027'];
 
 function pct(x, n) { return `${((100 * x) / n).toFixed(1)}%`.padStart(6); }
 

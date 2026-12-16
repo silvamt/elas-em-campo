@@ -5,6 +5,7 @@ export const TEXTOS = {
   titulo: 'Elas em Campo',
   subtitulo: 'Monte um time com atletas de Copas do Mundo Femininas e tente vencer 7 jogos seguidos.',
   aviso_ficticio: 'Protótipo com DADOS FICTÍCIOS de teste: seleções, atletas e números foram inventados e não representam ninguém real.',
+  aviso_copa_teste: 'Protótipo: as atletas e os números são reais (Copas de 2019 e 2023, dados do StatsBomb). Os grupos, a repescagem e o ranking da Copa 2027 ainda são de teste.',
   aviso_nao_oficial: 'Jogo gratuito, sem fins comerciais e sem vínculo com FIFA, CBF, federações ou clubes.',
   modo_copa: 'Copa 2027',
   modo_copa_desc: 'E se o seu time tivesse ficado com uma vaga da repescagem? A vaga é sorteada.',

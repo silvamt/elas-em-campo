@@ -1,403 +1,678 @@
 {
-  "ficticio": true,
-  "aviso": "DADOS FICTÍCIOS DE TESTE — seleções, atletas e números inventados para o protótipo. Não representam nenhuma pessoa ou seleção real.",
-  "semente": 20270624,
-  "registros": [
-    {
-      "id": "arv-1991",
-      "selecao": "ARV",
-      "nome": "Arvoredo",
-      "edicao": 1991,
-      "campanha": "campea",
-      "jogos": 6,
-      "resultado_final": "Campeã",
-      "ficticio": true,
-      "fontes": []
-    },
-    {
-      "id": "arv-2007",
-      "selecao": "ARV",
-      "nome": "Arvoredo",
-      "edicao": 2007,
-      "campanha": "quartas",
-      "jogos": 4,
-      "resultado_final": "Quartas de final",
-      "ficticio": true,
-      "fontes": []
-    },
-    {
-      "id": "arv-2015",
-      "selecao": "ARV",
-      "nome": "Arvoredo",
-      "edicao": 2015,
-      "campanha": "semifinal",
-      "jogos": 7,
-      "resultado_final": "Semifinal",
-      "ficticio": true,
-      "fontes": []
-    },
-    {
-      "id": "brl-1999",
-      "selecao": "BRL",
-      "nome": "Borélia",
-      "edicao": 1999,
-      "campanha": "quartas",
-      "jogos": 4,
-      "resultado_final": "Quartas de final",
-      "ficticio": true,
-      "fontes": []
-    },
-    {
-      "id": "brl-2007",
-      "selecao": "BRL",
-      "nome": "Borélia",
-      "edicao": 2007,
-      "campanha": "grupos",
-      "jogos": 3,
-      "resultado_final": "Fase de grupos",
-      "ficticio": true,
-      "fontes": []
-    },
-    {
-      "id": "brl-2015",
-      "selecao": "BRL",
-      "nome": "Borélia",
-      "edicao": 2015,
-      "campanha": "semifinal",
-      "jogos": 7,
-      "resultado_final": "Semifinal",
-      "ficticio": true,
-      "fontes": []
-    },
-    {
-      "id": "clm-1991",
-      "selecao": "CLM",
-      "nome": "Calmária",
-      "edicao": 1991,
-      "campanha": "vice",
-      "jogos": 6,
-      "resultado_final": "Vice-campeã",
-      "ficticio": true,
-      "fontes": []
-    },
-    {
-      "id": "clm-2003",
-      "selecao": "CLM",
-      "nome": "Calmária",
-      "edicao": 2003,
-      "campanha": "semifinal",
-      "jogos": 6,
-      "resultado_final": "Semifinal",
-      "ficticio": true,
-      "fontes": []
-    },
-    {
-      "id": "clm-2023",
-      "selecao": "CLM",
-      "nome": "Calmária",
-      "edicao": 2023,
-      "campanha": "grupos",
-      "jogos": 3,
-      "resultado_final": "Fase de grupos",
-      "ficticio": true,
-      "fontes": []
-    },
-    {
-      "id": "dnv-1999",
-      "selecao": "DNV",
-      "nome": "Dunávia",
-      "edicao": 1999,
-      "campanha": "campea",
-      "jogos": 6,
-      "resultado_final": "Campeã",
-      "ficticio": true,
-      "fontes": []
-    },
-    {
-      "id": "dnv-2003",
-      "selecao": "DNV",
-      "nome": "Dunávia",
-      "edicao": 2003,
-      "campanha": "quartas",
-      "jogos": 4,
-      "resultado_final": "Quartas de final",
-      "ficticio": true,
-      "fontes": []
-    },
-    {
-      "id": "dnv-2007",
-      "selecao": "DNV",
-      "nome": "Dunávia",
-      "edicao": 2007,
-      "campanha": "grupos",
-      "jogos": 3,
-      "resultado_final": "Fase de grupos",
-      "ficticio": true,
-      "fontes": []
-    },
-    {
-      "id": "esm-1995",
-      "selecao": "ESM",
-      "nome": "Esmérya",
-      "edicao": 1995,
-      "campanha": "vice",
-      "jogos": 6,
-      "resultado_final": "Vice-campeã",
-      "ficticio": true,
-      "fontes": []
-    },
-    {
-      "id": "esm-2003",
-      "selecao": "ESM",
-      "nome": "Esmérya",
-      "edicao": 2003,
-      "campanha": "semifinal",
-      "jogos": 6,
-      "resultado_final": "Semifinal",
-      "ficticio": true,
-      "fontes": []
-    },
-    {
-      "id": "esm-2015",
-      "selecao": "ESM",
-      "nome": "Esmérya",
-      "edicao": 2015,
-      "campanha": "campea",
-      "jogos": 7,
-      "resultado_final": "Campeã",
-      "ficticio": true,
-      "fontes": []
-    },
-    {
-      "id": "frq-2003",
-      "selecao": "FRQ",
-      "nome": "Faráquia",
-      "edicao": 2003,
-      "campanha": "quartas",
-      "jogos": 4,
-      "resultado_final": "Quartas de final",
-      "ficticio": true,
-      "fontes": []
-    },
-    {
-      "id": "frq-2019",
-      "selecao": "FRQ",
-      "nome": "Faráquia",
-      "edicao": 2019,
-      "campanha": "quartas",
-      "jogos": 5,
-      "resultado_final": "Quartas de final",
-      "ficticio": true,
-      "fontes": []
-    },
-    {
-      "id": "frq-2023",
-      "selecao": "FRQ",
-      "nome": "Faráquia",
-      "edicao": 2023,
-      "campanha": "semifinal",
-      "jogos": 7,
-      "resultado_final": "Semifinal",
-      "ficticio": true,
-      "fontes": []
-    },
-    {
-      "id": "glv-2003",
-      "selecao": "GLV",
-      "nome": "Galvânia",
-      "edicao": 2003,
-      "campanha": "semifinal",
-      "jogos": 6,
-      "resultado_final": "Semifinal",
-      "ficticio": true,
-      "fontes": []
-    },
-    {
-      "id": "glv-2007",
-      "selecao": "GLV",
-      "nome": "Galvânia",
-      "edicao": 2007,
-      "campanha": "vice",
-      "jogos": 6,
-      "resultado_final": "Vice-campeã",
-      "ficticio": true,
-      "fontes": []
-    },
-    {
-      "id": "glv-2011",
-      "selecao": "GLV",
-      "nome": "Galvânia",
-      "edicao": 2011,
-      "campanha": "campea",
-      "jogos": 6,
-      "resultado_final": "Campeã",
-      "ficticio": true,
-      "fontes": []
-    },
-    {
-      "id": "hrt-1999",
-      "selecao": "HRT",
-      "nome": "Hortênsia",
-      "edicao": 1999,
-      "campanha": "semifinal",
-      "jogos": 6,
-      "resultado_final": "Semifinal",
-      "ficticio": true,
-      "fontes": []
-    },
-    {
-      "id": "hrt-2003",
-      "selecao": "HRT",
-      "nome": "Hortênsia",
-      "edicao": 2003,
-      "campanha": "grupos",
-      "jogos": 3,
-      "resultado_final": "Fase de grupos",
-      "ficticio": true,
-      "fontes": []
-    },
-    {
-      "id": "hrt-2007",
-      "selecao": "HRT",
-      "nome": "Hortênsia",
-      "edicao": 2007,
-      "campanha": "semifinal",
-      "jogos": 6,
-      "resultado_final": "Semifinal",
-      "ficticio": true,
-      "fontes": []
-    },
-    {
-      "id": "isl-1991",
-      "selecao": "ISL",
-      "nome": "Isolda",
-      "edicao": 1991,
-      "campanha": "semifinal",
-      "jogos": 6,
-      "resultado_final": "Semifinal",
-      "ficticio": true,
-      "fontes": []
-    },
-    {
-      "id": "isl-1995",
-      "selecao": "ISL",
-      "nome": "Isolda",
-      "edicao": 1995,
-      "campanha": "semifinal",
-      "jogos": 6,
-      "resultado_final": "Semifinal",
-      "ficticio": true,
-      "fontes": []
-    },
-    {
-      "id": "isl-2003",
-      "selecao": "ISL",
-      "nome": "Isolda",
-      "edicao": 2003,
-      "campanha": "grupos",
-      "jogos": 3,
-      "resultado_final": "Fase de grupos",
-      "ficticio": true,
-      "fontes": []
-    },
-    {
-      "id": "jcr-1991",
-      "selecao": "JCR",
-      "nome": "Jacarandá",
-      "edicao": 1991,
-      "campanha": "semifinal",
-      "jogos": 6,
-      "resultado_final": "Semifinal",
-      "ficticio": true,
-      "fontes": []
-    },
-    {
-      "id": "jcr-2003",
-      "selecao": "JCR",
-      "nome": "Jacarandá",
-      "edicao": 2003,
-      "campanha": "vice",
-      "jogos": 6,
-      "resultado_final": "Vice-campeã",
-      "ficticio": true,
-      "fontes": []
-    },
-    {
-      "id": "jcr-2019",
-      "selecao": "JCR",
-      "nome": "Jacarandá",
-      "edicao": 2019,
-      "campanha": "campea",
-      "jogos": 7,
-      "resultado_final": "Campeã",
-      "ficticio": true,
-      "fontes": []
-    },
-    {
-      "id": "lmn-1995",
-      "selecao": "LMN",
-      "nome": "Lumenor",
-      "edicao": 1995,
-      "campanha": "campea",
-      "jogos": 6,
-      "resultado_final": "Campeã",
-      "ficticio": true,
-      "fontes": []
-    },
-    {
-      "id": "lmn-2019",
-      "selecao": "LMN",
-      "nome": "Lumenor",
-      "edicao": 2019,
-      "campanha": "vice",
-      "jogos": 7,
-      "resultado_final": "Vice-campeã",
-      "ficticio": true,
-      "fontes": []
-    },
-    {
-      "id": "lmn-2023",
-      "selecao": "LMN",
-      "nome": "Lumenor",
-      "edicao": 2023,
-      "campanha": "vice",
-      "jogos": 7,
-      "resultado_final": "Vice-campeã",
-      "ficticio": true,
-      "fontes": []
-    },
-    {
-      "id": "mrv-1999",
-      "selecao": "MRV",
-      "nome": "Marévia",
-      "edicao": 1999,
-      "campanha": "grupos",
-      "jogos": 3,
-      "resultado_final": "Fase de grupos",
-      "ficticio": true,
-      "fontes": []
-    },
-    {
-      "id": "mrv-2007",
-      "selecao": "MRV",
-      "nome": "Marévia",
-      "edicao": 2007,
-      "campanha": "campea",
-      "jogos": 6,
-      "resultado_final": "Campeã",
-      "ficticio": true,
-      "fontes": []
-    },
-    {
-      "id": "mrv-2011",
-      "selecao": "MRV",
-      "nome": "Marévia",
-      "edicao": 2011,
-      "campanha": "vice",
-      "jogos": 6,
-      "resultado_final": "Vice-campeã",
-      "ficticio": true,
-      "fontes": []
-    }
-  ]
+ "ficticio": false,
+ "aviso": "Dados reais das Copas do Mundo Femininas. Estatísticas de jogo: StatsBomb Open Data (https://github.com/statsbomb/open-data), uso não comercial com crédito à StatsBomb. Prêmios: fontes em scripts/fontes/premios.json. Gerado por scripts/importar-statsbomb.js; não editar à mão.",
+ "registros": [
+  {
+   "id": "arg-2023",
+   "selecao": "ARG",
+   "nome": "Argentina",
+   "edicao": 2023,
+   "campanha": "grupos",
+   "jogos": 3,
+   "resultado_final": "Fase de grupos",
+   "fontes": [
+    "https://github.com/statsbomb/open-data/blob/master/data/matches/72/107.json"
+   ]
+  },
+  {
+   "id": "aus-2023",
+   "selecao": "AUS",
+   "nome": "Austrália",
+   "edicao": 2023,
+   "campanha": "semifinal",
+   "jogos": 7,
+   "resultado_final": "4º lugar",
+   "fontes": [
+    "https://github.com/statsbomb/open-data/blob/master/data/matches/72/107.json"
+   ]
+  },
+  {
+   "id": "bra-2023",
+   "selecao": "BRA",
+   "nome": "Brasil",
+   "edicao": 2023,
+   "campanha": "grupos",
+   "jogos": 3,
+   "resultado_final": "Fase de grupos",
+   "fontes": [
+    "https://github.com/statsbomb/open-data/blob/master/data/matches/72/107.json"
+   ]
+  },
+  {
+   "id": "can-2023",
+   "selecao": "CAN",
+   "nome": "Canadá",
+   "edicao": 2023,
+   "campanha": "grupos",
+   "jogos": 3,
+   "resultado_final": "Fase de grupos",
+   "fontes": [
+    "https://github.com/statsbomb/open-data/blob/master/data/matches/72/107.json"
+   ]
+  },
+  {
+   "id": "chn-2023",
+   "selecao": "CHN",
+   "nome": "China",
+   "edicao": 2023,
+   "campanha": "grupos",
+   "jogos": 3,
+   "resultado_final": "Fase de grupos",
+   "fontes": [
+    "https://github.com/statsbomb/open-data/blob/master/data/matches/72/107.json"
+   ]
+  },
+  {
+   "id": "col-2023",
+   "selecao": "COL",
+   "nome": "Colômbia",
+   "edicao": 2023,
+   "campanha": "quartas",
+   "jogos": 5,
+   "resultado_final": "Quartas de final",
+   "fontes": [
+    "https://github.com/statsbomb/open-data/blob/master/data/matches/72/107.json"
+   ]
+  },
+  {
+   "id": "crc-2023",
+   "selecao": "CRC",
+   "nome": "Costa Rica",
+   "edicao": 2023,
+   "campanha": "grupos",
+   "jogos": 3,
+   "resultado_final": "Fase de grupos",
+   "fontes": [
+    "https://github.com/statsbomb/open-data/blob/master/data/matches/72/107.json"
+   ]
+  },
+  {
+   "id": "den-2023",
+   "selecao": "DEN",
+   "nome": "Dinamarca",
+   "edicao": 2023,
+   "campanha": "oitavas",
+   "jogos": 4,
+   "resultado_final": "Oitavas de final",
+   "fontes": [
+    "https://github.com/statsbomb/open-data/blob/master/data/matches/72/107.json"
+   ]
+  },
+  {
+   "id": "eng-2023",
+   "selecao": "ENG",
+   "nome": "Inglaterra",
+   "edicao": 2023,
+   "campanha": "vice",
+   "jogos": 7,
+   "resultado_final": "Vice-campeã",
+   "fontes": [
+    "https://github.com/statsbomb/open-data/blob/master/data/matches/72/107.json"
+   ]
+  },
+  {
+   "id": "esp-2023",
+   "selecao": "ESP",
+   "nome": "Espanha",
+   "edicao": 2023,
+   "campanha": "campea",
+   "jogos": 7,
+   "resultado_final": "Campeã",
+   "fontes": [
+    "https://github.com/statsbomb/open-data/blob/master/data/matches/72/107.json"
+   ]
+  },
+  {
+   "id": "fra-2023",
+   "selecao": "FRA",
+   "nome": "França",
+   "edicao": 2023,
+   "campanha": "quartas",
+   "jogos": 5,
+   "resultado_final": "Quartas de final",
+   "fontes": [
+    "https://github.com/statsbomb/open-data/blob/master/data/matches/72/107.json"
+   ]
+  },
+  {
+   "id": "ger-2023",
+   "selecao": "GER",
+   "nome": "Alemanha",
+   "edicao": 2023,
+   "campanha": "grupos",
+   "jogos": 3,
+   "resultado_final": "Fase de grupos",
+   "fontes": [
+    "https://github.com/statsbomb/open-data/blob/master/data/matches/72/107.json"
+   ]
+  },
+  {
+   "id": "hai-2023",
+   "selecao": "HAI",
+   "nome": "Haiti",
+   "edicao": 2023,
+   "campanha": "grupos",
+   "jogos": 3,
+   "resultado_final": "Fase de grupos",
+   "fontes": [
+    "https://github.com/statsbomb/open-data/blob/master/data/matches/72/107.json"
+   ]
+  },
+  {
+   "id": "irl-2023",
+   "selecao": "IRL",
+   "nome": "Irlanda",
+   "edicao": 2023,
+   "campanha": "grupos",
+   "jogos": 3,
+   "resultado_final": "Fase de grupos",
+   "fontes": [
+    "https://github.com/statsbomb/open-data/blob/master/data/matches/72/107.json"
+   ]
+  },
+  {
+   "id": "ita-2023",
+   "selecao": "ITA",
+   "nome": "Itália",
+   "edicao": 2023,
+   "campanha": "grupos",
+   "jogos": 3,
+   "resultado_final": "Fase de grupos",
+   "fontes": [
+    "https://github.com/statsbomb/open-data/blob/master/data/matches/72/107.json"
+   ]
+  },
+  {
+   "id": "jam-2023",
+   "selecao": "JAM",
+   "nome": "Jamaica",
+   "edicao": 2023,
+   "campanha": "oitavas",
+   "jogos": 4,
+   "resultado_final": "Oitavas de final",
+   "fontes": [
+    "https://github.com/statsbomb/open-data/blob/master/data/matches/72/107.json"
+   ]
+  },
+  {
+   "id": "jpn-2023",
+   "selecao": "JPN",
+   "nome": "Japão",
+   "edicao": 2023,
+   "campanha": "quartas",
+   "jogos": 5,
+   "resultado_final": "Quartas de final",
+   "fontes": [
+    "https://github.com/statsbomb/open-data/blob/master/data/matches/72/107.json"
+   ]
+  },
+  {
+   "id": "kor-2023",
+   "selecao": "KOR",
+   "nome": "Coreia do Sul",
+   "edicao": 2023,
+   "campanha": "grupos",
+   "jogos": 3,
+   "resultado_final": "Fase de grupos",
+   "fontes": [
+    "https://github.com/statsbomb/open-data/blob/master/data/matches/72/107.json"
+   ]
+  },
+  {
+   "id": "mar-2023",
+   "selecao": "MAR",
+   "nome": "Marrocos",
+   "edicao": 2023,
+   "campanha": "oitavas",
+   "jogos": 4,
+   "resultado_final": "Oitavas de final",
+   "fontes": [
+    "https://github.com/statsbomb/open-data/blob/master/data/matches/72/107.json"
+   ]
+  },
+  {
+   "id": "ned-2023",
+   "selecao": "NED",
+   "nome": "Países Baixos",
+   "edicao": 2023,
+   "campanha": "quartas",
+   "jogos": 5,
+   "resultado_final": "Quartas de final",
+   "fontes": [
+    "https://github.com/statsbomb/open-data/blob/master/data/matches/72/107.json"
+   ]
+  },
+  {
+   "id": "nga-2023",
+   "selecao": "NGA",
+   "nome": "Nigéria",
+   "edicao": 2023,
+   "campanha": "oitavas",
+   "jogos": 4,
+   "resultado_final": "Oitavas de final",
+   "fontes": [
+    "https://github.com/statsbomb/open-data/blob/master/data/matches/72/107.json"
+   ]
+  },
+  {
+   "id": "nor-2023",
+   "selecao": "NOR",
+   "nome": "Noruega",
+   "edicao": 2023,
+   "campanha": "oitavas",
+   "jogos": 4,
+   "resultado_final": "Oitavas de final",
+   "fontes": [
+    "https://github.com/statsbomb/open-data/blob/master/data/matches/72/107.json"
+   ]
+  },
+  {
+   "id": "nzl-2023",
+   "selecao": "NZL",
+   "nome": "Nova Zelândia",
+   "edicao": 2023,
+   "campanha": "grupos",
+   "jogos": 3,
+   "resultado_final": "Fase de grupos",
+   "fontes": [
+    "https://github.com/statsbomb/open-data/blob/master/data/matches/72/107.json"
+   ]
+  },
+  {
+   "id": "pan-2023",
+   "selecao": "PAN",
+   "nome": "Panamá",
+   "edicao": 2023,
+   "campanha": "grupos",
+   "jogos": 3,
+   "resultado_final": "Fase de grupos",
+   "fontes": [
+    "https://github.com/statsbomb/open-data/blob/master/data/matches/72/107.json"
+   ]
+  },
+  {
+   "id": "phi-2023",
+   "selecao": "PHI",
+   "nome": "Filipinas",
+   "edicao": 2023,
+   "campanha": "grupos",
+   "jogos": 3,
+   "resultado_final": "Fase de grupos",
+   "fontes": [
+    "https://github.com/statsbomb/open-data/blob/master/data/matches/72/107.json"
+   ]
+  },
+  {
+   "id": "por-2023",
+   "selecao": "POR",
+   "nome": "Portugal",
+   "edicao": 2023,
+   "campanha": "grupos",
+   "jogos": 3,
+   "resultado_final": "Fase de grupos",
+   "fontes": [
+    "https://github.com/statsbomb/open-data/blob/master/data/matches/72/107.json"
+   ]
+  },
+  {
+   "id": "rsa-2023",
+   "selecao": "RSA",
+   "nome": "África do Sul",
+   "edicao": 2023,
+   "campanha": "oitavas",
+   "jogos": 4,
+   "resultado_final": "Oitavas de final",
+   "fontes": [
+    "https://github.com/statsbomb/open-data/blob/master/data/matches/72/107.json"
+   ]
+  },
+  {
+   "id": "sui-2023",
+   "selecao": "SUI",
+   "nome": "Suíça",
+   "edicao": 2023,
+   "campanha": "oitavas",
+   "jogos": 4,
+   "resultado_final": "Oitavas de final",
+   "fontes": [
+    "https://github.com/statsbomb/open-data/blob/master/data/matches/72/107.json"
+   ]
+  },
+  {
+   "id": "swe-2023",
+   "selecao": "SWE",
+   "nome": "Suécia",
+   "edicao": 2023,
+   "campanha": "semifinal",
+   "jogos": 7,
+   "resultado_final": "3º lugar",
+   "fontes": [
+    "https://github.com/statsbomb/open-data/blob/master/data/matches/72/107.json"
+   ]
+  },
+  {
+   "id": "usa-2023",
+   "selecao": "USA",
+   "nome": "Estados Unidos",
+   "edicao": 2023,
+   "campanha": "oitavas",
+   "jogos": 4,
+   "resultado_final": "Oitavas de final",
+   "fontes": [
+    "https://github.com/statsbomb/open-data/blob/master/data/matches/72/107.json"
+   ]
+  },
+  {
+   "id": "vie-2023",
+   "selecao": "VIE",
+   "nome": "Vietnã",
+   "edicao": 2023,
+   "campanha": "grupos",
+   "jogos": 3,
+   "resultado_final": "Fase de grupos",
+   "fontes": [
+    "https://github.com/statsbomb/open-data/blob/master/data/matches/72/107.json"
+   ]
+  },
+  {
+   "id": "zam-2023",
+   "selecao": "ZAM",
+   "nome": "Zâmbia",
+   "edicao": 2023,
+   "campanha": "grupos",
+   "jogos": 3,
+   "resultado_final": "Fase de grupos",
+   "fontes": [
+    "https://github.com/statsbomb/open-data/blob/master/data/matches/72/107.json"
+   ]
+  },
+  {
+   "id": "arg-2019",
+   "selecao": "ARG",
+   "nome": "Argentina",
+   "edicao": 2019,
+   "campanha": "grupos",
+   "jogos": 3,
+   "resultado_final": "Fase de grupos",
+   "fontes": [
+    "https://github.com/statsbomb/open-data/blob/master/data/matches/72/30.json"
+   ]
+  },
+  {
+   "id": "aus-2019",
+   "selecao": "AUS",
+   "nome": "Austrália",
+   "edicao": 2019,
+   "campanha": "oitavas",
+   "jogos": 4,
+   "resultado_final": "Oitavas de final",
+   "fontes": [
+    "https://github.com/statsbomb/open-data/blob/master/data/matches/72/30.json"
+   ]
+  },
+  {
+   "id": "bra-2019",
+   "selecao": "BRA",
+   "nome": "Brasil",
+   "edicao": 2019,
+   "campanha": "oitavas",
+   "jogos": 4,
+   "resultado_final": "Oitavas de final",
+   "fontes": [
+    "https://github.com/statsbomb/open-data/blob/master/data/matches/72/30.json"
+   ]
+  },
+  {
+   "id": "can-2019",
+   "selecao": "CAN",
+   "nome": "Canadá",
+   "edicao": 2019,
+   "campanha": "oitavas",
+   "jogos": 4,
+   "resultado_final": "Oitavas de final",
+   "fontes": [
+    "https://github.com/statsbomb/open-data/blob/master/data/matches/72/30.json"
+   ]
+  },
+  {
+   "id": "chi-2019",
+   "selecao": "CHI",
+   "nome": "Chile",
+   "edicao": 2019,
+   "campanha": "grupos",
+   "jogos": 3,
+   "resultado_final": "Fase de grupos",
+   "fontes": [
+    "https://github.com/statsbomb/open-data/blob/master/data/matches/72/30.json"
+   ]
+  },
+  {
+   "id": "chn-2019",
+   "selecao": "CHN",
+   "nome": "China",
+   "edicao": 2019,
+   "campanha": "oitavas",
+   "jogos": 4,
+   "resultado_final": "Oitavas de final",
+   "fontes": [
+    "https://github.com/statsbomb/open-data/blob/master/data/matches/72/30.json"
+   ]
+  },
+  {
+   "id": "cmr-2019",
+   "selecao": "CMR",
+   "nome": "Camarões",
+   "edicao": 2019,
+   "campanha": "oitavas",
+   "jogos": 4,
+   "resultado_final": "Oitavas de final",
+   "fontes": [
+    "https://github.com/statsbomb/open-data/blob/master/data/matches/72/30.json"
+   ]
+  },
+  {
+   "id": "eng-2019",
+   "selecao": "ENG",
+   "nome": "Inglaterra",
+   "edicao": 2019,
+   "campanha": "semifinal",
+   "jogos": 7,
+   "resultado_final": "4º lugar",
+   "fontes": [
+    "https://github.com/statsbomb/open-data/blob/master/data/matches/72/30.json"
+   ]
+  },
+  {
+   "id": "esp-2019",
+   "selecao": "ESP",
+   "nome": "Espanha",
+   "edicao": 2019,
+   "campanha": "oitavas",
+   "jogos": 4,
+   "resultado_final": "Oitavas de final",
+   "fontes": [
+    "https://github.com/statsbomb/open-data/blob/master/data/matches/72/30.json"
+   ]
+  },
+  {
+   "id": "fra-2019",
+   "selecao": "FRA",
+   "nome": "França",
+   "edicao": 2019,
+   "campanha": "quartas",
+   "jogos": 5,
+   "resultado_final": "Quartas de final",
+   "fontes": [
+    "https://github.com/statsbomb/open-data/blob/master/data/matches/72/30.json"
+   ]
+  },
+  {
+   "id": "ger-2019",
+   "selecao": "GER",
+   "nome": "Alemanha",
+   "edicao": 2019,
+   "campanha": "quartas",
+   "jogos": 5,
+   "resultado_final": "Quartas de final",
+   "fontes": [
+    "https://github.com/statsbomb/open-data/blob/master/data/matches/72/30.json"
+   ]
+  },
+  {
+   "id": "ita-2019",
+   "selecao": "ITA",
+   "nome": "Itália",
+   "edicao": 2019,
+   "campanha": "quartas",
+   "jogos": 5,
+   "resultado_final": "Quartas de final",
+   "fontes": [
+    "https://github.com/statsbomb/open-data/blob/master/data/matches/72/30.json"
+   ]
+  },
+  {
+   "id": "jam-2019",
+   "selecao": "JAM",
+   "nome": "Jamaica",
+   "edicao": 2019,
+   "campanha": "grupos",
+   "jogos": 3,
+   "resultado_final": "Fase de grupos",
+   "fontes": [
+    "https://github.com/statsbomb/open-data/blob/master/data/matches/72/30.json"
+   ]
+  },
+  {
+   "id": "jpn-2019",
+   "selecao": "JPN",
+   "nome": "Japão",
+   "edicao": 2019,
+   "campanha": "oitavas",
+   "jogos": 4,
+   "resultado_final": "Oitavas de final",
+   "fontes": [
+    "https://github.com/statsbomb/open-data/blob/master/data/matches/72/30.json"
+   ]
+  },
+  {
+   "id": "kor-2019",
+   "selecao": "KOR",
+   "nome": "Coreia do Sul",
+   "edicao": 2019,
+   "campanha": "grupos",
+   "jogos": 3,
+   "resultado_final": "Fase de grupos",
+   "fontes": [
+    "https://github.com/statsbomb/open-data/blob/master/data/matches/72/30.json"
+   ]
+  },
+  {
+   "id": "ned-2019",
+   "selecao": "NED",
+   "nome": "Países Baixos",
+   "edicao": 2019,
+   "campanha": "vice",
+   "jogos": 7,
+   "resultado_final": "Vice-campeã",
+   "fontes": [
+    "https://github.com/statsbomb/open-data/blob/master/data/matches/72/30.json"
+   ]
+  },
+  {
+   "id": "nga-2019",
+   "selecao": "NGA",
+   "nome": "Nigéria",
+   "edicao": 2019,
+   "campanha": "oitavas",
+   "jogos": 4,
+   "resultado_final": "Oitavas de final",
+   "fontes": [
+    "https://github.com/statsbomb/open-data/blob/master/data/matches/72/30.json"
+   ]
+  },
+  {
+   "id": "nor-2019",
+   "selecao": "NOR",
+   "nome": "Noruega",
+   "edicao": 2019,
+   "campanha": "quartas",
+   "jogos": 5,
+   "resultado_final": "Quartas de final",
+   "fontes": [
+    "https://github.com/statsbomb/open-data/blob/master/data/matches/72/30.json"
+   ]
+  },
+  {
+   "id": "nzl-2019",
+   "selecao": "NZL",
+   "nome": "Nova Zelândia",
+   "edicao": 2019,
+   "campanha": "grupos",
+   "jogos": 3,
+   "resultado_final": "Fase de grupos",
+   "fontes": [
+    "https://github.com/statsbomb/open-data/blob/master/data/matches/72/30.json"
+   ]
+  },
+  {
+   "id": "rsa-2019",
+   "selecao": "RSA",
+   "nome": "África do Sul",
+   "edicao": 2019,
+   "campanha": "grupos",
+   "jogos": 3,
+   "resultado_final": "Fase de grupos",
+   "fontes": [
+    "https://github.com/statsbomb/open-data/blob/master/data/matches/72/30.json"
+   ]
+  },
+  {
+   "id": "sco-2019",
+   "selecao": "SCO",
+   "nome": "Escócia",
+   "edicao": 2019,
+   "campanha": "grupos",
+   "jogos": 3,
+   "resultado_final": "Fase de grupos",
+   "fontes": [
+    "https://github.com/statsbomb/open-data/blob/master/data/matches/72/30.json"
+   ]
+  },
+  {
+   "id": "swe-2019",
+   "selecao": "SWE",
+   "nome": "Suécia",
+   "edicao": 2019,
+   "campanha": "semifinal",
+   "jogos": 7,
+   "resultado_final": "3º lugar",
+   "fontes": [
+    "https://github.com/statsbomb/open-data/blob/master/data/matches/72/30.json"
+   ]
+  },
+  {
+   "id": "tha-2019",
+   "selecao": "THA",
+   "nome": "Tailândia",
+   "edicao": 2019,
+   "campanha": "grupos",
+   "jogos": 3,
+   "resultado_final": "Fase de grupos",
+   "fontes": [
+    "https://github.com/statsbomb/open-data/blob/master/data/matches/72/30.json"
+   ]
+  },
+  {
+   "id": "usa-2019",
+   "selecao": "USA",
+   "nome": "Estados Unidos",
+   "edicao": 2019,
+   "campanha": "campea",
+   "jogos": 7,
+   "resultado_final": "Campeã",
+   "fontes": [
+    "https://github.com/statsbomb/open-data/blob/master/data/matches/72/30.json"
+   ]
+  }
+ ]
 }

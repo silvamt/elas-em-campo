@@ -67,6 +67,12 @@ function marcaFicticio() {
   return dados.ficticio ? ' <span class="selo-ficticio">fictício</span>' : '';
 }
 
+/** Selo da adversária: na Copa 2027 depende de copa2027.json (ainda de teste). */
+function marcaAdversaria(c) {
+  if (c.modo !== 'copa2027') return marcaFicticio();
+  return copa.ficticio ? ' <span class="selo-ficticio">teste</span>' : '';
+}
+
 function cabecalho(titulo, extra = '') {
   return `<header class="topo">
     <p class="marca">${esc(t('titulo'))}</p>
@@ -88,6 +94,11 @@ function desenhar() {
 // Abertura
 // ---------------------------------------------------------------------------
 
+// Torneio das Lendas desligado por enquanto (pedido do Marcus, 16/12/2026):
+// a prioridade é o modo Copa 2027. O código do modo continua aqui e em
+// campanha.js; para voltar, é só trocar para true.
+const MODO_LENDAS_LIGADO = false;
+
 function abertura() {
   const salvo = carregar();
   const temProgresso = salvo && salvo.tela && salvo.tela !== 'abertura' && salvo.versao === 1;
@@ -98,10 +109,10 @@ function abertura() {
       <span class="modo-nome">${esc(t('modo_copa'))}</span>
       <span class="modo-desc">${esc(t('modo_copa_desc'))}</span>
     </button>
-    <button class="botao modo" data-acao="modo" data-valor="lendas">
+    ${MODO_LENDAS_LIGADO ? `<button class="botao modo" data-acao="modo" data-valor="lendas">
       <span class="modo-nome">${esc(t('modo_lendas'))}</span>
       <span class="modo-desc">${esc(t('modo_lendas_desc'))}</span>
-    </button>
+    </button>` : ''}
   </section>
   <section class="opcoes">
     <button class="botao secundario" data-acao="animacoes" aria-pressed="${animacoesLigadas()}">${esc(animacoesLigadas() ? t('animacoes_on') : t('animacoes_off'))}</button>
@@ -222,7 +233,7 @@ function telaVaga() {
   if (c.modo === 'copa2027') {
     const revelado = estado.vagaRevelada;
     return `${cabecalho('Sorteio da vaga', '<p>Seu time ocupa uma das três vagas da repescagem intercontinental.</p>')}
-      ${dados.ficticio ? '<p class="aviso">Grupos e repescagem de TESTE, inventados. Os dados oficiais da FIFA entram na etapa 3.</p>' : ''}
+      ${copa.ficticio ? '<p class="aviso">Grupos, repescagem e ranking de TESTE, inventados. Os dados oficiais da FIFA para 2027 ainda vão entrar.</p>' : ''}
       <div id="roleta" class="roleta" aria-live="polite">${revelado ? esc(`${c.vaga.confronto[0]} x ${c.vaga.confronto[1]}`) : 'Sorteando...'}</div>
       <div id="revelacao" ${revelado ? '' : 'hidden'}>
         <p class="pergunta">E se o seu time tivesse ficado com essa vaga?</p>
@@ -298,7 +309,7 @@ function prejogo() {
     ? '<p class="nota">Regra de suspensão provisória: vermelho suspende 1 jogo; 2 amarelos suspendem. A regra oficial ainda será conferida no regulamento.</p>' : '';
   return `${cabecalho(`Jogo ${jogo.numero} de 7`, `<p class="progresso">${esc(NOMES_FASE[jogo.fase])}</p>`)}
     <section class="confronto">
-      <p class="versus"><strong>${esc(c.nomeTime)}</strong> x <strong>${esc(jogo.adversaria.nome)}</strong>${marcaFicticio()}</p>
+      <p class="versus"><strong>${esc(c.nomeTime)}</strong> x <strong>${esc(jogo.adversaria.nome)}</strong>${marcaAdversaria(c)}</p>
       <p class="arbitra">Árbitra: <strong>${esc(jogo.arbitra.nome)}</strong> <span class="nota">(nome inventado)</span><br>
       <span class="perfil perfil-${esc(jogo.arbitra.perfil)}">${esc(t(`perfil_dica.${jogo.arbitra.perfil}`))}</span></p>
     </section>
@@ -402,7 +413,7 @@ function terminarPartida() {
 // ---------------------------------------------------------------------------
 
 function textoResumo(c, r) {
-  const linhas = [`Elas em Campo — ${c.modo === 'copa2027' ? 'Copa 2027' : 'Torneio das Lendas'}${dados.ficticio ? ' (protótipo, dados fictícios)' : ''}`];
+  const linhas = [`Elas em Campo — ${c.modo === 'copa2027' ? 'Copa 2027' : 'Torneio das Lendas'}${dados.ficticio ? ' (protótipo, dados fictícios)' : (copa.ficticio ? ' (protótipo, grupos de 2027 de teste)' : '')}`];
   linhas.push(`Resultado: ${r.resultado}${r.perfeita ? ' — CAMPANHA PERFEITA!' : ''}`);
   for (const j of c.jogos) {
     linhas.push(`Jogo ${j.numero} (${NOMES_FASE[j.fase]}): ${c.nomeTime} ${j.placar[0]} x ${j.placar[1]} ${j.adversaria.nome}${j.penaltis ? ` (pênaltis ${j.penaltis.gols[0]} x ${j.penaltis.gols[1]})` : ''}`);
@@ -545,9 +556,9 @@ async function iniciar() {
     copa = cp;
     configurarNomes(exib);
     dados = indexarDados(atletas, selecoes, config);
-    if (dados.ficticio) {
+    if (dados.ficticio || copa.ficticio) {
       const aviso = document.getElementById('aviso-ficticio');
-      aviso.textContent = t('aviso_ficticio');
+      aviso.textContent = t(dados.ficticio ? 'aviso_ficticio' : 'aviso_copa_teste');
       aviso.hidden = false;
     }
     rng = criarRng(sementeAleatoria());

@@ -233,7 +233,9 @@ const copa2027 = {
 };
 
 const cabecalho = (lista) => ({ ficticio: true, aviso: AVISO, semente, registros: lista });
-writeFileSync('data/atletas.json', JSON.stringify(cabecalho(atletas), null, 2) + '\n');
-writeFileSync('data/selecoes.json', JSON.stringify(cabecalho(selecoes), null, 2) + '\n');
+// Desde a etapa 3 os fictícios ficam em data/ficticio/ (os dados do jogo são reais).
+// copa2027.json continua em data/ até entrarem os dados oficiais de 2027.
+writeFileSync('data/ficticio/atletas.json', JSON.stringify(cabecalho(atletas), null, 2) + '\n');
+writeFileSync('data/ficticio/selecoes.json', JSON.stringify(cabecalho(selecoes), null, 2) + '\n');
 writeFileSync('data/copa2027.json', JSON.stringify(copa2027, null, 2) + '\n');
 console.log(`Gerados (fictícios): ${selecoes.length} elencos, ${atletas.length} registros de atletas, ${new Set(atletas.map((a) => a.pessoa_id)).size} pessoas diferentes, Copa 2027 de teste com 8 grupos.`);

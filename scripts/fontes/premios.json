@@ -1,0 +1,19 @@
+{
+  "_sobre": "Prêmios oficiais das Copas (adidas Golden Ball etc.), com a fonte de cada um. statsbomb_id liga ao registro da atleta no StatsBomb Open Data. Prata e bronze da Chuteira de 2023 ficam de fora até termos fonte que os cite.",
+  "premios": [
+    { "edicao": 2023, "premio": "Bola de Ouro", "nome": "Aitana Bonmatí", "statsbomb_id": 15284, "fonte": "https://olympics.com/en/news/fifa-womens-world-cup-2023-complete-list-award-winners" },
+    { "edicao": 2023, "premio": "Bola de Prata", "nome": "Jennifer Hermoso", "statsbomb_id": 10151, "fonte": "https://olympics.com/en/news/fifa-womens-world-cup-2023-complete-list-award-winners" },
+    { "edicao": 2023, "premio": "Bola de Bronze", "nome": "Amanda Ilestedt", "statsbomb_id": 26092, "fonte": "https://olympics.com/en/news/fifa-womens-world-cup-2023-complete-list-award-winners" },
+    { "edicao": 2023, "premio": "Chuteira de Ouro", "nome": "Hinata Miyazawa", "statsbomb_id": 401932, "fonte": "https://olympics.com/en/news/fifa-womens-world-cup-2023-complete-list-award-winners" },
+    { "edicao": 2023, "premio": "Luva de Ouro", "nome": "Mary Earps", "statsbomb_id": 31538, "fonte": "https://olympics.com/en/news/fifa-womens-world-cup-2023-complete-list-award-winners" },
+    { "edicao": 2023, "premio": "Melhor jovem", "nome": "Salma Paralluelo", "statsbomb_id": 222682, "fonte": "https://olympics.com/en/news/fifa-womens-world-cup-2023-complete-list-award-winners" },
+    { "edicao": 2019, "premio": "Bola de Ouro", "nome": "Megan Rapinoe", "statsbomb_id": 8298, "fonte": "https://inside.fifa.com/en/tournaments/womens/womensworldcup/france2019/news/sensational-rapinoe-showered-with-gold-3044723" },
+    { "edicao": 2019, "premio": "Bola de Prata", "nome": "Lucy Bronze", "statsbomb_id": 10178, "fonte": "https://inside.fifa.com/en/tournaments/womens/womensworldcup/france2019/news/sensational-rapinoe-showered-with-gold-3044723" },
+    { "edicao": 2019, "premio": "Bola de Bronze", "nome": "Rose Lavelle", "statsbomb_id": 4949, "fonte": "https://inside.fifa.com/en/tournaments/womens/womensworldcup/france2019/news/sensational-rapinoe-showered-with-gold-3044723" },
+    { "edicao": 2019, "premio": "Chuteira de Ouro", "nome": "Megan Rapinoe", "statsbomb_id": 8298, "fonte": "https://inside.fifa.com/en/tournaments/womens/womensworldcup/france2019/news/sensational-rapinoe-showered-with-gold-3044723" },
+    { "edicao": 2019, "premio": "Chuteira de Prata", "nome": "Alex Morgan", "statsbomb_id": 5085, "fonte": "https://inside.fifa.com/en/tournaments/womens/womensworldcup/france2019/news/sensational-rapinoe-showered-with-gold-3044723" },
+    { "edicao": 2019, "premio": "Chuteira de Bronze", "nome": "Ellen White", "statsbomb_id": 10180, "fonte": "https://inside.fifa.com/en/tournaments/womens/womensworldcup/france2019/news/sensational-rapinoe-showered-with-gold-3044723" },
+    { "edicao": 2019, "premio": "Luva de Ouro", "nome": "Sari van Veenendaal", "statsbomb_id": 10646, "fonte": "https://inside.fifa.com/en/tournaments/womens/womensworldcup/france2019/news/sensational-rapinoe-showered-with-gold-3044723" },
+    { "edicao": 2019, "premio": "Melhor jovem", "nome": "Giulia Gwinn", "statsbomb_id": 25492, "fonte": "https://inside.fifa.com/en/tournaments/womens/womensworldcup/france2019/news/sensational-rapinoe-showered-with-gold-3044723" }
+  ]
+}
