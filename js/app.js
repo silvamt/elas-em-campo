@@ -17,11 +17,13 @@ import {
 import { salvar, carregar, apagar } from './estado.js';
 import { configurarNomes, nomeExibicao } from './nomes.js';
 import { t } from './textos.js';
+import { carregarFonte, embaralhar, roleta } from './animacoes.js';
 
 const app = document.getElementById('app');
 let config, copa, dados, rng;
 let estado = null;
 let animacaoAtiva = null;   // timer da animação em curso
+let controleAnim = null;    // animação em canvas em curso (tem parar())
 
 const reduzirMovimento = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -61,6 +63,18 @@ function garantirSorteio() {
 
 function pararAnimacao() {
   if (animacaoAtiva) { clearTimeout(animacaoAtiva); animacaoAtiva = null; }
+  // Parada vinda de fora (pular ou troca de tela): quem parou decide o que vem depois.
+  if (controleAnim) { const c = controleAnim; controleAnim = null; c.cancelado = true; c.parar(); }
+}
+
+/** Roda uma animação em canvas e chama `depois` quando acabar ou for pulada. */
+function rodarAnimacao(controle, depois) {
+  controleAnim = controle;
+  controle.fim.then(() => {
+    if (controle.cancelado) return;
+    controleAnim = null;
+    depois();
+  });
 }
 
 function animacoesLigadas() { return estado?.animacoes ?? !reduzirMovimento; }
@@ -89,6 +103,7 @@ function desenhar() {
   const h1 = document.getElementById('titulo-tela');
   if (h1) h1.focus({ preventScroll: false });
   if (estado.tela === 'vaga') iniciarRoleta();
+  if (estado.tela === 'montagem') iniciarEmbaralhar();
   if (estado.tela === 'partida') iniciarAnimacaoPartida();
 }
 
@@ -217,9 +232,12 @@ function montagem() {
   const vaga = proximaVaga(m);
   const opcoes = opcoesDoSorteio(dados, m).sort((x, y) => x.nome_esportivo.localeCompare(y.nome_esportivo, 'pt-BR'));
   const tipoVaga = vaga.tipo === 'titular' ? 'titular' : 'reserva';
+  const embaralhando = animacoesLigadas() && estado.embaralhado !== chaveVaga(m);
   const corpo = `<p class="sorteado">Vaga: <strong>${esc(NOMES_POSICAO[vaga.posicao])}</strong> (${tipoVaga})${marcaFicticio()}</p>
     <p class="nota">Escolha uma das atletas sorteadas. O país dela sai dos próximos sorteios.</p>
-    <ul class="atletas">${opcoes.map((a) => `<li class="atleta">
+    ${embaralhando ? `<div id="palco-embaralhar" class="palco-caixa"></div>
+    <button class="botao secundario" id="pular-embaralhar" data-acao="pular-embaralhar">${esc(t('pular'))}</button>` : ''}
+    <ul class="atletas" id="lista-sorteadas"${embaralhando ? ' hidden' : ''}>${opcoes.map((a) => `<li class="atleta">
         <p class="atleta-nome">${nomeHtml(a.id)}</p>
         <p class="resumo-atleta">${esc(valor(a.jogos))} jogos · ${esc(valor(a.gols))} gols · ${esc(valor(a.amarelos))} amarelos</p>
         <details><summary>Ver ficha</summary>${fichaHtml(a.id)}</details>
@@ -231,6 +249,26 @@ function montagem() {
     ${corpo}
     ${atalho}
     ${listaDoTime(m)}`;
+}
+
+/** Identifica a vaga atual, para embaralhar uma vez só por vaga. */
+function chaveVaga(m) {
+  const etapa = etapaMontagem(m);
+  return `${etapa.titulares.feitas}-${etapa.reservas.feitas}`;
+}
+
+function iniciarEmbaralhar() {
+  const palco = document.getElementById('palco-embaralhar');
+  if (!palco) return;
+  rodarAnimacao(embaralhar(palco, 4), mostrarSorteadas);
+}
+
+function mostrarSorteadas() {
+  estado.embaralhado = chaveVaga(estado.montagem);
+  document.getElementById('palco-embaralhar')?.remove();
+  document.getElementById('pular-embaralhar')?.remove();
+  const lista = document.getElementById('lista-sorteadas');
+  if (lista) { lista.hidden = false; lista.querySelector('button')?.focus({ preventScroll: true }); }
 }
 
 // ---------------------------------------------------------------------------
@@ -247,7 +285,7 @@ function telaVaga() {
     const revelado = estado.vagaRevelada;
     return `${cabecalho('Sorteio da vaga', '<p>Seu time ocupa uma das três vagas da repescagem intercontinental.</p>')}
       ${copa.ficticio ? '<p class="aviso">Grupos, repescagem e ranking de TESTE, inventados. Os dados oficiais da FIFA para 2027 ainda vão entrar.</p>' : ''}
-      <div id="roleta" class="roleta" aria-live="polite">${revelado ? esc(`${c.vaga.confronto[0]} x ${c.vaga.confronto[1]}`) : 'Sorteando...'}</div>
+      <div id="roleta" class="roleta palco-caixa" aria-live="polite">${revelado ? esc(`${c.vaga.confronto[0]} x ${c.vaga.confronto[1]}`) : 'Sorteando...'}</div>
       <div id="revelacao" ${revelado ? '' : 'hidden'}>
         <p class="pergunta">E se o seu time tivesse ficado com essa vaga?</p>
         <p>Seu time entra no lugar da vencedora de <strong>${esc(c.vaga.confronto.join(' x '))}</strong>, no <strong>Grupo ${esc(c.vaga.grupo)}</strong>. É só um cenário: a seleção real não é eliminada.</p>
@@ -267,14 +305,8 @@ function iniciarRoleta() {
   if (!animacoesLigadas()) { revelarVaga(); return; }
   const el = document.getElementById('roleta');
   const opcoes = copa.repescagem.map((r) => `${r.confronto[0]} x ${r.confronto[1]}`);
-  let i = 0;
-  const passo = () => {
-    el.textContent = opcoes[i % opcoes.length];
-    i++;
-    // 400 ms por troca: menos de 3 mudanças por segundo (segurança para fotossensibilidade).
-    animacaoAtiva = i < 7 ? setTimeout(passo, 400) : setTimeout(revelarVaga, 400);
-  };
-  passo();
+  const escolhida = Math.max(0, opcoes.indexOf(`${c.vaga.confronto[0]} x ${c.vaga.confronto[1]}`));
+  rodarAnimacao(roleta(el, opcoes, escolhida), revelarVaga);
 }
 
 function revelarVaga() {
@@ -515,6 +547,7 @@ const acoes = {
     ir('vaga');
   },
   'pular-roleta'() { revelarVaga(); },
+  'pular-embaralhar'() { pararAnimacao(); mostrarSorteadas(); },
   'ir-prejogo'() { ir(estado.campanha.situacao === 'em_andamento' ? 'prejogo' : 'fim'); },
   jogar() {
     jogarJogoAtual(estado.campanha, estado.montagem, dados, config, rng);
@@ -576,6 +609,7 @@ async function iniciar() {
       aviso.textContent = t(dados.ficticio ? 'aviso_ficticio' : (copa.ficticio ? 'aviso_copa_teste' : 'aviso_copa_provisorio'));
       aviso.hidden = false;
     }
+    await carregarFonte();
     rng = criarRng(sementeAleatoria());
     estado = { tela: 'abertura', animacoes: carregar()?.animacoes ?? !reduzirMovimento };
     desenhar();

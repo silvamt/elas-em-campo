@@ -1,5 +1,13 @@
-/* Estilo provisório do protótipo (etapa 1). Mobile first. Paleta roxo + verde.
-   O visual final em 8 bits vem na etapa 4. Cores conferidas para contraste alto. */
+/* Visual em 8 bits (etapa 4). Mobile first. Paleta roxo + verde, 16 cores
+   chapadas (as mesmas de js/pixel.js), sem degradê. Cores conferidas para
+   contraste alto. Títulos, botões e números na fonte de pixel; textos longos na
+   fonte do sistema, para não cansar. */
+
+@font-face {
+  font-family: "Elas Pixel";
+  src: url("../assets/fontes/elas-pixel.woff2") format("woff2");
+  font-display: swap;
+}
 
 :root {
   /* Paleta roxo + verde (roxo: cor da luta das mulheres). Contraste conferido:
@@ -14,6 +22,9 @@
   --azul: #c9a7ff;       /* lilás: links e progresso */
   --borda: #6a4ca3;
   --sombra: #0d0719;     /* sombra "dura", sem degradê, no jeito 8 bits */
+  --grama1: #2f8f4e;
+  --grama2: #3aa55c;
+  --pixel: "Elas Pixel", ui-monospace, monospace;
 }
 
 * { box-sizing: border-box; }
@@ -46,12 +57,23 @@ a { color: var(--azul); }
   text-align: center;
 }
 
-.topo h1 { font-size: 1.6rem; margin: .2rem 0 .5rem; }
-.marca { margin: 0; color: var(--destaque); font-weight: 700; letter-spacing: .05em; text-transform: uppercase; font-size: .85rem; }
-.progresso { color: var(--azul); font-weight: 700; margin: 0 0 .5rem; }
+.topo { margin: -1rem -1rem 1rem; padding: 1rem 1rem .75rem; background: var(--painel); position: relative; }
+/* faixa de gramado em listras chapadas (sem degradê) embaixo do topo; o texto
+   fica sobre o roxo escuro, para manter o contraste */
+.topo::after { content: ""; position: absolute; left: 0; right: 0; bottom: -8px; height: 8px;
+  background: repeating-linear-gradient(90deg, var(--grama1) 0 16px, var(--grama2) 16px 32px); }
+.topo h1 { font-family: var(--pixel); font-weight: 400; font-size: 1.05rem; line-height: 1.6; margin: .4rem 0 .4rem;
+  color: var(--texto); text-shadow: 2px 2px 0 var(--sombra); }
+.marca { margin: 0; color: var(--texto); font-family: var(--pixel); font-size: .6rem; letter-spacing: 0;
+  display: inline-block; background: var(--sombra); padding: .3rem .45rem; }
+.progresso { color: var(--texto); font-family: var(--pixel); font-size: .6rem; line-height: 1.8; margin: 0 0 .25rem;
+  display: inline-block; background: var(--fundo); padding: .25rem .45rem; }
+h2 { font-family: var(--pixel); font-weight: 400; font-size: .8rem; line-height: 1.6; color: var(--azul); margin: 1.25rem 0 .5rem; }
 
 .botao {
   box-shadow: 4px 4px 0 var(--sombra);
+  font-family: var(--pixel) !important; font-size: .7rem !important; line-height: 1.7; font-weight: 400 !important;
+  transition: transform 60ms steps(1);
   display: block;
   width: 100%;
   min-height: 3rem;
@@ -67,11 +89,13 @@ a { color: var(--azul); }
   cursor: pointer;
 }
 .botao:hover { border-color: var(--texto-suave); }
+.botao:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 var(--sombra); }
 .botao.destaque { background: var(--destaque); color: #111; border-color: var(--destaque); text-align: center; }
 .botao.secundario { text-align: center; }
 .botao.modo.principal { border-color: var(--destaque); }
-.modo-nome { display: block; font-size: 1.2rem; }
-.modo-desc { display: block; font-weight: 400; color: var(--texto-suave); }
+.modo-nome { display: block; font-size: .8rem; margin-bottom: .35rem; }
+.modo-desc { display: block; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: .95rem; line-height: 1.4; color: var(--texto-suave); }
+.botao.modo[aria-pressed="true"] { border-color: var(--destaque); }
 .botao.escolher { text-align: center; margin-bottom: 0; }
 
 .pilha { display: flex; flex-direction: column; gap: .5rem; }
@@ -110,7 +134,12 @@ details > summary { cursor: pointer; min-height: 2.5rem; display: flex; align-it
 .nota { color: var(--texto-suave); font-size: .9rem; }
 .pendurada { color: var(--destaque); font-size: .85rem; }
 
-.roleta { font-size: 1.4rem; font-weight: 700; text-align: center; padding: 1.25rem; background: var(--painel); border: 2px solid var(--destaque); border-radius: 0; margin: 1rem 0; }
+.roleta { font-family: var(--pixel); font-size: .8rem; line-height: 1.6; text-align: center; padding: 1rem; background: var(--painel); border: 2px solid var(--destaque); border-radius: 0; margin: 1rem 0; }
+
+/* Palco das animações: canvas de baixa resolução ampliado com os pixels à mostra. */
+.palco-caixa { margin: .75rem 0; padding: 0; background: var(--fundo); border: 2px solid var(--borda); box-shadow: 4px 4px 0 var(--sombra); line-height: 0; }
+.roleta.palco-caixa { padding: 0; }
+canvas.palco { display: block; width: 100%; height: auto; image-rendering: pixelated; image-rendering: crisp-edges; }
 .pergunta { font-size: 1.2rem; font-weight: 700; color: var(--destaque); }
 .grupo li { padding: .35rem .5rem; background: var(--painel); margin: .25rem 0; border-radius: 0; }
 
@@ -118,8 +147,8 @@ details > summary { cursor: pointer; min-height: 2.5rem; display: flex; align-it
 .perfil { font-weight: 600; }
 .perfil-rigorosa { color: var(--destaque); }
 
-.placar { font-size: 1.3rem; text-align: center; margin: .75rem 0 0; }
-.placar strong { font-size: 2rem; display: block; }
+.placar { font-size: 1.1rem; text-align: center; margin: .75rem 0 0; }
+.placar strong { font-family: var(--pixel); font-weight: 400; font-size: 1.6rem; display: block; margin: .4rem 0; }
 .relogio { text-align: center; color: var(--texto-suave); margin: 0 0 .5rem; }
 .eventos li { padding: .35rem 0; border-bottom: 1px solid var(--borda); display: flex; gap: .4rem; align-items: center; flex-wrap: wrap; }
 .minuto { color: var(--texto-suave); min-width: 2.5rem; }
@@ -132,8 +161,8 @@ details > summary { cursor: pointer; min-height: 2.5rem; display: flex; align-it
 .cartao.vermelho { background: #e0201b; }
 .icone { width: 1.2rem; text-align: center; }
 
-.resultado { font-size: 1.4rem; font-weight: 700; text-align: center; color: var(--destaque); }
-.destaque-texto { color: var(--destaque); font-weight: 700; font-size: 1.2rem; }
+.resultado { font-family: var(--pixel); font-weight: 400; font-size: 1rem; line-height: 1.6; text-align: center; color: var(--destaque); }
+.destaque-texto { color: var(--destaque); font-family: var(--pixel); font-size: .75rem; line-height: 1.7; }
 
 .tabela { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: .95rem; }
 .tabela caption { text-align: left; font-weight: 700; padding-bottom: .25rem; }
