@@ -19,7 +19,17 @@ export const TEXTOS = {
   formacao: 'Formação',
   estilo: 'Estilo de jogo',
   dificuldade: 'Dificuldade',
-  montar: 'Montar o time',
+  estilos_desc: {
+    ofensivo: 'Mais força no ataque, um pouco menos na defesa.',
+    equilibrado: 'Ataque e defesa na mesma medida.',
+    defensivo: 'Mais força na defesa, menos no ataque. Comete mais faltas.',
+    posse: 'Mais força no meio-campo. Comete menos faltas.'
+  },
+  dificuldades_desc: {
+    facil: 'Adversárias mais fracas.',
+    normal: 'O equilíbrio do jogo.',
+    dificil: 'Adversárias mais fortes. Campanha perfeita é rara.'
+  },
   estilos: { ofensivo: 'Ofensivo', equilibrado: 'Equilibrado', defensivo: 'Defensivo', posse: 'Posse de bola' },
   perfil_dica: {
     rigorosa: 'Hoje a árbitra é rigorosa: mais cartões e mais pênaltis marcados.',

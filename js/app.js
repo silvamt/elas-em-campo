@@ -125,22 +125,34 @@ function abertura() {
 // Configuração
 // ---------------------------------------------------------------------------
 
-function grupoRadio(nomeCampo, legenda, opcoes, atual) {
-  return `<fieldset class="escolha">
-    <legend>${esc(legenda)}</legend>
-    ${opcoes.map(([v, rot]) => `<label class="opcao"><input type="radio" name="${nomeCampo}" value="${esc(v)}" ${v === atual ? 'checked' : ''}> <span>${esc(rot)}</span></label>`).join('')}
-  </fieldset>`;
+// Configuração em passo a passo (pedido do Marcus, 16/12/2026): uma tela por
+// opção, com botões grandes. Tocar numa opção avança; "Voltar" recua um passo.
+const PASSOS_CONFIG = ['formacao', 'estilo', 'dificuldade'];
+
+const PLURAL_SETOR = { GOL: ['goleira', 'goleiras'], LAT: ['lateral', 'laterais'], ZAG: ['zagueira', 'zagueiras'], MEI: ['meio-campista', 'meio-campistas'], ATA: ['atacante', 'atacantes'] };
+
+function descreverFormacao(f) {
+  return Object.entries(FORMACOES[f]).map(([s, n]) => `${n} ${PLURAL_SETOR[s][n > 1 ? 1 : 0]}`).join(', ');
+}
+
+function opcoesDoPasso(passo) {
+  if (passo === 'formacao') return Object.keys(FORMACOES).map((f) => [f, f, descreverFormacao(f)]);
+  if (passo === 'estilo') return chavesConfig(config.estilos).map((e) => [e, t(`estilos.${e}`), t(`estilos_desc.${e}`)]);
+  return chavesConfig(config.dificuldade).map((d) => [d, config.dificuldade[d].nome, t(`dificuldades_desc.${d}`)]);
 }
 
 function telaConfig() {
-  return `${cabecalho('Configure seu time', `<p>Modo: <strong>${esc(estado.modo === 'copa2027' ? t('modo_copa') : t('modo_lendas'))}</strong></p>`)}
-  <form id="form-config" class="pilha">
-    ${grupoRadio('formacao', t('formacao'), Object.keys(FORMACOES).map((f) => [f, f]), estado.formacao)}
-    ${grupoRadio('estilo', t('estilo'), chavesConfig(config.estilos).map((e) => [e, t(`estilos.${e}`)]), estado.estilo)}
-    ${grupoRadio('dificuldade', t('dificuldade'), chavesConfig(config.dificuldade).map((d) => [d, config.dificuldade[d].nome]), estado.dificuldade)}
-    <button type="submit" class="botao destaque">${esc(t('montar'))}</button>
-  </form>
-  <button class="botao secundario" data-acao="voltar-abertura">Voltar</button>`;
+  const i = estado.passoConfig ?? 0;
+  const passo = PASSOS_CONFIG[i];
+  const atual = estado[passo];
+  const botoes = opcoesDoPasso(passo).map(([v, rot, desc]) => `<button class="botao modo${v === atual ? ' principal' : ''}" data-acao="config-opcao" data-valor="${esc(v)}" aria-pressed="${v === atual}">
+      <span class="modo-nome">${esc(rot)}</span>
+      ${desc ? `<span class="modo-desc">${esc(desc)}</span>` : ''}
+    </button>`).join('');
+  return `${cabecalho('Configure seu time', `<p class="progresso" aria-live="polite">Passo ${i + 1} de ${PASSOS_CONFIG.length}</p>`)}
+  <h2>${esc(t(passo))}</h2>
+  <section class="modos" aria-label="${esc(t(passo))}">${botoes}</section>
+  <button class="botao secundario" data-acao="config-voltar">Voltar</button>`;
 }
 
 // ---------------------------------------------------------------------------
@@ -453,6 +465,7 @@ function novoEstado(modo) {
     formacao: '4-4-2',
     estilo: 'equilibrado',
     dificuldade: 'normal',
+    passoConfig: 0,
     animacoes: estado?.animacoes ?? !reduzirMovimento,
     montagem: null,
     campanha: null
@@ -468,6 +481,21 @@ const acoes = {
     desenhar();
   },
   'voltar-abertura'() { ir('abertura'); },
+  'config-opcao'(v) {
+    const i = estado.passoConfig ?? 0;
+    const passo = PASSOS_CONFIG[i];
+    if (!opcoesDoPasso(passo).some(([valor]) => valor === v)) return desenhar();
+    estado[passo] = v;
+    if (i < PASSOS_CONFIG.length - 1) { estado.passoConfig = i + 1; ir('config'); return; }
+    estado.montagem = criarMontagem(estado.formacao);
+    ir('montagem');
+  },
+  'config-voltar'() {
+    const i = estado.passoConfig ?? 0;
+    if (i === 0) { ir('abertura'); return; }
+    estado.passoConfig = i - 1;
+    ir('config');
+  },
   escolher(id) { escolherAtleta(dados, estado.montagem, id); ir('montagem'); },
   'auto-reservas'() { escalarReservasAutomaticamente(dados, estado.montagem, rng); ir('montagem'); },
   'iniciar-campanha'() {
@@ -509,13 +537,7 @@ app.addEventListener('click', (e) => {
 app.addEventListener('submit', (e) => {
   e.preventDefault();
   const f = new FormData(e.target);
-  if (e.target.id === 'form-config') {
-    estado.formacao = f.get('formacao');
-    estado.estilo = f.get('estilo');
-    estado.dificuldade = f.get('dificuldade');
-    estado.montagem = criarMontagem(estado.formacao);
-    ir('montagem');
-  } else if (e.target.id === 'form-troca') {
+  if (e.target.id === 'form-troca') {
     trocarTitularReserva(estado.montagem, f.get('vaga'), f.get('setor'));
     ir('prejogo');
   }
