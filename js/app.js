@@ -123,6 +123,9 @@ function desenhar() {
 // 2027 continua como o modo em destaque. Para esconder de novo, trocar para false.
 const MODO_LENDAS_LIGADO = true;
 
+// Aviso de protótipo (dados de teste ou mata-mata de 2027 provisório), mostrado na abertura.
+let avisoPrototipo = '';
+
 function abertura() {
   // Sem o botão "Continuar de onde parei" (pedido do Marcus, 16/12/2026):
   // cada visita começa na abertura. O aparelho só guarda a preferência de animação.
@@ -141,7 +144,8 @@ function abertura() {
     <button class="botao secundario" data-acao="animacoes" aria-pressed="${animacoesLigadas()}">${esc(animacoesLigadas() ? t('animacoes_on') : t('animacoes_off'))}</button>
     ${botaoSom()}
   </section>
-  <p class="nota">${esc(t('aviso_nao_oficial'))}</p>`;
+  <p class="nota">${esc(t('aviso_nao_oficial'))}</p>
+  ${avisoPrototipo ? `<p class="nota">${esc(avisoPrototipo)}</p>` : ''}`;
 }
 
 // ---------------------------------------------------------------------------
@@ -709,10 +713,11 @@ async function iniciar() {
     copa = cp;
     configurarNomes(exib);
     dados = indexarDados(atletas, selecoes, config);
+    // Aviso de protótipo: antes era uma faixa verde no alto de todas as telas;
+    // a pedido do Marcus (16/12/2026, "atrapalhando a jogatina") virou uma nota
+    // discreta só na abertura.
     if (dados.ficticio || copa.ficticio || copa.provisorio) {
-      const aviso = document.getElementById('aviso-ficticio');
-      aviso.textContent = t(dados.ficticio ? 'aviso_ficticio' : (copa.ficticio ? 'aviso_copa_teste' : 'aviso_copa_provisorio'));
-      aviso.hidden = false;
+      avisoPrototipo = t(dados.ficticio ? 'aviso_ficticio' : (copa.ficticio ? 'aviso_copa_teste' : 'aviso_copa_provisorio'));
     }
     await carregarFonte();
     rng = criarRng(sementeAleatoria());

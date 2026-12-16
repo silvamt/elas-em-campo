@@ -48,15 +48,6 @@ a { color: var(--azul); }
 
 :focus-visible { outline: 3px solid var(--destaque); outline-offset: 2px; }
 
-.faixa-ficticio {
-  margin: 0;
-  padding: .6rem 1rem;
-  background: var(--destaque);
-  color: #111;
-  font-weight: 700;
-  text-align: center;
-}
-
 .topo { margin: -1rem -1rem 1rem; padding: 1rem 1rem .75rem; background: var(--painel); position: relative; }
 /* faixa de gramado em listras chapadas (sem degradê) embaixo do topo; o texto
    fica sobre o roxo escuro, para manter o contraste */
