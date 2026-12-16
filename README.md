@@ -2,7 +2,7 @@
 
 Jogo de navegador, gratuito e **sem fins comerciais**, para divulgar a história do futebol feminino. A pessoa monta um time com atletas de Copas do Mundo Femininas e tenta vencer 7 jogos seguidos. A especificação completa está em [CLAUDE.md](CLAUDE.md).
 
-> **Etapa 3 em andamento: dados reais.** As atletas e os números são reais, das **Copas de 2023** (32 seleções, 618 atletas que entraram em campo) **e 2019** (24 seleções, 442 atletas), tirados do [StatsBomb Open Data](https://github.com/statsbomb/open-data). Os **grupos da Copa 2027** (`data/copa2027.json`) são os reais do sorteio de 11/12/2026; o **chaveamento do mata-mata ainda é provisório** e a interface avisa isso. Os dados fictícios do protótipo ficaram em `data/ficticio/`.
+> **Etapa 3 em andamento: dados reais.** As atletas e os números são reais, das **Copas de 2023** (32 seleções, 618 atletas que entraram em campo), **2019** (24 seleções, 442 atletas), tiradas do [StatsBomb Open Data](https://github.com/statsbomb/open-data), e **2015** (24 seleções, 439 atletas), tirada do [FBref](https://fbref.com) com os gols conferidos no [RSSSF](https://rsssf.org/tablesw/wwc2015f.html). Os **grupos da Copa 2027** (`data/copa2027.json`) são os reais do sorteio de 11/12/2026; o **chaveamento do mata-mata ainda é provisório** e a interface avisa isso. Os dados fictícios do protótipo ficaram em `data/ficticio/`.
 
 ## Dados reais
 
@@ -10,7 +10,10 @@ Jogo de navegador, gratuito e **sem fins comerciais**, para divulgar a história
 - **Prêmios oficiais** (Bola, Chuteira e Luva de Ouro, Melhor jovem): `scripts/fontes/premios.json`, com a fonte de cada um.
 - **Entram só as atletas que entraram em campo.** Minutos em tempo nominal (sem acréscimos); gols sem gol contra e sem disputa de pênaltis; amarelos incluem o primeiro de quem levou o segundo; vermelhos = direto ou segundo amarelo; posição principal = onde jogou mais minutos.
 - **Nome esportivo:** o apelido registrado no StatsBomb; sem apelido, o nome como está lá (às vezes com nome do meio).
-- **Para gerar de novo:** baixe os arquivos do StatsBomb (`data/matches/72/<temporada>.json`, `data/lineups/<id>.json`, `data/events/<id>.json`) para uma pasta por edição e rode `node scripts/importar-statsbomb.js 2023=<pasta 2023> [2019=<pasta 2019>]`. Não edite `data/atletas.json` e `data/selecoes.json` à mão.
+- **Copa de 2015 (FBref):** as tabelas de cada seleção (jogos, minutos, gols, assistências, amarelos, vermelhos) estão transcritas em `scripts/fontes/fbref-2015/`, uma por seleção, com a fonte de cada uma em `selecoes.json` da mesma pasta. Os gols de todas as seleções batem com o RSSSF (soma por seleção, sem gols contra). Faltas não existem para 2015 (`null`). O **Japão** não tem página de elenco que abra daqui: os números vêm da soma dos relatórios dos 7 jogos (FBref e ESPN), e assistências e cartões do Japão ficam `null`, porque dois relatórios não dizem quem levou os amarelos. Correção com fonte: Sarah Nnodim (Nigéria) teve 1 vermelho, não 2. Prêmios de 2015 com fonte no mesmo arquivo.
+- **Posições em 2015:** o FBref só separa goleira, defensora, meio-campista e atacante. Defensora entra como zagueira, com lateral como posição secundária (penalidade pequena se jogar na lateral). Quem também jogou 2019 ou 2023 (192 atletas) herda a posição detalhada do StatsBomb e é a mesma pessoa no jogo: a ficha junta as Copas dela e o nome exibido é o da edição mais recente. A ligação é pelo nome na mesma seleção; 14 casos de nome diferente (apelido, nome de casada) estão listados à mão em `ligacoes_manuais`.
+- **Para gerar de novo:** baixe os arquivos do StatsBomb (`data/matches/72/<temporada>.json`, `data/lineups/<id>.json`, `data/events/<id>.json`) para uma pasta por edição e rode `node scripts/importar-statsbomb.js 2023=<pasta 2023> [2019=<pasta 2019>]`; depois `node scripts/importar-fbref-2015.js`. Cada importador troca só as suas edições. Não edite `data/atletas.json` e `data/selecoes.json` à mão.
+- **Termos de uso do FBref:** o FBref (Sports Reference) tem regras sobre reaproveitar os dados dele. Fica para a consulta com advogado, junto com os nomes; o crédito ao FBref está nos dados e vai para a página Sobre.
 
 ## Como jogar no computador
 
@@ -35,7 +38,7 @@ node scripts/importar-statsbomb.js 2023=<pasta>  # gera os dados reais a partir 
 ## O que o protótipo já faz
 
 - Modo **Copa 2027**, formação, estilo e dificuldade. O **Torneio das Lendas** está desligado por enquanto (`MODO_LENDAS_LIGADO` em `js/app.js`); o código continua lá.
-- Montagem por vaga: para cada vaga (as 11 titulares na ordem da formação, depois as 5 reservas: goleira, lateral, zagueira, meio-campista, atacante) saem **4 atletas daquela posição, de países diferentes**, e a pessoa escolhe uma. O **país** da escolhida (nas duas edições) sai dos sorteios seguintes, então o time tem 16 países diferentes. As opções aparecem em ordem alfabética, nunca por força. Fora de posição só acontece no banco (reserva de outro setor) ou em troca manual, com penalidade avisada em texto.
+- Montagem por vaga: para cada vaga (as 11 titulares na ordem da formação, depois as 5 reservas: goleira, lateral, zagueira, meio-campista, atacante) saem **4 atletas daquela posição, de países diferentes**, e a pessoa escolhe uma. O **país** da escolhida (em todas as edições) sai dos sorteios seguintes, então o time tem 16 países diferentes. As opções aparecem em ordem alfabética, nunca por força. Fora de posição só acontece no banco (reserva de outro setor) ou em troca manual, com penalidade avisada em texto.
 - Ficha da atleta só com números do registro (jogos, minutos, gols, assistências, cartões, faltas, prêmios, fonte). **Nenhuma nota ou "overall" aparece.**
 - Motor: força interna por setor, gols por processo de Poisson minuto a minuto, árbitra fictícia com perfil (rigorosa, equilibrada, permissiva), faltas, amarelo, segundo amarelo, vermelho direto, pênalti, expulsão (time com uma a menos) e disputa de pênaltis no mata-mata.
 - Suspensões e banco: a reserva do mesmo setor entra sozinha; se não der, entra a de outro setor com penalidade. Troca manual antes de cada jogo.
@@ -47,7 +50,7 @@ Ainda falta: dados oficiais de 2027, visual final em 8 bits, som, imagem de comp
 
 ## Decisões registradas
 
-- **Montagem por vaga com 4 opções (16/12/2026),** a pedido do Marcus, para caber melhor no celular: substitui o sorteio de seleção + edição. Para cada vaga saem 4 atletas da posição, de 4 países diferentes (sorteio uniforme entre os países disponíveis e, dentro do país, entre as atletas da posição nas duas edições). O país inteiro da atleta escolhida sai dos sorteios seguintes (há 36 países entre 2019 e 2023, para 16 vagas). Quantidade de opções: `OPCOES_POR_SORTEIO` em `js/escalacao.js`. Cada escolha é definitiva (a troca titular/reserva antes de cada jogo continua). O botão "escalar reservas automaticamente" aparece depois das 11 titulares.
+- **Montagem por vaga com 4 opções (16/12/2026),** a pedido do Marcus, para caber melhor no celular: substitui o sorteio de seleção + edição. Para cada vaga saem 4 atletas da posição, de 4 países diferentes (sorteio uniforme entre os países disponíveis e, dentro do país, entre as atletas da posição em todas as edições). O país inteiro da atleta escolhida sai dos sorteios seguintes (há 39 países entre 2015, 2019 e 2023, para 16 vagas). Quantidade de opções: `OPCOES_POR_SORTEIO` em `js/escalacao.js`. Cada escolha é definitiva (a troca titular/reserva antes de cada jogo continua). O botão "escalar reservas automaticamente" aparece depois das 11 titulares.
 - **Nomes exibidos como estão nos dados (16/12/2026).** A troca provisória de vogais por números (ex.: "Marta" → "M4rt4") foi desligada a pedido do Marcus. A regra continua em `config/exibicao.json` (`trocar_letras_por_numeros: false`) e em `js/nomes.js`, caso se queira religar. **A dúvida jurídica sobre o uso dos nomes continua para a consulta com advogado.**
 - **Ordem dos dados reais (etapa 3):** começar só pela **Copa de 2023** e, se der certo, voltar edição por edição (2019, 2015...). O sorteio e a montagem já funcionam com uma única edição (testado em `scripts/testar-fluxo.js`).
 - **Torneio das Lendas desligado (16/12/2026),** a pedido do Marcus: a prioridade é o modo Copa 2027.
@@ -67,7 +70,7 @@ Ainda falta: dados oficiais de 2027, visual final em 8 bits, som, imagem de comp
 
 1. ~~Protótipo jogável com dados fictícios~~ (esta etapa).
 2. ~~Motor calibrado~~ (16/12/2026): adversárias de 2027 na mesma régua dos elencos reais (`copa2027_forca` em `config/motor.json`) e dificuldade ajustada para título em cerca de 25% (fácil), 12% (normal) e 4% (difícil) com o time escolhido bem.
-3. Dados reais: **Copas de 2023 e 2019 feitas**; depois, edição por edição. A lista de convocadas da FIFA (nomes da camisa) ainda falta. Cada número com fonte; campo sem dado = `null`.
+3. Dados reais: **Copas de 2023, 2019 e 2015 feitas**; depois, edição por edição. A lista de convocadas da FIFA (nomes da camisa) ainda falta. Cada número com fonte; campo sem dado = `null`.
 4. Interface final em 8 bits, animações, tela de resultado e imagem de compartilhamento.
 5. Página Sobre e revisão ética e jurídica (incluindo os nomes das atletas).
 6. Lançamento até maio de 2027.
@@ -90,5 +93,5 @@ js/aleatorio.js       sorteios com semente
 config/motor.json     parâmetros do motor
 config/exibicao.json  regra de exibição dos nomes
 data/                 atletas e seleções reais; copa2027.json de teste; data/ficticio/ com os fictícios
-scripts/              validação, simulação, teste do fluxo, importação do StatsBomb, geração dos fictícios
+scripts/              validação, simulação, teste do fluxo, importação do StatsBomb e do FBref (2015), geração dos fictícios
 ```

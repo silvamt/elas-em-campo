@@ -1,6 +1,6 @@
 {
  "ficticio": false,
- "aviso": "Dados reais das Copas do Mundo Femininas. Estatísticas de jogo: StatsBomb Open Data (https://github.com/statsbomb/open-data), uso não comercial com crédito à StatsBomb. Prêmios: fontes em scripts/fontes/premios.json. Gerado por scripts/importar-statsbomb.js; não editar à mão.",
+ "aviso": "Dados reais das Copas do Mundo Femininas. 2019 e 2023: StatsBomb Open Data (https://github.com/statsbomb/open-data), uso não comercial com crédito à StatsBomb. 2015: FBref (https://fbref.com), com gols conferidos no RSSSF (https://rsssf.org). Prêmios: fontes em scripts/fontes/. Gerado por scripts/importar-statsbomb.js e scripts/importar-fbref-2015.js; não editar à mão.",
  "registros": [
   {
    "id": "arg-2023",
@@ -672,6 +672,325 @@
    "resultado_final": "Campeã",
    "fontes": [
     "https://github.com/statsbomb/open-data/blob/master/data/matches/72/30.json"
+   ]
+  },
+  {
+   "id": "aus-2015",
+   "selecao": "AUS",
+   "nome": "Austrália",
+   "edicao": 2015,
+   "campanha": "quartas",
+   "jogos": 5,
+   "resultado_final": "Quartas de final",
+   "fontes": [
+    "https://fbref.com/en/squads/a3aba642/2015/Australia",
+    "https://rsssf.org/tablesw/wwc2015f.html"
+   ]
+  },
+  {
+   "id": "bra-2015",
+   "selecao": "BRA",
+   "nome": "Brasil",
+   "edicao": 2015,
+   "campanha": "oitavas",
+   "jogos": 4,
+   "resultado_final": "Oitavas de final",
+   "fontes": [
+    "https://aws.fbref.com/en/squads/1ef8bee8/2015/Brazil-Women-Stats",
+    "https://rsssf.org/tablesw/wwc2015f.html"
+   ]
+  },
+  {
+   "id": "can-2015",
+   "selecao": "CAN",
+   "nome": "Canadá",
+   "edicao": 2015,
+   "campanha": "quartas",
+   "jogos": 5,
+   "resultado_final": "Quartas de final",
+   "fontes": [
+    "https://www.fbref.com/en/squads/1823cbb3/2015/Canada-Women-Stats",
+    "https://rsssf.org/tablesw/wwc2015f.html"
+   ]
+  },
+  {
+   "id": "chn-2015",
+   "selecao": "CHN",
+   "nome": "China",
+   "edicao": 2015,
+   "campanha": "quartas",
+   "jogos": 5,
+   "resultado_final": "Quartas de final",
+   "fontes": [
+    "https://fbref.com/en/squads/c4658caa/2015/China-PR-Stats",
+    "https://rsssf.org/tablesw/wwc2015f.html"
+   ]
+  },
+  {
+   "id": "civ-2015",
+   "selecao": "CIV",
+   "nome": "Costa do Marfim",
+   "edicao": 2015,
+   "campanha": "grupos",
+   "jogos": 3,
+   "resultado_final": "Fase de grupos",
+   "fontes": [
+    "https://aws.fbref.com/en/squads/01748da7/Cote-dIvoire-Women-Stats",
+    "https://rsssf.org/tablesw/wwc2015f.html"
+   ]
+  },
+  {
+   "id": "cmr-2015",
+   "selecao": "CMR",
+   "nome": "Camarões",
+   "edicao": 2015,
+   "campanha": "oitavas",
+   "jogos": 4,
+   "resultado_final": "Oitavas de final",
+   "fontes": [
+    "https://aws.fbref.com/en/squads/843a13ae/2015/Cameroon-Women-Stats",
+    "https://rsssf.org/tablesw/wwc2015f.html"
+   ]
+  },
+  {
+   "id": "col-2015",
+   "selecao": "COL",
+   "nome": "Colômbia",
+   "edicao": 2015,
+   "campanha": "oitavas",
+   "jogos": 4,
+   "resultado_final": "Oitavas de final",
+   "fontes": [
+    "https://fbref.com/en/squads/1fe6955e/2015/Colombia",
+    "https://rsssf.org/tablesw/wwc2015f.html"
+   ]
+  },
+  {
+   "id": "crc-2015",
+   "selecao": "CRC",
+   "nome": "Costa Rica",
+   "edicao": 2015,
+   "campanha": "grupos",
+   "jogos": 3,
+   "resultado_final": "Fase de grupos",
+   "fontes": [
+    "https://aws.fbref.com/en/squads/06d68be7/2015/Costa-Rica-Women-Stats",
+    "https://rsssf.org/tablesw/wwc2015f.html"
+   ]
+  },
+  {
+   "id": "ecu-2015",
+   "selecao": "ECU",
+   "nome": "Equador",
+   "edicao": 2015,
+   "campanha": "grupos",
+   "jogos": 3,
+   "resultado_final": "Fase de grupos",
+   "fontes": [
+    "https://aws.fbref.com/en/squads/616d8fd5/2015/Ecuador-Women-Stats",
+    "https://rsssf.org/tablesw/wwc2015f.html"
+   ]
+  },
+  {
+   "id": "eng-2015",
+   "selecao": "ENG",
+   "nome": "Inglaterra",
+   "edicao": 2015,
+   "campanha": "semifinal",
+   "jogos": 7,
+   "resultado_final": "3º lugar",
+   "fontes": [
+    "https://aws.fbref.com/en/squads/5849ebe1/2015/England-Women-Stats",
+    "https://rsssf.org/tablesw/wwc2015f.html"
+   ]
+  },
+  {
+   "id": "esp-2015",
+   "selecao": "ESP",
+   "nome": "Espanha",
+   "edicao": 2015,
+   "campanha": "grupos",
+   "jogos": 3,
+   "resultado_final": "Fase de grupos",
+   "fontes": [
+    "https://fbref.com/en/squads/97d1aa04/2015/Spain-Women-Stats",
+    "https://rsssf.org/tablesw/wwc2015f.html"
+   ]
+  },
+  {
+   "id": "fra-2015",
+   "selecao": "FRA",
+   "nome": "França",
+   "edicao": 2015,
+   "campanha": "quartas",
+   "jogos": 5,
+   "resultado_final": "Quartas de final",
+   "fontes": [
+    "https://aws.fbref.com/en/squads/064c6283/2015/France-Women-Stats",
+    "https://rsssf.org/tablesw/wwc2015f.html"
+   ]
+  },
+  {
+   "id": "ger-2015",
+   "selecao": "GER",
+   "nome": "Alemanha",
+   "edicao": 2015,
+   "campanha": "semifinal",
+   "jogos": 7,
+   "resultado_final": "4º lugar",
+   "fontes": [
+    "https://aws.fbref.com/en/squads/0a9f476d/2015/Germany-Women-Stats",
+    "https://rsssf.org/tablesw/wwc2015f.html"
+   ]
+  },
+  {
+   "id": "jpn-2015",
+   "selecao": "JPN",
+   "nome": "Japão",
+   "edicao": 2015,
+   "campanha": "vice",
+   "jogos": 7,
+   "resultado_final": "Vice-campeã",
+   "fontes": [
+    "https://www.espn.in/football/match/_/gameId/410198/suiza-japon",
+    "https://www.espn.com/soccer/match/_/gameId/410219",
+    "https://aws.fbref.com/en/matches/0d37b974/",
+    "https://www.espn.com/soccer/match/_/gameId/422270",
+    "https://aws.fbref.com/en/matches/5762cf8b/",
+    "https://aws.fbref.com/en/matches/5de0479c/",
+    "https://www.espn.in/football/match/_/gameId/422262",
+    "https://en.wikipedia.org/wiki/2015_FIFA_Women%27s_World_Cup_squads",
+    "https://rsssf.org/tablesw/wwc2015f.html"
+   ]
+  },
+  {
+   "id": "kor-2015",
+   "selecao": "KOR",
+   "nome": "Coreia do Sul",
+   "edicao": 2015,
+   "campanha": "oitavas",
+   "jogos": 4,
+   "resultado_final": "Oitavas de final",
+   "fontes": [
+    "https://fbref.com/it/squadre/2dd124da/2015/Statistiche-Korea-Republic",
+    "https://rsssf.org/tablesw/wwc2015f.html"
+   ]
+  },
+  {
+   "id": "mex-2015",
+   "selecao": "MEX",
+   "nome": "México",
+   "edicao": 2015,
+   "campanha": "grupos",
+   "jogos": 3,
+   "resultado_final": "Fase de grupos",
+   "fontes": [
+    "https://fbref.com/en/squads/38307241/2015/Mexico",
+    "https://rsssf.org/tablesw/wwc2015f.html"
+   ]
+  },
+  {
+   "id": "ned-2015",
+   "selecao": "NED",
+   "nome": "Países Baixos",
+   "edicao": 2015,
+   "campanha": "oitavas",
+   "jogos": 4,
+   "resultado_final": "Oitavas de final",
+   "fontes": [
+    "https://aws.fbref.com/en/squads/ec991a3d/2015/Netherlands-Women-Stats",
+    "https://rsssf.org/tablesw/wwc2015f.html"
+   ]
+  },
+  {
+   "id": "nga-2015",
+   "selecao": "NGA",
+   "nome": "Nigéria",
+   "edicao": 2015,
+   "campanha": "grupos",
+   "jogos": 3,
+   "resultado_final": "Fase de grupos",
+   "fontes": [
+    "https://aws.fbref.com/en/squads/2bbd2880/2015/Nigeria-Women-Stats",
+    "https://rsssf.org/tablesw/wwc2015f.html"
+   ]
+  },
+  {
+   "id": "nor-2015",
+   "selecao": "NOR",
+   "nome": "Noruega",
+   "edicao": 2015,
+   "campanha": "oitavas",
+   "jogos": 4,
+   "resultado_final": "Oitavas de final",
+   "fontes": [
+    "https://aws.fbref.com/en/squads/1ec54f37/2015/Norway-Women-Stats",
+    "https://rsssf.org/tablesw/wwc2015f.html"
+   ]
+  },
+  {
+   "id": "nzl-2015",
+   "selecao": "NZL",
+   "nome": "Nova Zelândia",
+   "edicao": 2015,
+   "campanha": "grupos",
+   "jogos": 3,
+   "resultado_final": "Fase de grupos",
+   "fontes": [
+    "https://aws.fbref.com/en/squads/eb8b58bd/2015/New-Zealand-Women-Stats",
+    "https://rsssf.org/tablesw/wwc2015f.html"
+   ]
+  },
+  {
+   "id": "sui-2015",
+   "selecao": "SUI",
+   "nome": "Suíça",
+   "edicao": 2015,
+   "campanha": "oitavas",
+   "jogos": 4,
+   "resultado_final": "Oitavas de final",
+   "fontes": [
+    "https://fbref.com/en/squads/b08f950e/2015/Switzerland",
+    "https://rsssf.org/tablesw/wwc2015f.html"
+   ]
+  },
+  {
+   "id": "swe-2015",
+   "selecao": "SWE",
+   "nome": "Suécia",
+   "edicao": 2015,
+   "campanha": "oitavas",
+   "jogos": 4,
+   "resultado_final": "Oitavas de final",
+   "fontes": [
+    "https://fbref.com/en/squads/4173add7/2015/Sweden-Stats",
+    "https://rsssf.org/tablesw/wwc2015f.html"
+   ]
+  },
+  {
+   "id": "tha-2015",
+   "selecao": "THA",
+   "nome": "Tailândia",
+   "edicao": 2015,
+   "campanha": "grupos",
+   "jogos": 3,
+   "resultado_final": "Fase de grupos",
+   "fontes": [
+    "https://fbref.com/it/squadre/726bad3f/2015/Statistiche-Thailand",
+    "https://rsssf.org/tablesw/wwc2015f.html"
+   ]
+  },
+  {
+   "id": "usa-2015",
+   "selecao": "USA",
+   "nome": "Estados Unidos",
+   "edicao": 2015,
+   "campanha": "campea",
+   "jogos": 7,
+   "resultado_final": "Campeã",
+   "fontes": [
+    "https://aws.fbref.com/en/squads/1c912aa0/2015/United-States-Women-Stats",
+    "https://rsssf.org/tablesw/wwc2015f.html"
    ]
   }
  ]

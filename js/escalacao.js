@@ -70,7 +70,7 @@ export function vagasLivres(m) {
  * Montagem por vaga (pedido do Marcus, 16/12/2026): para cada vaga sorteiam-se
  * OPCOES_POR_SORTEIO atletas da posição, cada uma de um país diferente, e a
  * pessoa escolhe uma. O país da atleta escolhida sai dos sorteios seguintes
- * (o país inteiro, nas duas edições), para o time ficar misturado.
+ * (o país inteiro, em todas as edições), para o time ficar misturado.
  * Ordem das vagas: titulares na ordem da formação, depois o banco.
  */
 export const OPCOES_POR_SORTEIO = 4;

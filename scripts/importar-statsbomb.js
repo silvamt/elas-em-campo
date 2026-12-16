@@ -31,7 +31,8 @@
 //   ex.: node scripts/importar-statsbomb.js 2023=/tmp/sb/2023 2019=/tmp/sb/2019
 // Cada pasta tem matches.json, lineups/<id>.json e events/<id>.json.
 
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
+import { gravarDados } from './carregar-node.js';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -228,19 +229,5 @@ for (const [ed, pasta] of pares) {
   todasAtletas.push(...r.registros);
   console.log(`Copa ${ed}: ${r.selecoes.length} seleções, ${r.registros.length} atletas que entraram em campo.`);
 }
-// A mesma pessoa usa o mesmo nome esportivo em todas as edições (o mais recente).
-const nomePorPessoa = {};
-for (const a of [...todasAtletas].sort((x, y) => x.edicao - y.edicao)) nomePorPessoa[a.pessoa_id] = a.nome_esportivo;
-for (const a of todasAtletas) {
-  a.nome_esportivo = nomePorPessoa[a.pessoa_id];
-  a.id = `${a.selecao.toLowerCase()}-${a.edicao}-${slug(a.nome_esportivo)}-${a.pessoa_id.slice(3)}`;
-}
-const ordenar = (x, y) => y.edicao - x.edicao || x.selecao.localeCompare(y.selecao);
-todasSelecoes.sort(ordenar);
-todasAtletas.sort((x, y) => ordenar(x, y) || x.nome_esportivo.localeCompare(y.nome_esportivo));
-
-const credito = 'Dados reais das Copas do Mundo Femininas. Estatísticas de jogo: StatsBomb Open Data (https://github.com/statsbomb/open-data), uso não comercial com crédito à StatsBomb. Prêmios: fontes em scripts/fontes/premios.json. Gerado por scripts/importar-statsbomb.js; não editar à mão.';
-writeFileSync(join(raiz, 'data/selecoes.json'), JSON.stringify({ ficticio: false, aviso: credito, registros: todasSelecoes }, null, 1) + '\n');
-// Uma atleta por linha: arquivo compacto e diffs legíveis.
-writeFileSync(join(raiz, 'data/atletas.json'), `{"ficticio":false,"aviso":${JSON.stringify(credito)},"registros":[\n${todasAtletas.map((a) => JSON.stringify(a)).join(',\n')}\n]}\n`);
-console.log(`Gravado: ${todasSelecoes.length} seleções e ${todasAtletas.length} registros de atletas.`);
+const total = gravarDados(pares.map(([ed]) => Number(ed)), todasSelecoes, todasAtletas);
+console.log(`Gravado: ${total.selecoes} seleções e ${total.atletas} registros de atletas (as outras edições foram mantidas).`);

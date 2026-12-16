@@ -1,0 +1,70 @@
+{
+  "_sobre": "Copa de 2015 (Canadá). Cada CSV desta pasta foi transcrito da tabela 'Standard Stats' da página do elenco no FBref (colunas: jogos, titular, minutos, gols, assistências, amarelos, vermelhos). Coreia do Sul e Tailândia vieram da página em italiano (Por/Dif/Cen/Att = GK/DF/MF/FW). O Japão não tem página de elenco que abra daqui: JPN.csv soma os relatórios dos 7 jogos (FBref e ESPN), com posição da lista de inscritas da Wikipédia; assistências e cartões do Japão ficam sem dado porque dois relatórios não dizem quem levou os amarelos. Os gols de todas as seleções foram conferidos com o RSSSF (soma por seleção, sem gols contra). Fase e jogos de cada seleção: RSSSF.",
+  "rsssf": "https://rsssf.org/tablesw/wwc2015f.html",
+  "selecoes": {
+    "USA": { "nome": "Estados Unidos", "campanha": "campea", "resultado": "Campeã", "jogos": 7, "fonte": "https://aws.fbref.com/en/squads/1c912aa0/2015/United-States-Women-Stats" },
+    "JPN": { "nome": "Japão", "campanha": "vice", "resultado": "Vice-campeã", "jogos": 7, "fonte": [
+      "https://www.espn.in/football/match/_/gameId/410198/suiza-japon",
+      "https://www.espn.com/soccer/match/_/gameId/410219",
+      "https://aws.fbref.com/en/matches/0d37b974/",
+      "https://www.espn.com/soccer/match/_/gameId/422270",
+      "https://aws.fbref.com/en/matches/5762cf8b/",
+      "https://aws.fbref.com/en/matches/5de0479c/",
+      "https://www.espn.in/football/match/_/gameId/422262",
+      "https://en.wikipedia.org/wiki/2015_FIFA_Women%27s_World_Cup_squads"
+    ] },
+    "ENG": { "nome": "Inglaterra", "campanha": "semifinal", "resultado": "3º lugar", "jogos": 7, "fonte": "https://aws.fbref.com/en/squads/5849ebe1/2015/England-Women-Stats" },
+    "GER": { "nome": "Alemanha", "campanha": "semifinal", "resultado": "4º lugar", "jogos": 7, "fonte": "https://aws.fbref.com/en/squads/0a9f476d/2015/Germany-Women-Stats" },
+    "FRA": { "nome": "França", "campanha": "quartas", "resultado": "Quartas de final", "jogos": 5, "fonte": "https://aws.fbref.com/en/squads/064c6283/2015/France-Women-Stats" },
+    "CAN": { "nome": "Canadá", "campanha": "quartas", "resultado": "Quartas de final", "jogos": 5, "fonte": "https://www.fbref.com/en/squads/1823cbb3/2015/Canada-Women-Stats" },
+    "AUS": { "nome": "Austrália", "campanha": "quartas", "resultado": "Quartas de final", "jogos": 5, "fonte": "https://fbref.com/en/squads/a3aba642/2015/Australia" },
+    "CHN": { "nome": "China", "campanha": "quartas", "resultado": "Quartas de final", "jogos": 5, "fonte": "https://fbref.com/en/squads/c4658caa/2015/China-PR-Stats" },
+    "BRA": { "nome": "Brasil", "campanha": "oitavas", "resultado": "Oitavas de final", "jogos": 4, "fonte": "https://aws.fbref.com/en/squads/1ef8bee8/2015/Brazil-Women-Stats" },
+    "NOR": { "nome": "Noruega", "campanha": "oitavas", "resultado": "Oitavas de final", "jogos": 4, "fonte": "https://aws.fbref.com/en/squads/1ec54f37/2015/Norway-Women-Stats" },
+    "CMR": { "nome": "Camarões", "campanha": "oitavas", "resultado": "Oitavas de final", "jogos": 4, "fonte": "https://aws.fbref.com/en/squads/843a13ae/2015/Cameroon-Women-Stats" },
+    "COL": { "nome": "Colômbia", "campanha": "oitavas", "resultado": "Oitavas de final", "jogos": 4, "fonte": "https://fbref.com/en/squads/1fe6955e/2015/Colombia" },
+    "NED": { "nome": "Países Baixos", "campanha": "oitavas", "resultado": "Oitavas de final", "jogos": 4, "fonte": "https://aws.fbref.com/en/squads/ec991a3d/2015/Netherlands-Women-Stats" },
+    "KOR": { "nome": "Coreia do Sul", "campanha": "oitavas", "resultado": "Oitavas de final", "jogos": 4, "fonte": "https://fbref.com/it/squadre/2dd124da/2015/Statistiche-Korea-Republic" },
+    "SUI": { "nome": "Suíça", "campanha": "oitavas", "resultado": "Oitavas de final", "jogos": 4, "fonte": "https://fbref.com/en/squads/b08f950e/2015/Switzerland" },
+    "SWE": { "nome": "Suécia", "campanha": "oitavas", "resultado": "Oitavas de final", "jogos": 4, "fonte": "https://fbref.com/en/squads/4173add7/2015/Sweden-Stats" },
+    "NZL": { "nome": "Nova Zelândia", "campanha": "grupos", "resultado": "Fase de grupos", "jogos": 3, "fonte": "https://aws.fbref.com/en/squads/eb8b58bd/2015/New-Zealand-Women-Stats" },
+    "CRC": { "nome": "Costa Rica", "campanha": "grupos", "resultado": "Fase de grupos", "jogos": 3, "fonte": "https://aws.fbref.com/en/squads/06d68be7/2015/Costa-Rica-Women-Stats" },
+    "ESP": { "nome": "Espanha", "campanha": "grupos", "resultado": "Fase de grupos", "jogos": 3, "fonte": "https://fbref.com/en/squads/97d1aa04/2015/Spain-Women-Stats" },
+    "NGA": { "nome": "Nigéria", "campanha": "grupos", "resultado": "Fase de grupos", "jogos": 3, "fonte": "https://aws.fbref.com/en/squads/2bbd2880/2015/Nigeria-Women-Stats" },
+    "MEX": { "nome": "México", "campanha": "grupos", "resultado": "Fase de grupos", "jogos": 3, "fonte": "https://fbref.com/en/squads/38307241/2015/Mexico" },
+    "THA": { "nome": "Tailândia", "campanha": "grupos", "resultado": "Fase de grupos", "jogos": 3, "fonte": "https://fbref.com/it/squadre/726bad3f/2015/Statistiche-Thailand" },
+    "ECU": { "nome": "Equador", "campanha": "grupos", "resultado": "Fase de grupos", "jogos": 3, "fonte": "https://aws.fbref.com/en/squads/616d8fd5/2015/Ecuador-Women-Stats" },
+    "CIV": { "nome": "Costa do Marfim", "campanha": "grupos", "resultado": "Fase de grupos", "jogos": 3, "fonte": "https://aws.fbref.com/en/squads/01748da7/Cote-dIvoire-Women-Stats" }
+  },
+  "_ligacoes": "Mesma pessoa com nome diferente no FBref (2015) e no StatsBomb (2019/2023): apelido, nome completo ou nome de casada. A ligação automática só junta nomes compatíveis; estas foram conferidas uma a uma (mesma seleção e posição).",
+  "ligacoes_manuais": [
+    { "selecao": "AUS", "fbref": "Tameka Butt", "statsbomb": "Tameka Yallop" },
+    { "selecao": "CMR", "fbref": "Aurelle Awona", "statsbomb": "Marie Aurelle Awona" },
+    { "selecao": "COL", "fbref": "Catalina Usme", "statsbomb": "María Usme" },
+    { "selecao": "ENG", "fbref": "Fran Kirby", "statsbomb": "Francesca Kirby" },
+    { "selecao": "ENG", "fbref": "Steph Houghton", "statsbomb": "Stephanie Houghton" },
+    { "selecao": "ESP", "fbref": "Irene Paredes", "statsbomb": "Irene Hernandez" },
+    { "selecao": "NED", "fbref": "Dominique Janssen", "statsbomb": "Dominique Bloodworth" },
+    { "selecao": "NED", "fbref": "Stefanie van der Gragt", "statsbomb": "Stephanie van der Gragt" },
+    { "selecao": "NGA", "fbref": "Desire Oparanozie", "statsbomb": "Ugochi Desire Oparanozie" },
+    { "selecao": "NZL", "fbref": "Ali Riley", "statsbomb": "Alexandra Riley" },
+    { "selecao": "NZL", "fbref": "Betsy Hassett", "statsbomb": "Elizabeth Doon Hassett" },
+    { "selecao": "SWE", "fbref": "Sofia Jakobsson", "statsbomb": "Eva Sofia Jakobsson" },
+    { "selecao": "USA", "fbref": "Becky Sauerbrunn", "statsbomb": "Rebecca Elizabeth Sauerbrunn" },
+    { "selecao": "USA", "fbref": "Carli Lloyd", "statsbomb": "Carli Anne Hollins" }
+  ],
+  "correcoes": [
+    { "selecao": "NGA", "atleta": "Sarah Nnodim", "campo": "vermelhos", "valor": 1, "motivo": "O FBref mostra 2 vermelhos em um jogo só; a lista de expulsões da Copa registra uma.", "fonte": "https://en.wikipedia.org/wiki/List_of_FIFA_Women%27s_World_Cup_red_cards" }
+  ],
+  "premios": [
+    { "premio": "Bola de Ouro", "selecao": "USA", "atleta": "Carli Lloyd" },
+    { "premio": "Bola de Prata", "selecao": "FRA", "atleta": "Amandine Henry" },
+    { "premio": "Bola de Bronze", "selecao": "JPN", "atleta": "Aya Miyama" },
+    { "premio": "Chuteira de Ouro", "selecao": "GER", "atleta": "Célia Šašić" },
+    { "premio": "Chuteira de Prata", "selecao": "USA", "atleta": "Carli Lloyd" },
+    { "premio": "Chuteira de Bronze", "selecao": "GER", "atleta": "Anja Mittag" },
+    { "premio": "Luva de Ouro", "selecao": "USA", "atleta": "Hope Solo" },
+    { "premio": "Melhor jovem", "selecao": "CAN", "atleta": "Kadeisha Buchanan" }
+  ],
+  "fonte_premios": "https://nbcsports.com/soccer/news/carli-lloyd-wins-golden-ball-hope-solo-named-golden-glove-in-wwc-award-ceremony"
+}

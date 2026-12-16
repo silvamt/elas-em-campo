@@ -173,11 +173,19 @@ function listaDoTime(m) {
   </details>`;
 }
 
+// Uma fonte pode ser só o endereço ou um texto que termina com ele: o link vai no endereço.
+function linkFonte(texto) {
+  const m = texto.match(/https:\/\/\S+$/);
+  if (!m) return esc(texto);
+  const antes = texto.slice(0, m.index);
+  return `${esc(antes)}<a href="${esc(m[0])}" rel="noopener" target="_blank">${esc(m[0])}</a>`;
+}
+
 function fichaHtml(id) {
   const f = fichaAtleta(dados, id);
   const premios = f.premios.length ? f.premios.join(', ') : 'nenhum';
   const fontes = f.fontes.length
-    ? f.fontes.map((u) => `<a href="${esc(u)}" rel="noopener" target="_blank">${esc(u)}</a>`).join('<br>')
+    ? f.fontes.map(linkFonte).join('<br>')
     : (f.ficticio ? 'dado fictício de teste (sem fonte)' : 'sem fonte');
   return `<dl class="ficha">
     <dt>Posição</dt><dd>${esc(NOMES_POSICAO[f.posicao])}${f.posicoesSecundarias.length ? ` (também ${esc(f.posicoesSecundarias.map((p) => NOMES_POSICAO[p]).join(', '))})` : ''}</dd>
