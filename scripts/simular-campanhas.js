@@ -15,7 +15,7 @@ import { iniciarCampanha, prepararProximoJogo, jogarJogoAtual, resumoCampanha } 
 const N = Number(process.argv[2] ?? 2000);
 const semente = Number(process.argv[3] ?? 12345);
 const config = lerJson('config/motor.json');
-const dados = indexarDados(lerJson('data/atletas.json'), lerJson('data/selecoes.json'), config);
+const dados = indexarDados(lerJson('data/atletas.json'), lerJson('data/selecoes.json'), config, lerJson('data/idades.json').por_id);
 const copa = lerJson('data/copa2027.json');
 const rng = criarRng(semente);
 

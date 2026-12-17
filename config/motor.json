@@ -18,6 +18,19 @@
       "campea": 1
     }
   },
+  "substituicoes": {
+    "_sobre": "Regra do jogo: uma troca por janela, no intervalo e após os minutos 60, 70 e 80. O cansaço não passa de uma partida para outra.",
+    "ativo": true,
+    "janelas": [45, 60, 70, 80],
+    "ganho_minimo": 2,
+    "margem_desempate_amarelo": 0.5,
+    "minutos_sem_cansaco": 30,
+    "queda_por_minuto": 0.0025,
+    "idade_neutra": 27,
+    "ajuste_por_ano": 0.01,
+    "limite_ajuste_idade": 0.1,
+    "fator_estilo": { "ofensivo": 1.1 }
+  },
   "adequacao_posicao": {
     "_sobre": "Multiplicador da força conforme a posição em que a atleta joga.",
     "mesma": 1.0,

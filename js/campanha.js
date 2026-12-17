@@ -3,7 +3,7 @@
 // O estado da campanha é um objeto simples, que pode ser salvo no navegador.
 
 import { criarLado, ladoPorForca, simularPartida, simularRapido, avaliarLado } from './motor.js';
-import { escalacaoDoJogo, jogadorasDoLado, melhorOnze, elencosUsados, vagasDaFormacao } from './escalacao.js';
+import { escalacaoDoJogo, jogadorasDoLado, bancoDoLado, melhorOnze, elencosUsados, vagasDaFormacao } from './escalacao.js';
 import { sortearArbitra, sortearVaga, sortearAdversariasLendas } from './sorteio.js';
 import { poisson } from './aleatorio.js';
 
@@ -210,7 +210,9 @@ function ladoAdversaria(c, adversaria, dados, config) {
   const mult = config.dificuldade[c.dificuldade].forca_adversaria * extra;
   if (adversaria.elenco) {
     const linhas = melhorOnze(dados, adversaria.elenco, config);
-    return criarLado({ nome: adversaria.nome, jogadoras: jogadorasDoLado(dados, linhas, config), multiplicador: mult });
+    const ids = dados.elencos[adversaria.elenco].atletas.map((a) => a.id);
+    const banco = bancoDoLado(dados, ids, linhas, config);
+    return criarLado({ nome: adversaria.nome, jogadoras: jogadorasDoLado(dados, linhas, config), banco, multiplicador: mult });
   }
   return ladoPorForca(adversaria.nome, adversaria.forca, mult);
 }
@@ -227,6 +229,7 @@ export function jogarJogoAtual(c, montagem, dados, config, rng) {
   const ladoUsuario = criarLado({
     nome: c.nomeTime,
     jogadoras: jogadorasDoLado(dados, linhas, config),
+    banco: bancoDoLado(dados, Object.values(montagem.reservas), linhas, config, suspensas),
     estilo: c.estilo,
     formacao: montagem.formacao,
     ehUsuario: true,
@@ -289,7 +292,7 @@ function atualizarSuspensoes(c, registro, config) {
   const novas = new Set();
   const porAtleta = {};
   for (const ev of registro.eventos) {
-    if (ev.lado !== 0 || !ev.jogadora) continue;
+    if (ev.lado !== 0 || !ev.jogadora || ev.tipo === 'substituicao') continue;
     porAtleta[ev.jogadora] ??= [];
     porAtleta[ev.jogadora].push(ev.tipo);
   }
