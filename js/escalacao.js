@@ -206,6 +206,19 @@ export function montarAutomaticamente(dados, m, rng) {
   }
 }
 
+/**
+ * Montagem ao acaso (modo preguiça, pedido do Marcus em 17/12/2026): em cada
+ * vaga sai o sorteio normal de 4 atletas e o jogo escolhe qualquer uma delas,
+ * sem olhar a força. Também serve ao script de simulação para comparar.
+ */
+export function montarAoAcaso(dados, m, rng) {
+  while (proximaVaga(m)) {
+    garantirSorteio(dados, m, rng);
+    const ops = m.sorteio.opcoes;
+    escolherAtleta(dados, m, ops[Math.floor(rng() * ops.length)]);
+  }
+}
+
 /** Troca manual permanente entre uma titular e a reserva de um setor. */
 export function trocarTitularReserva(m, idVaga, setorReserva) {
   const t = m.titulares[idVaga];

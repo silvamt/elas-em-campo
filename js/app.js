@@ -7,7 +7,7 @@ import { indexarDados, fichaAtleta } from './dados.js';
 import { descreverAdequacao } from './motor.js';
 import {
   FORMACOES, NOMES_POSICAO, criarMontagem, etapaMontagem, opcoesDoSorteio, proximaVaga, garantirSorteio as garantirSorteioMontagem,
-  vagasDaFormacao, escolherAtleta, escalarReservasAutomaticamente,
+  vagasDaFormacao, escolherAtleta, escalarReservasAutomaticamente, montarAoAcaso,
   escalacaoDoJogo, trocarTitularReserva
 } from './escalacao.js';
 import {
@@ -154,7 +154,10 @@ function abertura() {
 
 // Configuração em passo a passo (pedido do Marcus, 16/12/2026): uma tela por
 // opção, com botões grandes. Tocar numa opção avança; "Voltar" recua um passo.
-const PASSOS_CONFIG = ['formacao', 'estilo', 'dificuldade'];
+// Em 17/12/2026 a tela da dificuldade saiu (fica fixa no normal) e entrou no
+// lugar dela a escolha das atletas: a pessoa escolhe ou usa o modo preguiça.
+const PASSOS_CONFIG = ['formacao', 'estilo', 'escolha'];
+const DIFICULDADE_FIXA = 'normal';
 
 const PLURAL_SETOR = { GOL: ['goleira', 'goleiras'], LAT: ['lateral', 'laterais'], ZAG: ['zagueira', 'zagueiras'], MEI: ['meio-campista', 'meio-campistas'], ATA: ['atacante', 'atacantes'] };
 
@@ -165,7 +168,7 @@ function descreverFormacao(f) {
 function opcoesDoPasso(passo) {
   if (passo === 'formacao') return Object.keys(FORMACOES).map((f) => [f, f, descreverFormacao(f)]);
   if (passo === 'estilo') return chavesConfig(config.estilos).map((e) => [e, t(`estilos.${e}`), t(`estilos_desc.${e}`)]);
-  return chavesConfig(config.dificuldade).map((d) => [d, config.dificuldade[d].nome, t(`dificuldades_desc.${d}`)]);
+  return [['eu', t('escolha_eu'), t('escolha_eu_desc')], ['preguica', t('escolha_preguica'), t('escolha_preguica_desc')]];
 }
 
 function telaConfig() {
@@ -234,7 +237,9 @@ function montagem() {
   const m = estado.montagem;
   const etapa = etapaMontagem(m);
   if (etapa.tipo === 'completa') {
+    const preguica = estado.escolha === 'preguica' ? `<p class="nota">${esc(t('preguica_pronto'))}</p>` : '';
     return `${cabecalho('Time completo!', '<p class="progresso">16 de 16 atletas</p>')}
+    ${preguica}
     ${listaDoTime(m).replace('<details class="time-atual">', '<details class="time-atual" open>')}
     <button class="botao destaque" data-acao="iniciar-campanha">Começar a campanha</button>`;
   }
@@ -574,7 +579,8 @@ function novoEstado(modo) {
     modo,
     formacao: '4-4-2',
     estilo: 'equilibrado',
-    dificuldade: 'normal',
+    dificuldade: DIFICULDADE_FIXA,
+    escolha: 'eu',
     passoConfig: 0,
     animacoes: estado?.animacoes ?? !reduzirMovimento,
     montagem: null,
@@ -598,6 +604,9 @@ const acoes = {
     estado[passo] = v;
     if (i < PASSOS_CONFIG.length - 1) { estado.passoConfig = i + 1; ir('config'); return; }
     estado.montagem = criarMontagem(estado.formacao);
+    // Modo preguiça: o jogo escolhe ao acaso uma das 4 sorteadas em cada vaga
+    // e a pessoa vai direto para o time completo.
+    if (estado.escolha === 'preguica') montarAoAcaso(dados, estado.montagem, rng);
     ir('montagem');
   },
   'config-voltar'() {
@@ -610,7 +619,7 @@ const acoes = {
   'auto-reservas'() { escalarReservasAutomaticamente(dados, estado.montagem, rng); ir('montagem'); },
   'iniciar-campanha'() {
     estado.campanha = iniciarCampanha({
-      modo: estado.modo, dificuldade: estado.dificuldade, estilo: estado.estilo,
+      modo: estado.modo, dificuldade: DIFICULDADE_FIXA, estilo: estado.estilo,
       montagem: estado.montagem, dados, copa, config, rng
     });
     estado.vagaRevelada = false;

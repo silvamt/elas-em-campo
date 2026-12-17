@@ -20,17 +20,17 @@ export const TEXTOS = {
   som_off: 'Som: desligado',
   formacao: 'Formação',
   estilo: 'Estilo de jogo',
-  dificuldade: 'Dificuldade',
+  escolha: 'Escolha das atletas',
+  escolha_eu: 'Eu escolho',
+  escolha_eu_desc: 'Em cada vaga saem 4 atletas sorteadas e você fica com uma.',
+  escolha_preguica: 'Modo preguiça',
+  escolha_preguica_desc: 'O jogo escolhe ao acaso uma das 4 sorteadas em cada vaga. Você só vê o time pronto.',
+  preguica_pronto: 'Modo preguiça: o jogo escolheu ao acaso uma das 4 sorteadas em cada vaga.',
   estilos_desc: {
     ofensivo: 'Mais força no ataque, um pouco menos na defesa.',
     equilibrado: 'Ataque e defesa na mesma medida.',
     defensivo: 'Mais força na defesa, menos no ataque. Comete mais faltas.',
     posse: 'Mais força no meio-campo. Comete menos faltas.'
-  },
-  dificuldades_desc: {
-    facil: 'Adversárias mais fracas.',
-    normal: 'O equilíbrio do jogo.',
-    dificil: 'Adversárias mais fortes. Campanha perfeita é rara.'
   },
   estilos: { ofensivo: 'Ofensivo', equilibrado: 'Equilibrado', defensivo: 'Defensivo', posse: 'Posse de bola' },
   perfil_dica: {

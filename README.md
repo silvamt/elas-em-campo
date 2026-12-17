@@ -38,7 +38,7 @@ node scripts/importar-statsbomb.js 2023=<pasta>  # gera os dados reais a partir 
 
 ## O que o protótipo já faz
 
-- Modo **Copa 2027** (em destaque) ou **Torneio das Lendas**, formação, estilo e dificuldade. O Lendas pode ser escondido de novo com `MODO_LENDAS_LIGADO` em `js/app.js`.
+- Modo **Copa 2027** (em destaque) ou **Torneio das Lendas**, formação, estilo e escolha das atletas: **Eu escolho** ou **Modo preguiça**, em que o jogo escolhe ao acaso uma das 4 sorteadas em cada vaga e mostra o time pronto. A dificuldade não aparece mais na interface: desde 17/12/2026 fica fixa no **normal** (pedido do Marcus); os três níveis continuam em `config/motor.json` para o script de simulação. O Lendas pode ser escondido de novo com `MODO_LENDAS_LIGADO` em `js/app.js`.
 - Montagem por vaga: para cada vaga (as 11 titulares na ordem da formação, depois as 5 reservas: goleira, lateral, zagueira, meio-campista, atacante) saem **4 atletas daquela posição, de países diferentes**, e a pessoa escolhe uma. O **país** da escolhida (em todas as edições) sai dos sorteios seguintes, então o time tem 16 países diferentes. As opções aparecem em ordem alfabética, nunca por força. Fora de posição só acontece no banco (reserva de outro setor) ou em troca manual, com penalidade avisada em texto.
 - Ficha da atleta só com números do registro (jogos, minutos, gols, assistências, cartões, faltas, prêmios, fonte). **Nenhuma nota ou "overall" aparece.**
 - Motor: força interna por setor, gols por processo de Poisson minuto a minuto, árbitra fictícia com perfil (rigorosa, equilibrada, permissiva), faltas, amarelo, segundo amarelo, vermelho direto, pênalti, expulsão (time com uma a menos) e disputa de pênaltis no mata-mata.

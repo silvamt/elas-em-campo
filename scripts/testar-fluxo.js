@@ -8,6 +8,7 @@ import { lerJson } from './carregar-node.js';
 import { criarRng, escolher } from '../js/aleatorio.js';
 import { indexarDados } from '../js/dados.js';
 import {
+  montarAoAcaso,
   FORMACOES, criarMontagem, etapaMontagem, garantirSorteio, opcoesDoSorteio, proximaVaga, paisesUsados, OPCOES_POR_SORTEIO, vagasLivres,
   escolherAtleta, escalarReservasAutomaticamente, escolhidas, elencosUsados, vagasDaFormacao,
   escalacaoDoJogo, trocarTitularReserva
@@ -81,7 +82,9 @@ function conferirMontagem(d, m) {
 
 for (const modo of ['copa2027', 'lendas']) {
   for (let n = 0; n < N; n++) {
-    const m = montarComoPessoa(dados, escolher(rng, Object.keys(FORMACOES)), rng() < 0.5);
+    // Um terço das montagens no modo preguiça (o jogo escolhe ao acaso).
+    let m;
+    if (rng() < 1 / 3) { m = criarMontagem(escolher(rng, Object.keys(FORMACOES))); montarAoAcaso(dados, m, rng); } else m = montarComoPessoa(dados, escolher(rng, Object.keys(FORMACOES)), rng() < 0.5);
     conferirMontagem(dados, m);
     const c = iniciarCampanha({ modo, dificuldade: escolher(rng, ['facil', 'normal', 'dificil']), estilo: 'equilibrado', montagem: m, dados, copa, config, rng });
     const usados = elencosUsados(m, dados);

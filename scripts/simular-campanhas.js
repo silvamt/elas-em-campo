@@ -8,7 +8,7 @@
 import { lerJson } from './carregar-node.js';
 import { criarRng, escolher } from '../js/aleatorio.js';
 import { indexarDados } from '../js/dados.js';
-import { criarMontagem, montarAutomaticamente, FORMACOES, proximaVaga, garantirSorteio, escolherAtleta } from '../js/escalacao.js';
+import { criarMontagem, montarAutomaticamente, montarAoAcaso as montarAoAcasoBase, FORMACOES } from '../js/escalacao.js';
 import { escalaCopa2027 } from '../js/campanha.js';
 import { iniciarCampanha, prepararProximoJogo, jogarJogoAtual, resumoCampanha } from '../js/campanha.js';
 
@@ -24,17 +24,8 @@ const DIFICULDADES = Object.keys(config.dificuldade).filter((k) => !k.startsWith
 // Os dois modos (Copa 2027 e Torneio das Lendas). --so-copa simula só a Copa 2027.
 const MODOS = process.argv.includes('--so-copa') ? ['copa2027'] : ['copa2027', 'lendas'];
 
-/**
- * Montagem "ao acaso": em cada sorteio, escolhe qualquer uma das opções.
- * Serve para comparar com a montagem que escolhe bem (montarAutomaticamente)
- * e ver se escolher bem faz diferença.
- */
-function montarAoAcaso(m) {
-  while (proximaVaga(m)) {
-    garantirSorteio(dados, m, rng);
-    escolherAtleta(dados, m, escolher(rng, m.sorteio.opcoes));
-  }
-}
+/** Montagem ao acaso (modo preguiça), para comparar com quem escolhe bem. */
+const montarAoAcaso = (m) => montarAoAcasoBase(dados, m, rng);
 
 /** Roda N campanhas e devolve as contagens. */
 function rodar(modo, dif, montar, n) {
