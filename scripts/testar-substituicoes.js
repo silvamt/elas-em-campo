@@ -44,6 +44,27 @@ const ids = dados.atletas.slice(0, 4).map((a) => a.id);
 const reservas = bancoDoLado(dados, ids, [{ atleta: ids[0] }], config, new Set([ids[1]]));
 assert.ok(reservas.every((j) => ![ids[0], ids[1]].includes(j.id)));
 assert.ok(reservas.every((j) => j.idade === dados.idades[j.id]));
+
+const zagueiras = dados.atletas.filter((a) => a.posicao === 'ZAG').slice(0, 2).map((a) => a.id);
+if (zagueiras.length === 2) {
+  const todasZagueiras = bancoDoLado(dados, zagueiras, [], config, new Set(), false);
+  assert.equal(todasZagueiras.length, 2);
+  assert.equal(bancoDoLado(dados, zagueiras, [], config).length, 1);
+}
+
+const noLimite = lado([atleta('Titular limite', 'MEI', 47.2, 27)], [
+  atleta('Reserva limite', 'MEI', 47.43, 27)
+]);
+assert.equal(substituirPorCansaco(noLimite, 0, 45, regra).entrou, 'Reserva limite');
+
+const desempate = lado([atleta('Titular desempate', 'ZAG', 80, 27)], [
+  atleta('Reserva forte', 'ZAG', 79.5, 27), atleta('Reserva com amarelo', 'ZAG', 79, 27)
+]);
+desempate.jogadoras[0].amarelos = 0;
+desempate.banco[1].amarelos = 0;
+desempate.banco[0].amarelos = 0;
+desempate.jogadoras[0].amarelos = 1;
+assert.equal(substituirPorCansaco(desempate, 0, 45, regra).entrou, 'Reserva forte');
 const quieto = structuredClone(config);
 quieto.faltas_e_cartoes.faltas_por_time_por_jogo = 0;
 const lados = [ladoPorForca('Casa', 80), ladoPorForca('Fora', 80)];

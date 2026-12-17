@@ -229,7 +229,7 @@ export function jogarJogoAtual(c, montagem, dados, config, rng) {
   const ladoUsuario = criarLado({
     nome: c.nomeTime,
     jogadoras: jogadorasDoLado(dados, linhas, config),
-    banco: bancoDoLado(dados, Object.values(montagem.reservas), linhas, config, suspensas),
+    banco: bancoDoLado(dados, Object.values(montagem.reservas), linhas, config, suspensas, false),
     estilo: c.estilo,
     formacao: montagem.formacao,
     ehUsuario: true,

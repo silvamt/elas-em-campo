@@ -297,6 +297,7 @@ function cenaGol(ctx, ev, t, placar) {
 
 /** Mesma cobrança vista de frente na partida e na disputa de desempate. */
 function cenaCobranca(ctx, k, u, n, durantePartida = false) {
+  if (durantePartida) ret(ctx, 0, TOPO, PL, PA - TOPO, COR.fundo);
   // Gol visto de frente, com a rede em grade.
   ret(ctx, 0, 20, PL, 64, COR.fundo);
   for (let y = 84; y < PA; y += 6) ret(ctx, 0, y, PL, 6, (y / 6) % 2 ? COR.grama1 : COR.grama2);

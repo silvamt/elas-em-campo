@@ -443,8 +443,10 @@ function descreverEvento(ev, c, jogo) {
   if (ev.tipo === 'substituicao') {
     const sai = ev.saiu && dados.atleta[ev.saiu] ? nome(ev.saiu) : ev.nomeSaiu;
     const entra = ev.entrou && dados.atleta[ev.entrou] ? nome(ev.entrou) : ev.nomeEntrou;
+    const time = ev.lado === 0 ? c.nomeTime : jogo.adversaria.nome;
     return `<li class="evento ev-substituicao lado-${ev.lado}"><span class="minuto">${ev.minuto}′</span>
-      <span>Sai <strong>${esc(sai)}</strong>, entra <strong>${esc(entra)}</strong></span></li>`;
+      <span>Sai <strong>${esc(sai)}</strong>, entra <strong>${esc(entra)}</strong></span>
+      <span class="sr-only">Time: ${esc(time)}</span></li>`;
   }
   const time = ev.lado === 0 ? c.nomeTime : jogo.adversaria.nome;
   const quem = ev.jogadora && dados.atleta[ev.jogadora] ? nome(ev.jogadora) : null;

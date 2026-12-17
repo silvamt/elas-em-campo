@@ -164,6 +164,7 @@ function nomeParaTroca(j, categoria) {
 /** Faz no máximo uma troca neste instante, sem repor vagas vazias ou expulsas. */
 export function substituirPorCansaco(lado, indiceLado, minuto, regra) {
   if (!regra?.ativo || !regra.janelas.includes(minuto)) return null;
+  const eps = 1e-9;
   const opcoes = [];
   for (const sai of lado.jogadoras) {
     if (!sai.ativa) continue;
@@ -171,14 +172,14 @@ export function substituirPorCansaco(lado, indiceLado, minuto, regra) {
     for (const [indice, entra] of lado.banco.entries()) {
       if (entra.posicaoCampo !== sai.posicaoCampo) continue;
       const ganho = entra.forca - atual;
-      if (ganho >= regra.ganho_minimo) opcoes.push({ sai, entra, indice, ganho });
+      if (ganho + eps >= regra.ganho_minimo) opcoes.push({ sai, entra, indice, ganho });
     }
   }
   if (!opcoes.length) return null;
   opcoes.sort((a, b) => b.ganho - a.ganho);
   const melhor = opcoes[0];
   const { sai, entra, indice } = opcoes.find((o) =>
-    melhor.ganho - o.ganho <= regra.margem_desempate_amarelo && o.sai.amarelos > 0
+    melhor.ganho - o.ganho <= regra.margem_desempate_amarelo + eps && o.sai.amarelos > 0
   ) ?? melhor;
   sai.ativa = false;
   sai.substituida = true;

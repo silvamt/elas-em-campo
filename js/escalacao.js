@@ -275,13 +275,17 @@ export function jogadorasDoLado(dados, linhas, config) {
   });
 }
 
-/** Uma reserva por posição, sem duplicar quem já está em campo ou está suspensa. */
-export function bancoDoLado(dados, ids, linhas, config, suspensas = new Set()) {
+/** Reservas elegíveis, sem duplicar quem está em campo ou está suspensa. */
+export function bancoDoLado(dados, ids, linhas, config, suspensas = new Set(), umaPorPosicao = true) {
   const escaladas = new Set(linhas.map((l) => l.atleta));
   const banco = new Map();
   for (const id of ids) {
     const a = dados.atleta[id];
     if (!a || escaladas.has(id) || suspensas.has(id)) continue;
+    if (!umaPorPosicao) {
+      banco.set(id, { atleta: id, posicao: a.posicao });
+      continue;
+    }
     const anterior = banco.get(a.posicao);
     if (!anterior || dados.forca[id] > dados.forca[anterior.atleta]) {
       banco.set(a.posicao, { atleta: id, posicao: a.posicao });
