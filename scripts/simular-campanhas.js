@@ -3,7 +3,7 @@
 // das opções pela força interna), com formação e estilo sorteados.
 //
 // Uso: node scripts/simular-campanhas.js [campanhas_por_combinacao] [semente]
-// Meta inicial (CLAUDE.md): campanha perfeita rara, menos de 5% no difícil.
+// Meta inicial (especificação do projeto): campanha perfeita rara, menos de 5% no difícil.
 
 import { lerJson } from './carregar-node.js';
 import { criarRng, escolher } from '../js/aleatorio.js';

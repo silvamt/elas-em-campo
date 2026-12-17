@@ -2,7 +2,7 @@
 // com os pixels à mostra, desenhos feitos em código e um laço de animação com
 // requestAnimationFrame que sempre pode ser pulado.
 //
-// Regras de acessibilidade (CLAUDE.md, 6.1):
+// Regras de acessibilidade (especificação do projeto, 6.1):
 // - nada pisca mais de 3 vezes por segundo (PISCA_MS >= 334 ms por troca);
 // - toda animação tem botão "pular" e respeita "reduzir movimento";
 // - a cor nunca é a única pista (cartões têm ícone e texto).

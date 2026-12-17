@@ -2,7 +2,7 @@
 // FBref transcritas em scripts/fontes/fbref-<ano>/ (um CSV por seleção), e grava
 // em data/atletas.json e data/selecoes.json sem mexer nas outras edições.
 //
-// Regras do projeto (CLAUDE.md, seção 4):
+// Regras do projeto (especificação do projeto, seção 4):
 // - nenhum número inventado: jogos, minutos, gols, assistências e cartões vêm do
 //   CSV de cada seleção; a fonte de cada seleção está em selecoes.json;
 // - campo sem dado = null (faltas não existem no FBref para essas Copas; quem

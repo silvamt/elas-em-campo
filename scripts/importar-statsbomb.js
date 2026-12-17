@@ -2,7 +2,7 @@
 // Open Data (https://github.com/statsbomb/open-data), e escreve
 // data/atletas.json e data/selecoes.json.
 //
-// Regras do projeto (CLAUDE.md, seção 4):
+// Regras do projeto (especificação do projeto, seção 4):
 // - nenhum número inventado: tudo sai dos arquivos do StatsBomb (escalações e
 //   eventos de cada jogo) ou da lista de prêmios em scripts/fontes/premios.json,
 //   que tem a fonte de cada prêmio;
