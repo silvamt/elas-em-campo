@@ -23,6 +23,7 @@ import { desenharCartao, canvasParaBlob, compartilharArquivo } from './compartil
 
 const app = document.getElementById('app');
 let config, copa, dados, rng;
+let idadesDaCopa = null;
 let estado = null;
 let controleAnim = null;    // animação em canvas em curso (tem parar())
 
@@ -213,6 +214,11 @@ function linkFonte(texto) {
 
 function fichaHtml(id) {
   const f = fichaAtleta(dados, id);
+  const idade = idadesDaCopa?.por_id?.[id];
+  const fonteIdade = idadesDaCopa?.fontes_por_id?.[id] ?? idadesDaCopa?.fontes?.[f.edicao];
+  const idadeHtml = !f.ficticio && Number.isInteger(idade)
+    ? `<dt>Idade na abertura da Copa</dt><dd>${idade} anos${typeof fonteIdade === 'string' && fonteIdade.startsWith('https://')
+      ? ` (<a href="${esc(fonteIdade)}" rel="noopener" target="_blank">fonte da idade</a>)` : ''}</dd>` : '';
   const premios = f.premios.length ? f.premios.join(', ') : 'nenhum';
   const fontes = f.fontes.length
     ? f.fontes.map(linkFonte).join('<br>')
@@ -220,6 +226,7 @@ function fichaHtml(id) {
   return `<dl class="ficha">
     <dt>Posição</dt><dd>${esc(NOMES_POSICAO[f.posicao])}${f.posicoesSecundarias.length ? ` (também ${esc(f.posicoesSecundarias.map((p) => NOMES_POSICAO[p]).join(', '))})` : ''}</dd>
     <dt>Copas no jogo</dt><dd>${esc(f.copas.join(', '))}</dd>
+    ${idadeHtml}
     <dt>Títulos</dt><dd>${esc(f.titulos.length ? f.titulos.join(', ') : 'nenhum')}</dd>
     <dt>Jogos em ${f.edicao}</dt><dd>${esc(valor(f.jogos))}</dd>
     <dt>Minutos</dt><dd>${esc(valor(f.minutos))}</dd>
@@ -714,12 +721,14 @@ async function lerJson(caminho) {
 
 async function iniciar() {
   try {
-    const [cfg, exib, atletas, selecoes, cp] = await Promise.all([
+    const [cfg, exib, atletas, selecoes, cp, idades] = await Promise.all([
       lerJson('config/motor.json'), lerJson('config/exibicao.json'),
-      lerJson('data/atletas.json'), lerJson('data/selecoes.json'), lerJson('data/copa2027.json')
+      lerJson('data/atletas.json'), lerJson('data/selecoes.json'), lerJson('data/copa2027.json'),
+      lerJson('data/idades.json').catch(() => null)
     ]);
     config = cfg;
     copa = cp;
+    idadesDaCopa = idades;
     configurarNomes(exib);
     dados = indexarDados(atletas, selecoes, config);
     // Aviso de protótipo: antes era uma faixa verde no alto de todas as telas;
