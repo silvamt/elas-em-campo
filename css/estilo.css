@@ -29,6 +29,10 @@
 
 * { box-sizing: border-box; }
 
+/* O atributo hidden sempre esconde, mesmo em elementos com display próprio
+   (ex.: a grade das atletas durante o embaralhar). */
+[hidden] { display: none !important; }
+
 html { font-size: 100%; }
 
 body {
