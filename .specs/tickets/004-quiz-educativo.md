@@ -1,9 +1,7 @@
 # 004 — Quiz educativo com bônus por acerto
 
-Status: in_progress
+Status: done
 Prioridade: média
-Responsável: GitHub Copilot CLI, Mac
-Reservado em: 2026-12-17 19:07
 Projeto: elas-em-campo
 
 ## Objetivo
@@ -51,7 +49,7 @@ O usuário aprovou uma pergunta por partida e bônus de 2% para a partida corres
 - [x] Antes e durante a partida, o feedback não revela gabarito, explicação ou fonte; o resumo final mostra esses dados.
 - [x] Perguntas e interface funcionam em PT-BR, EN e ES e em tela móvel.
 - [x] Testes e simulações reportam o impacto do bônus nas campanhas.
-- [ ] Diff revisado e commit local criado.
+- [x] Diff revisado e commit local criado.
 
 ## Achados
 
@@ -90,9 +88,12 @@ Validação final da implementação, 5.000 campanhas por combinação e semente
 - 2026-12-17 (GitHub Copilot CLI, Mac): `npm run testar-quiz` passou (17 perguntas, fontes, sete sorteios sem repetição, acerto/erro, não acúmulo e força-base); `npm run testar-idiomas` passou (233 chaves, três idiomas e layout mobile); `npm run testar` passou (600 campanhas); `npm run validar` passou sem erros (avisou que o chaveamento 2027 continua provisório); `npm run testar-acrescimos` passou; `node --check` nos cinco arquivos JS alterados e `git diff --check` passaram.
 - 2026-12-17 (GitHub Copilot CLI, Mac): `caffeinate -i npm run simular-quiz -- 5000 12345` passou em 33,27 s, com `pmset -g assertions` confirmando proteção ativa. Resultado: Copa 2027 sem bônus 12,2% de títulos/1,7% de campanhas perfeitas e com quiz correto 17,4%/3,4%; Lendas 15,8%/3,2% e 19,5%/4,4%. Cenário de acertos em todas as partidas representa o efeito máximo.
 - 2026-12-17 (GitHub Copilot CLI, Mac): após ajustar o simulador para sortear perguntas reais sem repetição e comparar todas erradas com todas corretas, `caffeinate -i npm run simular-quiz -- 5000 12345` passou em 34,16 s. Resultado final registrado na tabela acima: Copa 2027 12,7%/2,4% com todos os erros e 16,1%/3,2% com todos os acertos; Lendas 16,3%/2,9% e 19,0%/4,2%, respectivamente.
+- 2026-12-17 (GitHub Copilot CLI, Mac): diff conferido e commit `625a0ce` criado; `git show --name-status HEAD` confirmou os 13 arquivos previstos, trailer de coautoria presente e worktree limpo.
 
 ## Questões pendentes
 
+Nenhuma.
+
 ## Próximo passo
 
-Conferir o diff e criar o commit local.
+Nenhum; critérios de conclusão atendidos.
