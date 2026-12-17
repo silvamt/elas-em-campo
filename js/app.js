@@ -38,7 +38,16 @@ const nome = (id) => nomeExibicao(dados.atleta[id].nome_esportivo);
 // País e ano entre parênteses logo depois do nome (pedido do Marcus, 16/12/2026).
 const origem = (id) => { const e = dados.elencos[dados.atleta[id].elenco]; return `(${e.nome}, ${e.edicao})`; };
 // Nome + origem em HTML, com a origem num tom mais suave para caber no celular.
-const nomeHtml = (id) => `${esc(nome(id))} <span class="origem">${esc(origem(id))}</span>`;
+const nomeHtml = (id, { mostrarIdade = false } = {}) => {
+  const idade = mostrarIdade ? idadesDaCopa?.por_id?.[id] : null;
+  let linha = origem(id);
+  if (Number.isInteger(idade)) {
+    const { nome: pais, edicao } = dados.elencos[dados.atleta[id].elenco];
+    // Espaços inseparáveis mantêm o ano e a idade juntos em cards estreitos.
+    linha = `${pais} · ${edicao}\u00a0·\u00a0${idade}\u00a0anos`;
+  }
+  return `${esc(nome(id))} <span class="origem">${esc(linha)}</span>`;
+};
 // Nome + origem em texto puro (para <option>, que não aceita HTML).
 const nomeTexto = (id) => `${nome(id)} ${origem(id)}`;
 const valor = (v) => (v == null ? 'sem dado' : v);
@@ -262,7 +271,7 @@ function montagem() {
     ${embaralhando ? `<div id="palco-embaralhar" class="palco-caixa"></div>
     <button class="botao secundario" id="pular-embaralhar" data-acao="pular-embaralhar">${esc(t('pular'))}</button>` : ''}
     <ul class="atletas grade" id="lista-sorteadas"${embaralhando ? ' hidden' : ''}>${opcoes.map((a) => `<li class="atleta">
-        <p class="atleta-nome">${nomeHtml(a.id)}</p>
+        <p class="atleta-nome">${nomeHtml(a.id, { mostrarIdade: true })}</p>
         <p class="resumo-atleta">${esc(valor(a.jogos))} jogos · ${esc(valor(a.gols))} gols · ${esc(valor(a.amarelos))} amarelos</p>
         <details><summary>Ficha</summary>${fichaHtml(a.id)}</details>
         <button class="botao escolher" data-acao="escolher" data-valor="${esc(a.id)}">Escolher</button>
