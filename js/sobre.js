@@ -1,15 +1,7 @@
-import { carregar, salvar } from './estado.js';
-import { definirIdioma, obterIdioma, opcoesIdioma, t } from './textos.js';
+import { carregar } from './estado.js';
+import { definirIdioma, obterIdioma, t } from './textos.js';
 
 const conteudo = document.getElementById('conteudo');
-
-function selecionarIdioma() {
-  const opcoes = opcoesIdioma().map(([codigo, nome]) =>
-    `<option value="${codigo}"${codigo === obterIdioma() ? ' selected' : ''}>${nome}</option>`
-  ).join('');
-  return `<label class="idioma-controle"><span>${t('language')}</span>
-    <select data-idioma aria-label="${t('language')}">${opcoes}</select></label>`;
-}
 
 function renderizar() {
   const idioma = obterIdioma();
@@ -19,7 +11,6 @@ function renderizar() {
   document.querySelector('.pular-link').textContent = t('skip_link');
   conteudo.innerHTML = `
     <header class="topo">
-      ${selecionarIdioma()}
       <p class="marca">${t('titulo')}</p>
       <h1>${t('about.title')}</h1>
     </header>
@@ -77,15 +68,6 @@ function renderizar() {
 
     <p><a href="index.html">${t('about.back')}</a></p>`;
 }
-
-document.addEventListener('change', (event) => {
-  const seletor = event.target.closest('[data-idioma]');
-  if (!seletor) return;
-  definirIdioma(seletor.value);
-  salvar({ ...(carregar() ?? {}), idioma: obterIdioma() });
-  renderizar();
-  document.querySelector('[data-idioma]')?.focus();
-});
 
 definirIdioma(carregar()?.idioma);
 renderizar();

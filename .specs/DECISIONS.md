@@ -4,3 +4,4 @@
 
 - Implementar seletor de idioma para português do Brasil, inglês e espanhol; traduzir a interface do jogo e as páginas Sobre; salvar a preferência no aparelho e atualizar o idioma do documento. Aprovado pelo usuário após apresentação do plano.
 - Prosseguir com a implementação sem revisão prévia do consultor Opus, indisponível nesta sessão. O usuário autorizou após aviso.
+- Revisar a localização EN/ES com redação idiomática (inglês internacional do futebol e espanhol latino-americano neutro) e manter o seletor apenas no rodapé da tela inicial, com layout mobile-first. Aprovado pelo usuário após apresentação do escopo.

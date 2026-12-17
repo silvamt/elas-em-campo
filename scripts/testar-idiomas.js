@@ -21,6 +21,19 @@ for (const arquivo of arquivos) {
   const codigo = fs.readFileSync(arquivo, 'utf8');
   for (const [, chave] of codigo.matchAll(/\bt\(['"]([^'"]+)['"]/g)) chaves.add(chave);
 }
+const codigoApp = fs.readFileSync('js/app.js', 'utf8');
+const inicioCabecalho = codigoApp.indexOf('function cabecalho');
+const fimCabecalho = codigoApp.indexOf('function desenhar', inicioCabecalho);
+assert.ok(!codigoApp.slice(inicioCabecalho, fimCabecalho).includes('seletorIdioma'), 'O seletor não deve aparecer no topo de todas as telas.');
+const inicioAbertura = codigoApp.indexOf('function abertura()');
+const fimAbertura = codigoApp.indexOf('// Configuração', inicioAbertura);
+const telaInicial = codigoApp.slice(inicioAbertura, fimAbertura);
+assert.ok(telaInicial.includes('seletorIdioma()'), 'O seletor deve aparecer na tela inicial.');
+assert.ok(telaInicial.lastIndexOf('seletorIdioma()') > telaInicial.lastIndexOf('avisoPrototipo'), 'O seletor deve ficar no fim da tela inicial.');
+assert.ok(!fs.readFileSync('js/sobre.js', 'utf8').includes('data-idioma'), 'A página Sobre não deve exibir o seletor.');
+const css = fs.readFileSync('css/estilo.css', 'utf8');
+assert.ok(css.includes('grid-template-columns: 1fr'), 'O controle deve ocupar uma coluna em telas estreitas.');
+assert.ok(css.includes('min-height: 3rem'), 'O controle deve ter área confortável para toque.');
 for (const idioma of ['pt-BR', 'en', 'es']) {
   definirIdioma(idioma);
   for (const chave of chaves) {
@@ -58,13 +71,22 @@ assert.equal(traduzirSelecao('Alemanha'), 'Alemanha');
 definirIdioma('en');
 assert.equal(traduzirSelecao('Alemanha'), 'Germany');
 assert.equal(traduzirNomeTime('Brasil 2019'), 'Brazil 2019');
-assert.equal(traduzirNomeTime('Vencedora Áustria/El Salvador'), 'Winner Austria/El Salvador');
+assert.equal(traduzirNomeTime('Vencedora Áustria/El Salvador'), 'Winner of Austria/El Salvador');
 assert.equal(traduzirPremio('Bola de Ouro'), 'Golden Ball');
+assert.equal(t('modo_copa'), '2027 Women’s World Cup');
 for (const premio of premios) assert.notEqual(traduzirPremio(premio), premio, `Premio sem tradução: ${premio}`);
 for (const selecao of nomesSelecoes) assert.ok(temTraducaoSelecao(selecao), `Seleção sem tradução: ${selecao}`);
 definirIdioma('es');
 assert.equal(traduzirSelecao('Brasil'), 'Brasil');
-assert.equal(traduzirNomeTime('Vencedora Áustria/El Salvador'), 'Ganadora Austria/El Salvador');
+assert.equal(traduzirNomeTime('Vencedora Áustria/El Salvador'), 'Ganadora de Austria/El Salvador');
+assert.equal(t('modo_copa'), 'Copa Mundial Femenina 2027');
+assert.equal(t('penalties'), 'Tanda de penales');
+assert.equal(t('bench'), 'Suplentes');
+assert.equal(t('sectors.MEI.singular'), 'mediocampista');
+assert.match(t('draw_slot_desc'), /repechaje intercontinental/);
+for (const clave of ['aviso_copa_teste', 'modo_copa_desc', 'draw_slot_desc', 'penalties', 'penalty_score', 'canvas.penalty', 'canvas.penalties', 'bench']) {
+  assert.doesNotMatch(t(clave), /\brepesca\b|\bpenaltis\b|\bbanquillo\b|\bcentrocampista\b/i, `${clave} usa un término no elegido para español latinoamericano`);
+}
 for (const selecao of nomesSelecoes) assert.ok(temTraducaoSelecao(selecao), `Selección sin traducción: ${selecao}`);
 const idiomaAnterior = obterIdioma();
 definirIdioma('fr');
@@ -76,28 +98,24 @@ assert.equal(carregar().idioma, 'es');
 const main = { innerHTML: '' };
 const description = { content: '' };
 const skipLink = { textContent: '' };
-const languageSelect = { focus() { this.focused = true; } };
-const listeners = {};
 globalThis.document = {
   documentElement: { lang: '' },
   title: '',
   getElementById: () => main,
   querySelector: (seletor) => {
     if (seletor === 'meta[name="description"]') return description;
-    if (seletor === '[data-idioma]') return languageSelect;
     return skipLink;
   },
-  addEventListener: (tipo, callback) => { listeners[tipo] = callback; }
 };
-await import('../js/sobre.js');
 for (const [idioma, titulo] of [['pt-BR', 'Sobre o jogo'], ['en', 'About the game'], ['es', 'Sobre el juego']]) {
-  listeners.change({ target: { closest: () => ({ value: idioma }) } });
+  salvar({ idioma, som: false });
+  await import(`../js/sobre.js?language=${idioma}`);
   assert.equal(document.documentElement.lang, idioma);
   assert.equal(document.title, t('about.metadata_title'));
   assert.equal(description.content, t('about.metadata_description'));
   assert.ok(main.innerHTML.includes(`<h1>${titulo}</h1>`));
+  assert.ok(!main.innerHTML.includes('data-idioma'));
   assert.equal(carregar().idioma, idioma);
-  assert.equal(languageSelect.focused, true);
 }
 
-console.log(`OK: ${chaves.size} chaves estáticas, três idiomas, seleções, prêmios e preferência local.`);
+console.log(`OK: ${chaves.size} chaves estáticas, três idiomas, seletor no rodapé da abertura, layout mobile e preferência local.`);

@@ -132,7 +132,6 @@ function marcaAdversaria(c) {
 
 function cabecalho(titulo, extra = '', { mostrarMarca = true } = {}) {
   return `<header class="topo">
-    ${seletorIdioma()}
     ${mostrarMarca ? `<p class="marca">${esc(t('titulo'))}</p>` : ''}
     <h1 tabindex="-1" id="titulo-tela">${titulo}</h1>
     ${extra}
@@ -182,7 +181,8 @@ function abertura() {
     ${botaoSom()}
   </section>
   <p class="nota">${esc(t('aviso_nao_oficial'))} <a href="sobre.html">${esc(t('sobre_link'))}</a></p>
-  ${avisoPrototipo ? `<p class="nota">${esc(avisoPrototipo)}</p>` : ''}`;
+  ${avisoPrototipo ? `<p class="nota">${esc(avisoPrototipo)}</p>` : ''}
+  ${seletorIdioma()}`;
 }
 
 // ---------------------------------------------------------------------------
