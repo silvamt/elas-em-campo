@@ -1,6 +1,6 @@
 # 002 — Revisar localização idiomática e seletor móvel
 
-Status: in_progress
+Status: done
 Prioridade: média
 Responsável: GitHub Copilot CLI, Mac
 Reservado em: 2026-12-17 16:49
@@ -23,7 +23,7 @@ Melhorar a naturalidade das versões em inglês e espanhol e adequar a localiza�
 - [x] Seletor aparece apenas no fim da tela inicial e fica acessível em celular.
 - [x] A preferência continua persistindo e a página Sobre carrega no idioma salvo.
 - [x] Validação de dados, testes de fluxo, substituições, idiomas e simulação passam.
-- [ ] Diff revisado, commit local criado e árvore limpa.
+- [x] Diff revisado, commit local criado e árvore limpa.
 
 ## Trabalho realizado
 
@@ -37,7 +37,7 @@ Melhorar a naturalidade das versões em inglês e espanhol e adequar a localiza�
   - `npm run testar-idiomas` — passou; 224 chaves, termos regionais, localização do seletor, layout móvel e preferência local.
   - `npm run simular` — passou; campanhas perfeitas no difícil: Copa 2027 0,4%, Lendas 0,5%.
   - `git diff --check` — passou.
-- Revisão do diff concluída; falta criar o commit local e confirmar a árvore limpa.
+- Revisão concluída; commit `4ae6b8b` criado com sete arquivos, lista conferida e árvore limpa. PT-BR e dados esportivos permaneceram inalterados.
 
 ## Questões pendentes
 
@@ -45,4 +45,4 @@ Melhorar a naturalidade das versões em inglês e espanhol e adequar a localiza�
 
 ## Próximo passo
 
-Criar o commit local, conferir seus arquivos e finalizar o ticket.
+Concluído.
