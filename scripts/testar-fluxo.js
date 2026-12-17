@@ -108,6 +108,9 @@ for (const modo of ['copa2027', 'lendas']) {
       }
       const j = jogarJogoAtual(c, m, dados, config, rng);
       if (j.fase !== 'grupos' && j.empate) falhar('mata-mata sem vencedor');
+      if (!Number.isInteger(j.acrescimos?.primeiro_tempo_segundos) ||
+          !Number.isInteger(j.acrescimos?.segundo_tempo_segundos)) falhar('acréscimos ausentes do registro da campanha');
+      if (j.eventos.some((ev) => !Number.isFinite(ev.tempoJogo))) falhar('evento sem tempo absoluto no registro da campanha');
       // JSON ida e volta: o estado precisa ser salvável no navegador.
       const copia = JSON.parse(JSON.stringify(c));
       if (copia.jogos.length !== c.jogos.length) falhar('estado não serializável');

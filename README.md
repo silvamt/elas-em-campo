@@ -34,9 +34,10 @@ A interface e as páginas Sobre estão disponíveis em português do Brasil, ing
 ```bash
 node scripts/validar-dados.js        # confere esquema, IDs, posições e fontes dos dados
 node scripts/testar-fluxo.js         # joga campanhas completas com escolhas aleatórias
+node scripts/testar-acrescimos.js    # confere eventos e tempo adicional nos dois tempos
 node scripts/testar-substituicoes.js # confere as janelas, o banco e a expulsão
-node scripts/testar-animacao.js       # confere que a partida continua após gols e encerra no fim
-node scripts/testar-cartao.js         # confere que o cartão de compartilhamento não corta frases
+node scripts/testar-animacao.js      # confere eventos tardios e fim após os acréscimos
+node scripts/testar-cartao.js        # confere que o cartão de compartilhamento não corta frases
 node scripts/testar-idiomas.js       # confere traduções e preferência local de idioma
 node scripts/simular-campanhas.js    # milhares de campanhas: taxa de título e de campanha perfeita
 ```
@@ -97,8 +98,9 @@ The interface and About page are available in Brazilian Portuguese, English, and
 ```bash
 node scripts/validar-dados.js        # checks data schema, IDs, positions, and sources
 node scripts/testar-fluxo.js         # runs complete campaigns with random choices
+node scripts/testar-acrescimos.js    # checks events and added time in both halves
 node scripts/testar-substituicoes.js # checks substitution windows, bench, and dismissals
-node scripts/testar-animacao.js      # checks that play continues after goals and ends at full time
+node scripts/testar-animacao.js      # checks late events and full time after stoppage time
 node scripts/testar-cartao.js        # checks that the share card displays complete text
 node scripts/testar-idiomas.js       # checks translations and local language preference
 node scripts/simular-campanhas.js    # simulates campaigns and reports title and perfect-campaign rates
@@ -160,8 +162,9 @@ La interfaz y la página Sobre están disponibles en portugués de Brasil, ingl�
 ```bash
 node scripts/validar-dados.js        # valida el esquema, los IDs, las posiciones y las fuentes de los datos
 node scripts/testar-fluxo.js         # ejecuta campañas completas con elecciones aleatorias
+node scripts/testar-acrescimos.js    # verifica eventos y tiempo añadido en ambos tiempos
 node scripts/testar-substituicoes.js # verifica las ventanas, el banco y las expulsiones
-node scripts/testar-animacao.js      # comprueba que el partido siga tras los goles y termine al final
+node scripts/testar-animacao.js      # comprueba los eventos tardíos y el final tras el tiempo añadido
 node scripts/testar-cartao.js        # comprueba que la tarjeta para compartir muestre el texto completo
 node scripts/testar-idiomas.js       # verifica las traducciones y el idioma guardado localmente
 node scripts/simular-campanhas.js    # simula campañas e informa las tasas de títulos y campañas perfectas

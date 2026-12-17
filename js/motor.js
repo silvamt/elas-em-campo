@@ -235,7 +235,7 @@ function gaussiano(rng) {
 // ---------------------------------------------------------------------------
 
 /**
- * Simula 90 minutos entre dois lados.
+ * Simula 90 minutos e acréscimos entre dois lados.
  * opcoes: { arbitra: { perfil }, ruido, mataMata }
  * Devolve placar, eventos (gols, cartões, pênaltis) e, no mata-mata empatado, a disputa de pênaltis.
  */
@@ -248,6 +248,20 @@ export function simularPartida(ladoA, ladoB, opcoes, config, rng) {
   const faltas = [0, 0];
   const eventos = [];
   let lambdas = null;
+  const regrasAcrescimos = config.acrescimos;
+  const segundosPorEvento = regrasAcrescimos?.segundos_por_evento;
+  const maxEventosPorTempo = regrasAcrescimos?.max_eventos_contabilizados_por_tempo;
+  if (!Number.isInteger(segundosPorEvento) || segundosPorEvento <= 0 ||
+      !Number.isInteger(maxEventosPorTempo) || maxEventosPorTempo <= 0) {
+    throw new RangeError('Configuração de acréscimos inválida.');
+  }
+  const duracaoIntervalo = segundosPorEvento / 60;
+  const tiposComTempoPerdido = new Set([
+    'gol', 'gol_penalti', 'penalti_perdido', 'amarelo',
+    'segundo_amarelo', 'vermelho', 'substituicao'
+  ]);
+  const contarEventosDesde = (indice) => eventos.slice(indice)
+    .filter((ev) => tiposComTempoPerdido.has(ev.tipo)).length;
 
   const regra = config.substituicoes;
   const recalcular = (minuto) => {
@@ -258,27 +272,36 @@ export function simularPartida(ladoA, ladoB, opcoes, config, rng) {
 
   const ativas = (l) => l.jogadoras.filter((j) => j.ativa);
 
-  const marcarGol = (i, minuto, tipo = 'gol', autora = null) => {
+  const registrarEvento = (evento, marco) => eventos.push({
+    ...evento,
+    minuto: marco.minuto,
+    acrescimo: marco.acrescimo,
+    tempoJogo: marco.tempoJogo
+  });
+
+  const marcarGol = (i, marco, tipo = 'gol', autora = null) => {
     const l = lados[i];
     const quem = autora ?? escolherPonderado(rng, ativas(l),
       ativas(l).map((j) => (fc.peso_posicao_gol[j.posicaoCampo] ?? 0.1) * j.forca));
     placar[i]++;
-    eventos.push({ minuto, tipo, lado: i, jogadora: quem?.id ?? null, nome: quem?.nome ?? null, placar: [...placar] });
+    registrarEvento({ tipo, lado: i, jogadora: quem?.id ?? null, nome: quem?.nome ?? null, placar: [...placar] }, marco);
   };
 
-  for (let minuto = 1; minuto <= 90; minuto++) {
-    if (regra?.ativo && minuto > regra.minutos_sem_cansaco) recalcular(minuto - 1);
+  const simularIntervalo = (marco, duracao, minutoCalculo, permiteSubstituicao) => {
+    if (regra?.ativo && minutoCalculo > regra.minutos_sem_cansaco) {
+      recalcular(Math.max(0, minutoCalculo - duracao));
+    }
     for (let i = 0; i < 2; i++) {
       const outro = 1 - i;
       const l = lados[i];
 
       // Gol em jogada normal.
-      if (rng() < lambdas[i] / 90) marcarGol(i, minuto);
+      if (rng() < lambdas[i] / 90 * duracao) marcarGol(i, marco);
 
       // Falta cometida pelo lado i.
       const est = config.estilos[l.estilo] ?? config.estilos.equilibrado;
-      let taxaFalta = (fc.faltas_por_time_por_jogo / 90) * est.faltas;
-      if (minuto >= fc.contexto_perdendo_fim_de_jogo.a_partir_do_minuto && placar[i] < placar[outro]) {
+      let taxaFalta = (fc.faltas_por_time_por_jogo / 90) * est.faltas * duracao;
+      if (minutoCalculo >= fc.contexto_perdendo_fim_de_jogo.a_partir_do_minuto && placar[i] < placar[outro]) {
         taxaFalta *= fc.contexto_perdendo_fim_de_jogo.multiplicador_faltas;
       }
       if (rng() >= taxaFalta) continue;
@@ -294,9 +317,9 @@ export function simularPartida(ladoA, ladoB, opcoes, config, rng) {
         const cobradora = [...cobradoras].sort((a, b) =>
           (config.penaltis.peso_cobradora[b.posicaoCampo] * b.forca) - (config.penaltis.peso_cobradora[a.posicaoCampo] * a.forca))[0];
         if (rng() < fc.conversao_penalti) {
-          marcarGol(outro, minuto, 'gol_penalti', cobradora);
+          marcarGol(outro, marco, 'gol_penalti', cobradora);
         } else {
-          eventos.push({ minuto, tipo: 'penalti_perdido', lado: outro, jogadora: cobradora?.id ?? null, nome: cobradora?.nome ?? null });
+          registrarEvento({ tipo: 'penalti_perdido', lado: outro, jogadora: cobradora?.id ?? null, nome: cobradora?.nome ?? null }, marco);
         }
       }
 
@@ -308,26 +331,79 @@ export function simularPartida(ladoA, ladoB, opcoes, config, rng) {
       const pAmarelo = fc.chance_amarelo_por_falta * perfil.amarelo * Math.sqrt(autora.propensao);
       if (r < pVermelho) {
         autora.ativa = false;
-        eventos.push({ minuto, tipo: 'vermelho', lado: i, jogadora: autora.id, nome: autora.nome });
-        recalcular(minuto - 1);
+        registrarEvento({ tipo: 'vermelho', lado: i, jogadora: autora.id, nome: autora.nome }, marco);
+        recalcular(Math.max(0, minutoCalculo - duracao));
       } else if (r < pVermelho + pAmarelo) {
         autora.amarelos++;
         if (autora.amarelos >= 2) {
           autora.ativa = false;
-          eventos.push({ minuto, tipo: 'segundo_amarelo', lado: i, jogadora: autora.id, nome: autora.nome });
-          recalcular(minuto - 1);
+          registrarEvento({ tipo: 'segundo_amarelo', lado: i, jogadora: autora.id, nome: autora.nome }, marco);
+          recalcular(Math.max(0, minutoCalculo - duracao));
         } else {
-          eventos.push({ minuto, tipo: 'amarelo', lado: i, jogadora: autora.id, nome: autora.nome });
+          registrarEvento({ tipo: 'amarelo', lado: i, jogadora: autora.id, nome: autora.nome }, marco);
         }
       }
     }
-    for (const [i, lado] of lados.entries()) {
-      const troca = substituirPorCansaco(lado, i, minuto, regra);
-      if (troca) eventos.push(troca);
+    if (permiteSubstituicao) {
+      for (const [i, lado] of lados.entries()) {
+        const troca = substituirPorCansaco(lado, i, marco.minuto, regra);
+        if (troca) registrarEvento(troca, marco);
+      }
     }
-  }
+  };
 
-  const resultado = { placar, eventos, faltas, lambdas, penaltis: null };
+  const simularAcrescimo = (minutoBase, tempoBase, indiceInicio) => {
+    let eventosNoPeriodo = contarEventosDesde(indiceInicio);
+    let intervalos = 0;
+    if (eventosNoPeriodo > maxEventosPorTempo) {
+      throw new RangeError('Limite de eventos contabilizados no período excedido.');
+    }
+    while (intervalos < eventosNoPeriodo) {
+      if (intervalos >= maxEventosPorTempo) {
+        throw new RangeError('Limite de eventos contabilizados no período excedido.');
+      }
+      intervalos++;
+      const segundosCorridos = intervalos * segundosPorEvento;
+      const minutosCorridos = segundosCorridos / 60;
+      const minutoCalculo = minutoBase + minutosCorridos;
+      const marco = {
+        minuto: minutoBase,
+        acrescimo: Math.ceil(minutosCorridos),
+        tempoJogo: tempoBase + minutosCorridos
+      };
+      simularIntervalo(marco, duracaoIntervalo, minutoCalculo, false);
+      eventosNoPeriodo = contarEventosDesde(indiceInicio);
+      if (eventosNoPeriodo > maxEventosPorTempo) {
+        throw new RangeError('Limite de eventos contabilizados no período excedido.');
+      }
+    }
+    return eventosNoPeriodo * segundosPorEvento;
+  };
+
+  for (let minuto = 1; minuto <= 45; minuto++) {
+    const marco = { minuto, acrescimo: 0, tempoJogo: minuto };
+    simularIntervalo(marco, 1, minuto, true);
+  }
+  const primeiroTempoSegundos = simularAcrescimo(45, 45, 0);
+
+  const inicioSegundoTempo = eventos.length;
+  for (let minuto = 46; minuto <= 90; minuto++) {
+    const marco = {
+      minuto,
+      acrescimo: 0,
+      tempoJogo: minuto + primeiroTempoSegundos / 60
+    };
+    simularIntervalo(marco, 1, minuto, true);
+  }
+  const segundoTempoSegundos = simularAcrescimo(90, 90 + primeiroTempoSegundos / 60, inicioSegundoTempo);
+
+  const resultado = {
+    placar, eventos, faltas, lambdas, penaltis: null,
+    acrescimos: {
+      primeiro_tempo_segundos: primeiroTempoSegundos,
+      segundo_tempo_segundos: segundoTempoSegundos
+    }
+  };
   if (opcoes.mataMata && placar[0] === placar[1]) {
     resultado.penaltis = disputaPenaltis(ladoA, ladoB, config, rng);
   }

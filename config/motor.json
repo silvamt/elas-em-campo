@@ -31,6 +31,11 @@
     "limite_ajuste_idade": 0.1,
     "fator_estilo": { "ofensivo": 1.1 }
   },
+  "acrescimos": {
+    "_sobre": "Cada gol, pênalti, cartão ou substituição registrado acrescenta tempo ao período em que ocorre. O limite de 120 eventos por período (60 minutos adicionais) protege contra simulações aleatórias patológicas; ao atingi-lo, o motor informa erro em vez de truncar o tempo.",
+    "segundos_por_evento": 30,
+    "max_eventos_contabilizados_por_tempo": 120
+  },
   "adequacao_posicao": {
     "_sobre": "Multiplicador da força conforme a posição em que a atleta joga.",
     "mesma": 1.0,

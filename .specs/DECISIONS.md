@@ -9,3 +9,4 @@
 - Fixar a dificuldade do jogo em Normal e remover as demais opções de dificuldade do motor e das ferramentas de simulação e teste.
 - Considerar 0,5 minuto por evento de gol, pênalti, cartão ou substituição como acréscimo inicial do jogo.
 - Implementar acréscimos completos com 30 segundos por evento registrado, separados por tempo, e permitir lances durante os acréscimos; contar cada evento registrado uma vez.
+- Prosseguir com a implementação dos acréscimos sem consultor Opus, indisponível nesta sessão, após informar que o escopo recomendava um modelo mais forte.

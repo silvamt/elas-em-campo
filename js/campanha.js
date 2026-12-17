@@ -250,6 +250,7 @@ export function jogarJogoAtual(c, montagem, dados, config, rng) {
     suspensasNoJogo: [...suspensas],
     placar: r.placar,
     eventos: r.eventos,
+    acrescimos: r.acrescimos,
     faltas: r.faltas,
     penaltis: r.penaltis,
     venceu: r.vencedor === 0,

@@ -349,15 +349,33 @@ export function partidaAnimada(elemento, jogo, avisos = {}) {
   const MS_MINUTO = 55;
   const DUR = { gol: 2400, gol_penalti: 1850, penalti_perdido: 1500, amarelo: 1500, segundo_amarelo: 1800, vermelho: 1600, substituicao: 1050 };
   const eventos = jogo.eventos;
+  const primeiroTempoExtra = (jogo.acrescimos?.primeiro_tempo_segundos ?? 0) / 60;
+  const segundoTempoExtra = (jogo.acrescimos?.segundo_tempo_segundos ?? 0) / 60;
+  const inicioSegundoTempo = 45 + primeiroTempoExtra;
+  const fimJogo = 90 + primeiroTempoExtra + segundoTempoExtra;
+  const minutoVisivel = (tempoJogo) => {
+    if (tempoJogo < 45) return Math.floor(tempoJogo);
+    if (primeiroTempoExtra > 0 && tempoJogo < inicioSegundoTempo) {
+      return `45+${Math.max(1, Math.ceil(tempoJogo - 45))}`;
+    }
+    if (tempoJogo < 90 + primeiroTempoExtra) {
+      return Math.max(46, 45 + Math.floor(tempoJogo - inicioSegundoTempo));
+    }
+    if (segundoTempoExtra > 0 && tempoJogo < fimJogo) {
+      return `90+${Math.max(1, Math.ceil(tempoJogo - 90 - primeiroTempoExtra))}`;
+    }
+    return segundoTempoExtra > 0 ? `90+${Math.ceil(segundoTempoExtra)}` : 90;
+  };
+  const rotuloMinutoEvento = (ev) => ev.acrescimo ? `${ev.minuto}+${ev.acrescimo}` : ev.minuto;
   const placar = [0, 0];
   const emCampo = [6, 6];
   let relogio = 0;          // ms de jogo corrido (fora das cenas)
   let ultimo = 0;
   let idx = 0;
   let cena = null;          // { ev, inicio, bolaDe }
-  let fimTempo = null;      // instante em que o tempo normal acabou
+  let fimTempo = null;      // instante em que o tempo regulamentar e os acréscimos acabaram
   let penal = null;         // estado da disputa de pênaltis
-  let minutoAvisado = -1;
+  let minutoAvisado = null;
   // O passe fica pausado durante a cena e retoma do mesmo ponto.
   const MS_PASSE = 440;
   let bolaDe = [96, MEIO_Y], bolaPara = null, bolaT = 0;
@@ -428,19 +446,20 @@ export function partidaAnimada(elemento, jogo, avisos = {}) {
     if (cena) {
       const u = tempo - cena.inicio;
       const ev = cena.ev;
+      const rotuloMinuto = rotuloMinutoEvento(ev);
       if (ev.tipo === 'gol_penalti' || ev.tipo === 'penalti_perdido') {
-        faixaPlacar(ctx, placar, ev.minuto);
-        cenaCobranca(ctx, { lado: ev.lado, convertido: ev.tipo === 'gol_penalti' }, u, ev.minuto, true);
+        faixaPlacar(ctx, placar, rotuloMinuto);
+        cenaCobranca(ctx, { lado: ev.lado, convertido: ev.tipo === 'gol_penalti' }, u, Number(ev.minuto), true);
       } else if (ev.tipo === 'gol') {
         const atacaDireita = ev.lado === 0;
         const de = cena.bolaDe;
         const ate = [atacaDireita ? 190 : 1, cena.alturaGol];
         if (u < 700) {
           const k = suave(u / 700);
-          desenharJogo(tempo, lerp(de[0], ate[0], k), lerp(de[1], ate[1], k), ev.minuto);
+          desenharJogo(tempo, lerp(de[0], ate[0], k), lerp(de[1], ate[1], k), rotuloMinuto);
         } else cenaGol(ctx, ev, u - 700, placar);
       } else {
-        desenharJogo(tempo, ...cena.bolaDe, ev.minuto);
+        desenharJogo(tempo, ...cena.bolaDe, rotuloMinuto);
         if (ev.tipo === 'substituicao') cenaSubstituicao(ctx, ev, u);
         else cenaCartao(ctx, ev, u);
       }
@@ -455,19 +474,20 @@ export function partidaAnimada(elemento, jogo, avisos = {}) {
 
     // Tempo normal correndo.
     if (fimTempo === null) relogio += dt;
-    const minuto = Math.min(90, Math.floor(relogio / MS_MINUTO));
+    const tempoJogo = relogio / MS_MINUTO;
+    const minuto = minutoVisivel(tempoJogo);
     if (minuto !== minutoAvisado) { minutoAvisado = minuto; avisos.aoMinuto?.(minuto); }
-    if (idx < eventos.length && eventos[idx].minuto <= minuto) {
+    if (idx < eventos.length && (eventos[idx].tempoJogo ?? eventos[idx].minuto) <= tempoJogo) {
       const ev = eventos[idx++];
       if (ev.placar) { placar[0] = ev.placar[0]; placar[1] = ev.placar[1]; }
       cena = { ev, inicio: tempo, bolaDe: coordenadasBola(), alturaGol: MEIO_Y - 3 + Math.round(sorte() * 6) };
       avisos.aoEvento?.(ev);
       return true;
     }
-    if (minuto >= 90 && idx >= eventos.length) {
+    if (tempoJogo >= fimJogo && idx >= eventos.length) {
       const [bx, by] = coordenadasBola();
       if (fimTempo === null) { fimTempo = tempo; avisos.aoFimTempo?.(); }
-      desenharJogo(tempo, bx, by, 90);
+      desenharJogo(tempo, bx, by, minutoVisivel(tempoJogo));
       faixaTexto(ctx, jogo.penaltis ? t('canvas.penalties') : t('canvas.full_time'), 60);
       return tempo - fimTempo < 1000 || Boolean(jogo.penaltis);
     }

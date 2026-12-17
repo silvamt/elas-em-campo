@@ -466,11 +466,12 @@ function prejogo() {
 // ---------------------------------------------------------------------------
 
 function descreverEvento(ev, c, jogo) {
+  const minuto = ev.acrescimo ? `${ev.minuto}+${ev.acrescimo}` : ev.minuto;
   if (ev.tipo === 'substituicao') {
     const sai = ev.saiu && dados.atleta[ev.saiu] ? nome(ev.saiu) : ev.nomeSaiu;
     const entra = ev.entrou && dados.atleta[ev.entrou] ? nome(ev.entrou) : ev.nomeEntrou;
     const time = traduzirNomeTime(ev.lado === 0 ? c.nomeTime : jogo.adversaria.nome);
-    return `<li class="evento ev-substituicao lado-${ev.lado}"><span class="minuto">${ev.minuto}′</span>
+    return `<li class="evento ev-substituicao lado-${ev.lado}"><span class="minuto">${minuto}′</span>
       <span>${esc(t('substitution_record', { out: sai, in: entra }))}</span>
       <span class="sr-only">${esc(t('team_label', { name: time }))}</span></li>`;
   }
@@ -485,7 +486,7 @@ function descreverEvento(ev, c, jogo) {
     vermelho: '<span class="cartao vermelho" aria-hidden="true"></span>'
   }[ev.tipo];
   const placar = ev.placar ? ` <strong>${ev.placar[0]} x ${ev.placar[1]}</strong>` : '';
-  return `<li class="evento ev-${ev.tipo} lado-${ev.lado}"><span class="minuto">${ev.minuto}'</span> ${icone} <span>${esc(t(`eventos.${ev.tipo}`))}: ${esc(quem ?? '')}${quem ? ' ' : ''}(${esc(time)})${placar}</span></li>`;
+  return `<li class="evento ev-${ev.tipo} lado-${ev.lado}"><span class="minuto">${minuto}'</span> ${icone} <span>${esc(t(`eventos.${ev.tipo}`))}: ${esc(quem ?? '')}${quem ? ' ' : ''}(${esc(time)})${placar}</span></li>`;
 }
 
 function partida() {
@@ -496,6 +497,13 @@ function partida() {
   const pen = jogo.penaltis ? `<section class="penaltis"><h2>${esc(t('penalties'))}</h2><ol>${jogo.penaltis.cobrancas.map((k) => `<li>${esc(traduzirNomeTime(k.lado === 0 ? c.nomeTime : jogo.adversaria.nome))}: ${esc(k.nome ? nomeExibicao(k.nome) : t('kicker'))} ${k.convertido ? `<strong>${esc(t('scored'))}</strong>` : `<strong>${esc(t('missed'))}</strong>`} (${k.placar[0]} x ${k.placar[1]})</li>`).join('')}</ol>
     <p><strong>${esc(t('penalty_score', { a: jogo.penaltis.gols[0], b: jogo.penaltis.gols[1] }))}</strong></p></section>` : '';
   const resultado = jogo.venceu ? t('victory') : jogo.empate ? t('draw') : t('defeat');
+  const rotuloFimTempo = (minuto, segundos) => segundos
+    ? `${minuto}+${Math.ceil(segundos / 60)}′`
+    : `${minuto}′`;
+  const acrescimosFinais = final ? `<p class="nota">${esc(t('added_time_summary', {
+    first: rotuloFimTempo(45, jogo.acrescimos?.primeiro_tempo_segundos ?? 0),
+    second: rotuloFimTempo(90, jogo.acrescimos?.segundo_tempo_segundos ?? 0)
+  }))}</p>` : '';
   const proximo = c.situacao === 'em_andamento'
     ? `<button class="botao destaque" data-acao="ir-prejogo">${esc(t('next_match'))}</button>`
     : `<button class="botao destaque" data-acao="ir-fim">${esc(t('campaign_summary'))}</button>`;
@@ -506,6 +514,7 @@ function partida() {
     <ol class="eventos" id="eventos" aria-live="polite">${final ? eventos : ''}</ol>
     ${final ? `${pen}<p class="resultado">${resultado}</p>
       <p class="nota">${esc(t('fouls_score', { a: jogo.faltas[0], b: jogo.faltas[1] }))}</p>
+      ${acrescimosFinais}
       ${c.situacao === 'em_andamento' && jogo.fase === 'grupos' ? tabelaHtml(c) : ''}
       ${situacaoTexto(c, jogo)}
       ${proximo}` : `<button class="botao secundario" data-acao="pular-partida">${esc(t('pular'))}</button>`}`;

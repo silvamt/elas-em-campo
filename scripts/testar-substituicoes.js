@@ -69,6 +69,8 @@ const quieto = structuredClone(config);
 quieto.faltas_e_cartoes.faltas_por_time_por_jogo = 0;
 const lados = [ladoPorForca('Casa', 80), ladoPorForca('Fora', 80)];
 const r = simularPartida(...lados, {}, quieto, criarRng(45));
+assert.ok(r.acrescimos.primeiro_tempo_segundos >= 60, 'As duas substituições no intervalo devem acrescentar tempo.');
+assert.ok(r.acrescimos.segundo_tempo_segundos >= 180, 'As seis substituições na segunda etapa devem acrescentar tempo.');
 for (const [i, selecionado] of lados.entries()) {
   const eventos = r.eventos.filter((x) => x.tipo === 'substituicao' && x.lado === i);
   assert.deepEqual(eventos.map((x) => x.minuto), [45, 60, 70, 80]);

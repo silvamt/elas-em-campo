@@ -10,6 +10,7 @@
     "validar": "node scripts/validar-dados.js",
     "simular": "node scripts/simular-campanhas.js",
     "testar": "node scripts/testar-fluxo.js",
+    "testar-acrescimos": "node scripts/testar-acrescimos.js",
     "testar-animacao": "node scripts/testar-animacao.js",
     "testar-cartao": "node scripts/testar-cartao.js",
     "testar-idiomas": "node scripts/testar-idiomas.js",

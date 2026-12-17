@@ -27,7 +27,7 @@ const montarAoAcaso = (m) => montarAoAcasoBase(dados, m, rng);
 
 /** Roda N campanhas e devolve as contagens. */
 function rodar(modo, dif, montar, n) {
-  const r = { titulos: 0, perfeitas: 0, foraGrupo: 0, jogos: 0, gols: 0, amarelos: 0, vermelhos: 0, penaltis: 0, disputas: 0 };
+  const r = { titulos: 0, perfeitas: 0, foraGrupo: 0, jogos: 0, gols: 0, amarelos: 0, vermelhos: 0, penaltis: 0, disputas: 0, acrescimosSegundos: 0 };
   for (let k = 0; k < n; k++) {
     const m = criarMontagem(escolher(rng, Object.keys(FORMACOES)));
     montar(m);
@@ -36,6 +36,7 @@ function rodar(modo, dif, montar, n) {
       const j = jogarJogoAtual(c, m, dados, config, rng);
       r.jogos++;
       r.gols += j.placar[0] + j.placar[1];
+      r.acrescimosSegundos += j.acrescimos.primeiro_tempo_segundos + j.acrescimos.segundo_tempo_segundos;
       for (const ev of j.eventos) {
         if (ev.tipo === 'amarelo' || ev.tipo === 'segundo_amarelo') r.amarelos++;
         if (ev.tipo === 'segundo_amarelo' || ev.tipo === 'vermelho') r.vermelhos++;
@@ -56,12 +57,12 @@ const inicio = Date.now();
 console.log(`Simulação de campanhas: ${N} por modo na dificuldade Normal (semente ${semente}).`);
 if (dados.ficticio) console.log('AVISO: dados FICTÍCIOS de teste.');
 console.log('');
-console.log('modo      título  perfeita  sai no grupo  gols/jogo  amarelos/jogo  vermelhos/jogo  pênaltis/jogo  disputas de pênaltis');
+console.log('modo      título  perfeita  sai no grupo  gols/jogo  amarelos/jogo  vermelhos/jogo  pênaltis/jogo  acréscimos/jogo  disputas de pênaltis');
 
 const escolheBem = (m) => montarAutomaticamente(dados, m, rng);
 for (const modo of MODOS) {
-  const { titulos, perfeitas, foraGrupo, jogos, gols, amarelos, vermelhos, penaltis, disputas } = rodar(modo, DIFICULDADE, escolheBem, N);
-  console.log(`${modo.padEnd(9)} ${pct(titulos, N)}  ${pct(perfeitas, N)}  ${pct(foraGrupo, N).padStart(12)}  ${(gols / jogos).toFixed(2).padStart(9)}  ${(amarelos / jogos).toFixed(2).padStart(13)}  ${(vermelhos / jogos).toFixed(3).padStart(14)}  ${(penaltis / jogos).toFixed(3).padStart(13)}  ${pct(disputas, jogos).padStart(20)} dos jogos`);
+  const { titulos, perfeitas, foraGrupo, jogos, gols, amarelos, vermelhos, penaltis, disputas, acrescimosSegundos } = rodar(modo, DIFICULDADE, escolheBem, N);
+  console.log(`${modo.padEnd(9)} ${pct(titulos, N)}  ${pct(perfeitas, N)}  ${pct(foraGrupo, N).padStart(12)}  ${(gols / jogos).toFixed(2).padStart(9)}  ${(amarelos / jogos).toFixed(2).padStart(13)}  ${(vermelhos / jogos).toFixed(3).padStart(14)}  ${(penaltis / jogos).toFixed(3).padStart(13)}  ${(acrescimosSegundos / jogos / 60).toFixed(2).padStart(15)}  ${pct(disputas, jogos).padStart(20)} dos jogos`);
 }
 
 // Escolher bem faz diferença? Mesmo motor, time montado ao acaso.
