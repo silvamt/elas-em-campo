@@ -35,6 +35,10 @@ node scripts/simular-campanhas.js    # milhares de campanhas: taxa de título e 
 
 Nenhuma estatística é preenchida de memória: campo sem fonte fica `null`. Não edite `data/atletas.json` nem `data/selecoes.json` à mão.
 
+### Idade na ficha
+
+`data/idades.json` guarda a idade em anos completos na abertura da edição, por ID de atleta, e links para as listas de convocadas (2011, 2015, 2019 e 2023). As datas de nascimento não são armazenadas. Se não houver registro para uma atleta, a ficha omite a idade. O dado não afeta a partida.
+
 ## Contato
 
 Pedidos de retirada de nome ou correção de dados: marcus.silva@unb.br.
