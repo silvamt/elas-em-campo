@@ -1,3 +1,4 @@
+import { minutosDaSelecao } from './participacao.js';
 // Interface do protótipo (etapa 1): telas simples, mobile first, sem o visual final.
 // Toda a lógica de jogo fica nos módulos (escalacao, motor, campanha); aqui só
 // desenhamos as telas e reagimos aos toques.
@@ -249,6 +250,15 @@ function fichaHtml(id) {
   </dl>`;
 }
 
+function resumoCardEscolha(a) {
+  const total = minutosDaSelecao(a, dados.elencos[a.elenco]);
+  const gols = a.gols === 1 ? '1 gol' : `${esc(valor(a.gols))} gols`;
+  const amarelos = a.amarelos === 1 ? '1 amarelo' : `${esc(valor(a.amarelos))} amarelos`;
+  const lances = `${gols} · ${amarelos}`;
+  if (total === null) return `${esc(valor(a.jogos))} jogos · ${lances}`;
+  return `<span class="minutos-card" aria-label="${a.minutos} de ${total} minutos">${a.minutos}/${total}&nbsp;min</span><br>${lances}`;
+}
+
 function montagem() {
   const m = estado.montagem;
   const etapa = etapaMontagem(m);
@@ -272,7 +282,7 @@ function montagem() {
     <button class="botao secundario" id="pular-embaralhar" data-acao="pular-embaralhar">${esc(t('pular'))}</button>` : ''}
     <ul class="atletas grade" id="lista-sorteadas"${embaralhando ? ' hidden' : ''}>${opcoes.map((a) => `<li class="atleta">
         <p class="atleta-nome">${nomeHtml(a.id, { mostrarIdade: true })}</p>
-        <p class="resumo-atleta">${esc(valor(a.jogos))} jogos · ${esc(valor(a.gols))} gols · ${esc(valor(a.amarelos))} amarelos</p>
+        <p class="resumo-atleta">${resumoCardEscolha(a)}</p>
         <details><summary>Ficha</summary>${fichaHtml(a.id)}</details>
         <button class="botao escolher" data-acao="escolher" data-valor="${esc(a.id)}">Escolher</button>
       </li>`).join('')}</ul>`;
