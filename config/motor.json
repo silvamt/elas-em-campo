@@ -126,25 +126,15 @@
     "lambda_maximo": 5.0
   },
   "dificuldade": {
-    "_sobre": "forca_adversaria multiplica a força das adversárias. ruido é o desvio-padrão (em pontos de força) sorteado a cada jogo. Calibrado em 16/12/2026 com os dados reais (2015, 2019 e 2023), a montagem por vaga (4 opções) e os grupos reais de 2027, para chance de título de cerca de 25% (fácil), 12% (normal) e 4% (difícil) com o time montado escolhendo bem.",
-    "facil": {
-      "forca_adversaria": 0.826,
-      "ruido": 3,
-      "nome": "Fácil"
-    },
+    "_sobre": "A dificuldade fica fixa em Normal. forca_adversaria multiplica a força das adversárias e ruido é o desvio-padrão (em pontos de força) sorteado a cada jogo. Parâmetros calibrados em 16/12/2026 com dados reais de 2015, 2019 e 2023, montagem por vaga (4 opções) e grupos reais de 2027.",
     "normal": {
       "forca_adversaria": 0.882,
       "ruido": 4,
       "nome": "Normal"
-    },
-    "dificil": {
-      "forca_adversaria": 0.94,
-      "ruido": 5,
-      "nome": "Difícil"
     }
   },
   "lendas_forca": {
-    "_sobre": "Torneio das Lendas: multiplica a força das adversárias históricas, além da dificuldade. Calibrado em 16/12/2026 para a chance de título ficar parecida com a da Copa 2027.",
+    "_sobre": "Torneio das Lendas: multiplica a força das adversárias históricas, além do ajuste Normal fixo. Calibrado em 16/12/2026 para a chance de título ficar parecida com a da Copa 2027.",
     "multiplicador": 1.05
   },
   "copa2027_forca": {

@@ -18,6 +18,7 @@ import { nomeExibicao, configurarNomes } from '../js/nomes.js';
 
 const N = Number(process.argv[2] ?? 300);
 const config = lerJson('config/motor.json');
+const DIFICULDADE = 'normal';
 const atletasJson = lerJson('data/atletas.json');
 const selecoesJson = lerJson('data/selecoes.json');
 const dados = indexarDados(atletasJson, selecoesJson, config, lerJson('data/idades.json').por_id);
@@ -25,6 +26,9 @@ const copa = lerJson('data/copa2027.json');
 const rng = criarRng(777);
 let falhas = 0;
 const falhar = (m) => { falhas++; if (falhas <= 20) console.log('FALHA:', m); };
+if (Object.keys(config.dificuldade).filter((k) => !k.startsWith('_')).join() !== DIFICULDADE) {
+  falhar('a dificuldade disponível deve ser somente Normal');
+}
 
 // Faz o que a tela faz depois de cada toque: garante o sorteio da vaga da vez
 // e confere as opções (posição certa, países diferentes, nenhum país já usado).
@@ -86,7 +90,7 @@ for (const modo of ['copa2027', 'lendas']) {
     let m;
     if (rng() < 1 / 3) { m = criarMontagem(escolher(rng, Object.keys(FORMACOES))); montarAoAcaso(dados, m, rng); } else m = montarComoPessoa(dados, escolher(rng, Object.keys(FORMACOES)), rng() < 0.5);
     conferirMontagem(dados, m);
-    const c = iniciarCampanha({ modo, dificuldade: escolher(rng, ['facil', 'normal', 'dificil']), estilo: 'equilibrado', montagem: m, dados, copa, config, rng });
+    const c = iniciarCampanha({ modo, dificuldade: DIFICULDADE, estilo: 'equilibrado', montagem: m, dados, copa, config, rng });
     const usados = elencosUsados(m, dados);
     while (prepararProximoJogo(c, dados, config, rng)) {
       if (rng() < 0.1) trocarTitularReserva(m, escolher(rng, Object.keys(m.titulares)), escolher(rng, Object.keys(m.reservas)));

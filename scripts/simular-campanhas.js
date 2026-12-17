@@ -1,10 +1,8 @@
-// Simula milhares de campanhas e reporta taxas por dificuldade e por modo.
+// Simula campanhas na dificuldade Normal, única disponível, e reporta taxas por modo.
 // O time é montado automaticamente (em cada sorteio de vaga, escolhe a melhor
 // das opções pela força interna), com formação e estilo sorteados.
 //
 // Uso: node scripts/simular-campanhas.js [campanhas_por_combinacao] [semente]
-// Meta inicial (especificação do projeto): campanha perfeita rara, menos de 5% no difícil.
-
 import { lerJson } from './carregar-node.js';
 import { criarRng, escolher } from '../js/aleatorio.js';
 import { indexarDados } from '../js/dados.js';
@@ -20,7 +18,7 @@ const copa = lerJson('data/copa2027.json');
 const rng = criarRng(semente);
 
 const ESTILOS = Object.keys(config.estilos).filter((k) => !k.startsWith('_'));
-const DIFICULDADES = Object.keys(config.dificuldade).filter((k) => !k.startsWith('_'));
+const DIFICULDADE = 'normal';
 // Os dois modos (Copa 2027 e Torneio das Lendas). --so-copa simula só a Copa 2027.
 const MODOS = process.argv.includes('--so-copa') ? ['copa2027'] : ['copa2027', 'lendas'];
 
@@ -55,32 +53,23 @@ function rodar(modo, dif, montar, n) {
 function pct(x, n) { return `${((100 * x) / n).toFixed(1)}%`.padStart(6); }
 
 const inicio = Date.now();
-console.log(`Simulação de campanhas: ${N} por modo e dificuldade (semente ${semente}).`);
+console.log(`Simulação de campanhas: ${N} por modo na dificuldade Normal (semente ${semente}).`);
 if (dados.ficticio) console.log('AVISO: dados FICTÍCIOS de teste.');
 console.log('');
-console.log('modo      dificuldade  título  perfeita  sai no grupo  gols/jogo  amarelos/jogo  vermelhos/jogo  pênaltis/jogo  disputas de pênaltis');
+console.log('modo      título  perfeita  sai no grupo  gols/jogo  amarelos/jogo  vermelhos/jogo  pênaltis/jogo  disputas de pênaltis');
 
-const meta = {};
 const escolheBem = (m) => montarAutomaticamente(dados, m, rng);
 for (const modo of MODOS) {
-  for (const dif of DIFICULDADES) {
-    const { titulos, perfeitas, foraGrupo, jogos, gols, amarelos, vermelhos, penaltis, disputas } = rodar(modo, dif, escolheBem, N);
-    meta[`${modo}|${dif}`] = perfeitas / N;
-    console.log(`${modo.padEnd(9)} ${config.dificuldade[dif].nome.padEnd(11)} ${pct(titulos, N)}  ${pct(perfeitas, N)}  ${pct(foraGrupo, N).padStart(12)}  ${(gols / jogos).toFixed(2).padStart(9)}  ${(amarelos / jogos).toFixed(2).padStart(13)}  ${(vermelhos / jogos).toFixed(3).padStart(14)}  ${(penaltis / jogos).toFixed(3).padStart(13)}  ${pct(disputas, jogos).padStart(20)} dos jogos`);
-  }
+  const { titulos, perfeitas, foraGrupo, jogos, gols, amarelos, vermelhos, penaltis, disputas } = rodar(modo, DIFICULDADE, escolheBem, N);
+  console.log(`${modo.padEnd(9)} ${pct(titulos, N)}  ${pct(perfeitas, N)}  ${pct(foraGrupo, N).padStart(12)}  ${(gols / jogos).toFixed(2).padStart(9)}  ${(amarelos / jogos).toFixed(2).padStart(13)}  ${(vermelhos / jogos).toFixed(3).padStart(14)}  ${(penaltis / jogos).toFixed(3).padStart(13)}  ${pct(disputas, jogos).padStart(20)} dos jogos`);
 }
 
 // Escolher bem faz diferença? Mesmo motor, time montado ao acaso.
 console.log('');
 console.log('Comparação na Copa 2027: título com o time montado escolhendo bem x escolhendo ao acaso');
-for (const dif of DIFICULDADES) {
-  const bem = rodar('copa2027', dif, escolheBem, N);
-  const acaso = rodar('copa2027', dif, montarAoAcaso, N);
-  console.log(`  ${config.dificuldade[dif].nome.padEnd(8)} escolhendo bem ${pct(bem.titulos, N)} · ao acaso ${pct(acaso.titulos, N)} (sai no grupo: ${pct(bem.foraGrupo, N).trim()} x ${pct(acaso.foraGrupo, N).trim()})`);
-}
+const bem = rodar('copa2027', DIFICULDADE, escolheBem, N);
+const acaso = rodar('copa2027', DIFICULDADE, montarAoAcaso, N);
+console.log(`  Normal  escolhendo bem ${pct(bem.titulos, N)} · ao acaso ${pct(acaso.titulos, N)} (sai no grupo: ${pct(bem.foraGrupo, N).trim()} x ${pct(acaso.foraGrupo, N).trim()})`);
 const esc = escalaCopa2027(dados, config);
 console.log(`Faixa de força das adversárias de 2027: ${esc.minima.toFixed(1)} a ${esc.maxima.toFixed(1)} (interna, nunca exibida).`);
-console.log('');
-const ok = MODOS.every((m) => meta[`${m}|dificil`] < 0.05);
-console.log(`Meta "campanha perfeita < 5% no difícil": ${ok ? 'OK' : 'NÃO ATINGIDA'} (${MODOS.map((m) => `${m}: ${(100 * meta[`${m}|dificil`]).toFixed(1)}%`).join(', ')}).`);
 console.log(`Tempo: ${((Date.now() - inicio) / 1000).toFixed(1)} s.`);

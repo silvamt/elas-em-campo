@@ -181,7 +181,7 @@ function abertura() {
     ${botaoSom()}
   </section>
   <p class="nota">${esc(t('aviso_nao_oficial'))} <a href="sobre.html">${esc(t('sobre_link'))}</a></p>
-  ${avisoPrototipo ? `<p class="nota">${esc(avisoPrototipo)}</p>` : ''}
+  ${avisoPrototipo ? `<p class="nota">${esc(t(avisoPrototipo))}</p>` : ''}
   ${seletorIdioma()}`;
 }
 
@@ -645,7 +645,8 @@ function infoCartao(c, r) {
       topScorer: t('team_top_scorers').toUpperCase(),
       cards: t('share_cards_label').toUpperCase(),
       strictestReferee: t('strictest_referee').toUpperCase(),
-      lineup: t('lineup_label').toUpperCase()
+      lineup: t('lineup_label').toUpperCase(),
+      penaltyAbbr: t('penalties_short')
     }
   };
 }
@@ -823,7 +824,7 @@ async function iniciar() {
     // a pedido do Marcus (16/12/2026, "atrapalhando a jogatina") virou uma nota
     // discreta só na abertura.
     if (dados.ficticio || copa.ficticio || copa.provisorio) {
-      avisoPrototipo = t(dados.ficticio ? 'aviso_ficticio' : (copa.ficticio ? 'aviso_copa_teste' : 'aviso_copa_provisorio'));
+      avisoPrototipo = dados.ficticio ? 'aviso_ficticio' : (copa.ficticio ? 'aviso_copa_teste' : 'aviso_copa_provisorio');
     }
     await carregarFonte();
     rng = criarRng(sementeAleatoria());

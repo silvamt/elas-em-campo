@@ -30,6 +30,7 @@ const fimAbertura = codigoApp.indexOf('// Configuração', inicioAbertura);
 const telaInicial = codigoApp.slice(inicioAbertura, fimAbertura);
 assert.ok(telaInicial.includes('seletorIdioma()'), 'O seletor deve aparecer na tela inicial.');
 assert.ok(telaInicial.lastIndexOf('seletorIdioma()') > telaInicial.lastIndexOf('avisoPrototipo'), 'O seletor deve ficar no fim da tela inicial.');
+assert.ok(telaInicial.includes('t(avisoPrototipo)'), 'O aviso de protótipo deve ser traduzido a cada renderização.');
 assert.ok(!fs.readFileSync('js/sobre.js', 'utf8').includes('data-idioma'), 'A página Sobre não deve exibir o seletor.');
 const css = fs.readFileSync('css/estilo.css', 'utf8');
 assert.ok(css.includes('grid-template-columns: 1fr'), 'O controle deve ocupar uma coluna em telas estreitas.');
@@ -45,6 +46,7 @@ for (const idioma of ['pt-BR', 'en', 'es']) {
   for (const perfil of ['rigorosa', 'equilibrada', 'permissiva']) assert.ok(temTraducao(`perfil_dica.${perfil}`));
   for (const nivel of ['leve', 'media', 'forte']) assert.ok(temTraducao(`fit.${nivel}`));
   for (const evento of ['gol', 'gol_penalti', 'penalti_perdido', 'amarelo', 'segundo_amarelo', 'vermelho']) assert.ok(temTraducao(`eventos.${evento}`));
+  for (const aviso of ['aviso_copa_provisorio', 'aviso_copa_teste', 'aviso_ficticio']) assert.ok(temTraducao(aviso));
   for (const estilo of ['ofensivo', 'equilibrado', 'defensivo', 'posse']) {
     assert.ok(temTraducao(`estilos.${estilo}`));
     assert.ok(temTraducao(`estilos_desc.${estilo}`));
@@ -67,6 +69,12 @@ const nomesSelecoes = new Set([
 ]);
 definirIdioma('pt-BR');
 assert.equal(t('step', { n: 2, total: 3 }), 'Passo 2 de 3');
+const avisoCopaPt = t('aviso_copa_provisorio');
+definirIdioma('en');
+assert.notEqual(t('aviso_copa_provisorio'), avisoCopaPt, 'O aviso de protótipo deve mudar para inglês.');
+definirIdioma('es');
+assert.notEqual(t('aviso_copa_provisorio'), avisoCopaPt, 'O aviso de protótipo deve mudar para espanhol.');
+definirIdioma('pt-BR');
 assert.equal(traduzirSelecao('Alemanha'), 'Alemanha');
 definirIdioma('en');
 assert.equal(traduzirSelecao('Alemanha'), 'Germany');

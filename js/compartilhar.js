@@ -1,11 +1,12 @@
 // Imagem de compartilhamento gerada no próprio navegador (canvas), sem fotos e
-// sem enviar nada para servidor. Desenha em baixa resolução, na fonte de pixel,
-// e amplia 3 vezes com os pixels à mostra (1080 x 1440).
+// sem enviar nada para servidor. Desenha em baixa resolução e amplia 3 vezes,
+// com altura ajustada para exibir o texto completo.
 
 import { COR, ret, numeros, larguraNumeros } from './pixel.js';
 
-const L = 360, A = 480, ESCALA = 3;
+const L = 360, ALTURA_MINIMA = 480, ESCALA = 3, ENTRELINHA = 10;
 const FONTE = '8px "Elas Pixel", monospace';
+const FONTE_RESULTADO = '16px "Elas Pixel", monospace';
 
 function escrever(ctx, s, x, y, cor, alinhar = 'left', fonte = FONTE) {
   ctx.font = fonte;
@@ -15,13 +16,41 @@ function escrever(ctx, s, x, y, cor, alinhar = 'left', fonte = FONTE) {
   ctx.fillText(s, x, y);
 }
 
-/** Corta um texto para caber na largura (em pixels do canvas pequeno). */
-function caber(ctx, s, largura) {
-  ctx.font = FONTE;
-  if (ctx.measureText(s).width <= largura) return s;
-  let r = s;
-  while (r.length > 1 && ctx.measureText(`${r}…`).width > largura) r = r.slice(0, -1);
-  return `${r}…`;
+function quebrarLinhas(ctx, texto, largura, fonte = FONTE) {
+  const palavras = String(texto ?? '').trim().split(/\s+/).filter(Boolean);
+  if (!palavras.length) return [];
+  ctx.font = fonte;
+  const linhas = [];
+  let linha = '';
+
+  for (const palavra of palavras) {
+    if (ctx.measureText(palavra).width > largura) {
+      if (linha) linhas.push(linha);
+      linha = '';
+      let parte = '';
+      for (const caractere of palavra) {
+        if (parte && ctx.measureText(parte + caractere).width > largura) {
+          linhas.push(parte);
+          parte = caractere;
+        } else parte += caractere;
+      }
+      linha = parte;
+      continue;
+    }
+
+    const candidata = linha ? `${linha} ${palavra}` : palavra;
+    if (ctx.measureText(candidata).width <= largura) linha = candidata;
+    else {
+      linhas.push(linha);
+      linha = palavra;
+    }
+  }
+  if (linha) linhas.push(linha);
+  return linhas;
+}
+
+function escreverLinhas(ctx, linhas, x, y, cor, alinhar = 'left', fonte = FONTE, entrelinha = ENTRELINHA) {
+  linhas.forEach((linha, indice) => escrever(ctx, linha, x, y + indice * entrelinha, cor, alinhar, fonte));
 }
 
 /**
@@ -31,66 +60,108 @@ function caber(ctx, s, largura) {
  */
 export function desenharCartao(info) {
   const peq = document.createElement('canvas');
-  peq.width = L; peq.height = A;
+  peq.width = L; peq.height = 1;
+  const medida = peq.getContext('2d');
+
+  const cenario = quebrarLinhas(medida, info.cenario, L - 24);
+  const resultado = quebrarLinhas(medida, info.resultado.toUpperCase(), L - 40, FONTE_RESULTADO);
+  const perfeita = info.perfeita
+    ? quebrarLinhas(medida, info.textos?.perfect ?? 'CAMPANHA PERFEITA: 7 VITÓRIAS', L - 24)
+    : [];
+  const jogos = info.jogos.map((jogo) => ({
+    jogo,
+    fase: quebrarLinhas(medida, jogo.fase, L - 88),
+    adversaria: quebrarLinhas(medida, `${jogo.adversaria}${jogo.penaltis ? ` (${info.textos?.penaltyAbbr ?? 'pên.'} ${jogo.penaltis[0]}x${jogo.penaltis[1]})` : ''}`, L - 32)
+  }));
+  const destaques = [
+    [info.textos?.topScorer ?? 'ARTILHEIRA', info.artilheira],
+    [info.textos?.cards ?? 'CARTÕES', info.cartoes],
+    [info.textos?.strictestReferee ?? 'ÁRBITRA MAIS RIGOROSA', info.arbitra]
+  ].filter(([, valor]) => valor).map(([rotulo, valor]) => ({
+    rotulo: quebrarLinhas(medida, rotulo, L - 28),
+    valor: quebrarLinhas(medida, valor, L - 28)
+  }));
+  const tituloEscalacao = quebrarLinhas(medida, `${info.textos?.lineup ?? 'ESCALAÇÃO'} (${info.formacao})`, L - 28);
+  const escalacao = [];
+  for (let i = 0; i < info.escalacao.length; i += 2) {
+    const esquerda = quebrarLinhas(medida, info.escalacao[i], L / 2 - 18);
+    const direita = info.escalacao[i + 1]
+      ? quebrarLinhas(medida, info.escalacao[i + 1], L / 2 - 18)
+      : [];
+    escalacao.push({ esquerda, direita, linhas: Math.max(esquerda.length, direita.length) });
+  }
+  const aviso = quebrarLinhas(medida, info.aviso, L - 20);
+
+  let yResultado = Math.max(62, 46 + cenario.length * ENTRELINHA + 6);
+  const alturaResultado = Math.max(40, 12 + resultado.length * 18 + perfeita.length * ENTRELINHA);
+  let y = yResultado + alturaResultado + 10;
+  const yTituloJogos = y;
+  y += 14;
+  for (const linha of jogos) {
+    linha.y = y;
+    linha.altura = linha.fase.length * ENTRELINHA + 2 + linha.adversaria.length * ENTRELINHA + 8;
+    y += linha.altura + 2;
+  }
+
+  y += 6;
+  for (const destaque of destaques) {
+    destaque.y = y;
+    destaque.yValor = y + destaque.rotulo.length * ENTRELINHA;
+    y += (destaque.rotulo.length + destaque.valor.length) * ENTRELINHA + 4;
+  }
+
+  const yTituloEscalacao = y;
+  y += tituloEscalacao.length * ENTRELINHA + 2;
+  for (const linha of escalacao) {
+    linha.y = y;
+    y += linha.linhas * ENTRELINHA;
+  }
+  const yAviso = y + 8;
+  const A = Math.max(ALTURA_MINIMA, Math.ceil(yAviso + aviso.length * ENTRELINHA + 16));
+  peq.height = A;
   const ctx = peq.getContext('2d');
   ctx.imageSmoothingEnabled = false;
 
-  ret(ctx, 0, 0, L, A, COR.fundo);
   // Faixa de gramado no topo e no pé.
+  ret(ctx, 0, 0, L, A, COR.fundo);
   for (let x = 0; x < L; x += 16) {
     ret(ctx, x, 0, 16, 10, (x / 16) % 2 ? COR.grama2 : COR.grama1);
     ret(ctx, x, A - 10, 16, 10, (x / 16) % 2 ? COR.grama2 : COR.grama1);
   }
   escrever(ctx, 'ELAS EM CAMPO', L / 2, 22, COR.verde, 'center', '16px "Elas Pixel", monospace');
-  if (info.cenario) escrever(ctx, caber(ctx, info.cenario, L - 24), L / 2, 46, COR.nevoa, 'center');
+  escreverLinhas(ctx, cenario, L / 2, 46, COR.nevoa, 'center');
 
   // Resultado em destaque.
-  ret(ctx, 14, 64, L - 24, 40, COR.preto);
-  ret(ctx, 12, 62, L - 24, 40, info.perfeita ? COR.verde : COR.painel);
-  // Resultado em letra grande; se for comprido ("Eliminada: quartas de final"), em letra menor.
-  const res = info.resultado.toUpperCase();
-  ctx.font = '16px "Elas Pixel", monospace';
-  const grandeCabe = ctx.measureText(res).width <= L - 40;
-  const yRes = info.perfeita ? 70 : (grandeCabe ? 74 : 78);
-  escrever(ctx, grandeCabe ? res : caber(ctx, res, L - 40), L / 2, yRes, info.perfeita ? COR.preto : COR.amarelo, 'center',
-    grandeCabe ? '16px "Elas Pixel", monospace' : FONTE);
-  if (info.perfeita) escrever(ctx, info.textos?.perfect ?? 'CAMPANHA PERFEITA: 7 VITÓRIAS', L / 2, 88, COR.preto, 'center');
+  ret(ctx, 14, yResultado + 2, L - 24, alturaResultado, COR.preto);
+  ret(ctx, 12, yResultado, L - 24, alturaResultado, info.perfeita ? COR.verde : COR.painel);
+  escreverLinhas(ctx, resultado, L / 2, yResultado + 6, info.perfeita ? COR.preto : COR.amarelo, 'center', FONTE_RESULTADO, 18);
+  escreverLinhas(ctx, perfeita, L / 2, yResultado + 6 + resultado.length * 18, COR.preto, 'center');
 
   // Os jogos, um por linha, com o placar em números de pixel.
-  let y = 116;
-  escrever(ctx, info.textos?.matches ?? 'JOGOS', 14, y, COR.azul); y += 14;
-  for (const j of info.jogos) {
-    ret(ctx, 12, y - 2, L - 24, 16, COR.painel);
-    escrever(ctx, j.fase, 16, y + 2, COR.nevoa);
-    const p = `${j.placar[0]} x ${j.placar[1]}`;
-    numeros(ctx, p, 120, y + 1, j.venceu ? COR.verde : j.empate ? COR.amarelo : COR.salmao, 2);
-    const resto = caber(ctx, `${j.adversaria}${j.penaltis ? ` (pên. ${j.penaltis[0]}x${j.penaltis[1]})` : ''}`, L - 24 - 162);
-    escrever(ctx, resto, 120 + larguraNumeros('0 x 0', 2) + 8, y + 2, COR.branco);
-    y += 18;
+  escrever(ctx, info.textos?.matches ?? 'JOGOS', 14, yTituloJogos, COR.azul);
+  for (const linha of jogos) {
+    ret(ctx, 12, linha.y - 2, L - 24, linha.altura, COR.painel);
+    escreverLinhas(ctx, linha.fase, 16, linha.y, COR.nevoa);
+    const placar = `${linha.jogo.placar[0]} x ${linha.jogo.placar[1]}`;
+    numeros(ctx, placar, L - 16 - larguraNumeros(placar, 2), linha.y + 1,
+      linha.jogo.venceu ? COR.verde : linha.jogo.empate ? COR.amarelo : COR.salmao, 2);
+    escreverLinhas(ctx, linha.adversaria, 16, linha.y + linha.fase.length * ENTRELINHA + 2, COR.branco);
   }
 
   // Destaques da campanha.
-  y += 8;
-  const linhas = [
-    [info.textos?.topScorer ?? 'ARTILHEIRA', info.artilheira],
-    [info.textos?.cards ?? 'CARTÕES', info.cartoes],
-    [info.textos?.strictestReferee ?? 'ÁRBITRA MAIS RIGOROSA', info.arbitra]
-  ].filter(([, v]) => v);
-  for (const [rotulo, v] of linhas) {
-    escrever(ctx, rotulo, 14, y, COR.azul); y += 12;
-    escrever(ctx, caber(ctx, v, L - 28), 14, y, COR.branco); y += 16;
+  for (const destaque of destaques) {
+    escreverLinhas(ctx, destaque.rotulo, 14, destaque.y, COR.azul);
+    escreverLinhas(ctx, destaque.valor, 14, destaque.yValor, COR.branco);
   }
 
   // Escalação (só nomes, sem fotos).
-  y += 4;
-  escrever(ctx, `${info.textos?.lineup ?? 'ESCALAÇÃO'} (${info.formacao})`, 14, y, COR.azul); y += 12;
-  info.escalacao.forEach((n, i) => {
-    const col = i % 2, x = col ? L / 2 + 2 : 14;
-    escrever(ctx, caber(ctx, n, L / 2 - 18), x, y, COR.nevoa);
-    if (col || i === info.escalacao.length - 1) y += 12;
-  });
+  escreverLinhas(ctx, tituloEscalacao, 14, yTituloEscalacao, COR.azul);
+  for (const linha of escalacao) {
+    escreverLinhas(ctx, linha.esquerda, 14, linha.y, COR.nevoa);
+    escreverLinhas(ctx, linha.direita, L / 2 + 2, linha.y, COR.nevoa);
+  }
 
-  escrever(ctx, caber(ctx, info.aviso, L - 20), L / 2, A - 24, COR.lilas, 'center');
+  escreverLinhas(ctx, aviso, L / 2, yAviso, COR.lilas, 'center');
 
   // Amplia sem suavizar: pixels grandes e nítidos.
   const grande = document.createElement('canvas');

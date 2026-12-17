@@ -11,6 +11,7 @@
     "simular": "node scripts/simular-campanhas.js",
     "testar": "node scripts/testar-fluxo.js",
     "testar-animacao": "node scripts/testar-animacao.js",
+    "testar-cartao": "node scripts/testar-cartao.js",
     "testar-idiomas": "node scripts/testar-idiomas.js",
     "servir": "python3 -m http.server 8080"
   }
