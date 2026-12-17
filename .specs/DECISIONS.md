@@ -7,3 +7,5 @@
 - Revisar a localização EN/ES com redação idiomática (inglês internacional do futebol e espanhol latino-americano neutro) e manter o seletor apenas no rodapé da tela inicial, com layout mobile-first. Aprovado pelo usuário após apresentação do escopo.
 - Manter um único README com seções completas em português do Brasil, inglês e espanhol; não criar arquivos README separados por idioma.
 - Fixar a dificuldade do jogo em Normal e remover as demais opções de dificuldade do motor e das ferramentas de simulação e teste.
+- Considerar 0,5 minuto por evento de gol, pênalti, cartão ou substituição como acréscimo inicial do jogo.
+- Implementar acréscimos completos com 30 segundos por evento registrado, separados por tempo, e permitir lances durante os acréscimos; contar cada evento registrado uma vez.
