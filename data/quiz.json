@@ -1,170 +1,286 @@
 {
   "registros": [
     {
-      "id": "campea-1991",
+      "id": "sede-2011",
+      "edicao": 2011,
+      "categoria": "sede",
       "enunciado": {
-        "pt-BR": "Qual seleção venceu a edição de 1991?",
-        "en": "Which team won the 1991 edition?",
-        "es": "¿Qué selección ganó la edición de 1991?"
+        "pt-BR": "Onde aconteceu a edição de 2011?",
+        "en": "Where was the 2011 edition held?",
+        "es": "¿Dónde se disputó la edición de 2011?"
       },
       "alternativas": {
-        "pt-BR": ["Estados Unidos", "Noruega", "Alemanha", "Brasil"],
-        "en": ["USA", "Norway", "Germany", "Brazil"],
-        "es": ["Estados Unidos", "Noruega", "Alemania", "Brasil"]
+        "pt-BR": ["Alemanha", "Canadá", "França", "Austrália e Nova Zelândia"],
+        "en": ["Germany", "Canada", "France", "Australia and New Zealand"],
+        "es": ["Alemania", "Canadá", "Francia", "Australia y Nueva Zelanda"]
       },
       "resposta_correta": 0,
       "explicacao": {
-        "pt-BR": "Os Estados Unidos venceram a primeira edição da Copa do Mundo Feminina.",
-        "en": "The United States won the inaugural edition of the Women's World Cup.",
-        "es": "Estados Unidos ganó la primera edición de la Copa Mundial Femenina."
+        "pt-BR": "A Alemanha sediou a edição de 2011.",
+        "en": "Germany hosted the 2011 edition.",
+        "es": "Alemania fue sede de la edición de 2011."
       },
       "fonte": {
-        "titulo": "Every FIFA Women's World Cup winner from 1991 to present day",
-        "url": "https://www.fifa.com/en/tournaments/womens/womensworldcup/articles/womens-world-cup-all-time-ranking-teams"
-      }
-    },
-    {
-      "id": "campea-1995",
-      "enunciado": {
-        "pt-BR": "Qual seleção venceu a edição de 1995?",
-        "en": "Which team won the 1995 edition?",
-        "es": "¿Qué selección ganó la edición de 1995?"
-      },
-      "alternativas": {
-        "pt-BR": ["Alemanha", "Noruega", "Estados Unidos", "Suécia"],
-        "en": ["Germany", "Norway", "USA", "Sweden"],
-        "es": ["Alemania", "Noruega", "Estados Unidos", "Suecia"]
-      },
-      "resposta_correta": 1,
-      "explicacao": {
-        "pt-BR": "A Noruega aparece como campeã da edição de 1995 no histórico oficial da FIFA.",
-        "en": "FIFA's official history lists Norway as the 1995 champion.",
-        "es": "El historial oficial de la FIFA registra a Noruega como campeona de 1995."
-      },
-      "fonte": {
-        "titulo": "Every FIFA Women's World Cup winner from 1991 to present day",
-        "url": "https://www.fifa.com/en/tournaments/womens/womensworldcup/articles/womens-world-cup-all-time-ranking-teams"
-      }
-    },
-    {
-      "id": "campea-1999",
-      "enunciado": {
-        "pt-BR": "Qual seleção venceu a edição de 1999?",
-        "en": "Which team won the 1999 edition?",
-        "es": "¿Qué selección ganó la edición de 1999?"
-      },
-      "alternativas": {
-        "pt-BR": ["China", "Estados Unidos", "Brasil", "Noruega"],
-        "en": ["China PR", "USA", "Brazil", "Norway"],
-        "es": ["China", "Estados Unidos", "Brasil", "Noruega"]
-      },
-      "resposta_correta": 1,
-      "explicacao": {
-        "pt-BR": "Os Estados Unidos venceram a final contra a China após a disputa de pênaltis.",
-        "en": "The United States beat China in the final after a penalty shoot-out.",
-        "es": "Estados Unidos venció a China en la final tras la tanda de penales."
-      },
-      "fonte": {
-        "titulo": "Every FIFA Women's World Cup winner from 1991 to present day",
-        "url": "https://www.fifa.com/en/tournaments/womens/womensworldcup/articles/womens-world-cup-all-time-ranking-teams"
-      }
-    },
-    {
-      "id": "campea-2003",
-      "enunciado": {
-        "pt-BR": "Qual seleção venceu a edição de 2003?",
-        "en": "Which team won the 2003 edition?",
-        "es": "¿Qué selección ganó la edición de 2003?"
-      },
-      "alternativas": {
-        "pt-BR": ["Suécia", "Alemanha", "Estados Unidos", "Noruega"],
-        "en": ["Sweden", "Germany", "USA", "Norway"],
-        "es": ["Suecia", "Alemania", "Estados Unidos", "Noruega"]
-      },
-      "resposta_correta": 1,
-      "explicacao": {
-        "pt-BR": "A Alemanha venceu a edição de 2003.",
-        "en": "Germany won the 2003 edition.",
-        "es": "Alemania ganó la edición de 2003."
-      },
-      "fonte": {
-        "titulo": "Every FIFA Women's World Cup winner from 1991 to present day",
-        "url": "https://www.fifa.com/en/tournaments/womens/womensworldcup/articles/womens-world-cup-all-time-ranking-teams"
-      }
-    },
-    {
-      "id": "campea-2007",
-      "enunciado": {
-        "pt-BR": "Qual seleção venceu a edição de 2007?",
-        "en": "Which team won the 2007 edition?",
-        "es": "¿Qué selección ganó la edición de 2007?"
-      },
-      "alternativas": {
-        "pt-BR": ["Brasil", "Alemanha", "Estados Unidos", "Noruega"],
-        "en": ["Brazil", "Germany", "USA", "Norway"],
-        "es": ["Brasil", "Alemania", "Estados Unidos", "Noruega"]
-      },
-      "resposta_correta": 1,
-      "explicacao": {
-        "pt-BR": "A Alemanha conquistou o título de 2007 e se tornou a primeira seleção a defender o título.",
-        "en": "Germany won the 2007 title and became the first team to retain it.",
-        "es": "Alemania ganó el título de 2007 y se convirtió en la primera selección en defenderlo."
-      },
-      "fonte": {
-        "titulo": "Every FIFA Women's World Cup winner from 1991 to present day",
-        "url": "https://www.fifa.com/en/tournaments/womens/womensworldcup/articles/womens-world-cup-all-time-ranking-teams"
+        "titulo": "FIFA Women's World Cup Germany 2011",
+        "url": "https://www.fifa.com/en/tournaments/womens/womensworldcup/fifa-womens-world-cup-germany-2011"
       }
     },
     {
       "id": "campea-2011",
+      "edicao": 2011,
+      "categoria": "campea",
       "enunciado": {
-        "pt-BR": "Qual seleção venceu a edição de 2011?",
+        "pt-BR": "Qual seleção foi campeã da edição de 2011?",
         "en": "Which team won the 2011 edition?",
         "es": "¿Qué selección ganó la edición de 2011?"
       },
       "alternativas": {
-        "pt-BR": ["Japão", "Estados Unidos", "Alemanha", "Brasil"],
-        "en": ["Japan", "USA", "Germany", "Brazil"],
-        "es": ["Japón", "Estados Unidos", "Alemania", "Brasil"]
+        "pt-BR": ["Japão", "Estados Unidos", "Suécia", "França"],
+        "en": ["Japan", "USA", "Sweden", "France"],
+        "es": ["Japón", "Estados Unidos", "Suecia", "Francia"]
       },
       "resposta_correta": 0,
       "explicacao": {
-        "pt-BR": "O Japão venceu a edição de 2011.",
-        "en": "Japan won the 2011 edition.",
-        "es": "Japón ganó la edición de 2011."
+        "pt-BR": "O Japão conquistou o título da edição de 2011.",
+        "en": "Japan won the title at the 2011 edition.",
+        "es": "Japón ganó el título de la edición de 2011."
       },
       "fonte": {
-        "titulo": "Every FIFA Women's World Cup winner from 1991 to present day",
-        "url": "https://www.fifa.com/en/tournaments/womens/womensworldcup/articles/womens-world-cup-all-time-ranking-teams"
+        "titulo": "Standings | FIFA Women's World Cup Germany 2011",
+        "url": "https://www.fifa.com/en/tournaments/womens/womensworldcup/fifa-womens-world-cup-germany-2011/standings"
+      }
+    },
+    {
+      "id": "vice-2011",
+      "edicao": 2011,
+      "categoria": "vice",
+      "enunciado": {
+        "pt-BR": "Qual seleção ficou em segundo lugar na edição de 2011?",
+        "en": "Which team finished as runner-up in 2011?",
+        "es": "¿Qué selección quedó subcampeona en 2011?"
+      },
+      "alternativas": {
+        "pt-BR": ["Suécia", "Estados Unidos", "Japão", "França"],
+        "en": ["Sweden", "USA", "Japan", "France"],
+        "es": ["Suecia", "Estados Unidos", "Japón", "Francia"]
+      },
+      "resposta_correta": 1,
+      "explicacao": {
+        "pt-BR": "Os Estados Unidos foram vice-campeões da edição de 2011.",
+        "en": "The USA finished as runners-up in 2011.",
+        "es": "Estados Unidos quedó subcampeón en 2011."
+      },
+      "fonte": {
+        "titulo": "Standings | FIFA Women's World Cup Germany 2011",
+        "url": "https://www.fifa.com/en/tournaments/womens/womensworldcup/fifa-womens-world-cup-germany-2011/standings"
+      }
+    },
+    {
+      "id": "terceiro-2011",
+      "edicao": 2011,
+      "categoria": "terceiro",
+      "enunciado": {
+        "pt-BR": "Qual seleção ficou em terceiro lugar na edição de 2011?",
+        "en": "Which team finished third in 2011?",
+        "es": "¿Qué selección terminó en tercer lugar en 2011?"
+      },
+      "alternativas": {
+        "pt-BR": ["Suécia", "França", "Inglaterra", "Austrália"],
+        "en": ["Sweden", "France", "England", "Australia"],
+        "es": ["Suecia", "Francia", "Inglaterra", "Australia"]
+      },
+      "resposta_correta": 0,
+      "explicacao": {
+        "pt-BR": "A Suécia ficou em terceiro lugar após vencer a disputa pelo pódio.",
+        "en": "Sweden finished third after winning the play-off for third place.",
+        "es": "Suecia terminó en tercer lugar tras ganar el partido por el podio."
+      },
+      "fonte": {
+        "titulo": "Standings | FIFA Women's World Cup Germany 2011",
+        "url": "https://www.fifa.com/en/tournaments/womens/womensworldcup/fifa-womens-world-cup-germany-2011/standings"
+      }
+    },
+    {
+      "id": "artilheira-2011",
+      "edicao": 2011,
+      "categoria": "artilheira",
+      "enunciado": {
+        "pt-BR": "Quem recebeu a Chuteira de Ouro da edição de 2011?",
+        "en": "Who won the Golden Boot at the 2011 edition?",
+        "es": "¿Quién recibió la Bota de Oro de la edición de 2011?"
+      },
+      "alternativas": {
+        "pt-BR": ["Homare Sawa", "Celia Sasic", "Megan Rapinoe", "Hinata Miyazawa"],
+        "en": ["Homare Sawa", "Celia Sasic", "Megan Rapinoe", "Hinata Miyazawa"],
+        "es": ["Homare Sawa", "Celia Sasic", "Megan Rapinoe", "Hinata Miyazawa"]
+      },
+      "resposta_correta": 0,
+      "explicacao": {
+        "pt-BR": "Homare Sawa recebeu a Chuteira de Ouro oficial da edição.",
+        "en": "Homare Sawa received the edition's official Golden Boot.",
+        "es": "Homare Sawa recibió la Bota de Oro oficial de la edición."
+      },
+      "fonte": {
+        "titulo": "Sawa claims Golden Ball and Boot",
+        "url": "https://www.fifa.com/en/tournaments/womens/womensworldcup/fifa-womens-world-cup-germany-2011/articles/sawa-golden-ball-boot-winner"
+      }
+    },
+    {
+      "id": "sede-2015",
+      "edicao": 2015,
+      "categoria": "sede",
+      "enunciado": {
+        "pt-BR": "Onde aconteceu a edição de 2015?",
+        "en": "Where was the 2015 edition held?",
+        "es": "¿Dónde se disputó la edición de 2015?"
+      },
+      "alternativas": {
+        "pt-BR": ["Alemanha", "Canadá", "França", "Austrália e Nova Zelândia"],
+        "en": ["Germany", "Canada", "France", "Australia and New Zealand"],
+        "es": ["Alemania", "Canadá", "Francia", "Australia y Nueva Zelanda"]
+      },
+      "resposta_correta": 1,
+      "explicacao": {
+        "pt-BR": "O Canadá sediou a edição de 2015.",
+        "en": "Canada hosted the 2015 edition.",
+        "es": "Canadá fue sede de la edición de 2015."
+      },
+      "fonte": {
+        "titulo": "FIFA Women's World Cup Canada 2015",
+        "url": "https://www.fifa.com/en/tournaments/womens/womensworldcup/fifa-womens-world-cup-canada-2015"
       }
     },
     {
       "id": "campea-2015",
+      "edicao": 2015,
+      "categoria": "campea",
       "enunciado": {
-        "pt-BR": "Qual seleção venceu a edição de 2015?",
+        "pt-BR": "Qual seleção foi campeã da edição de 2015?",
         "en": "Which team won the 2015 edition?",
         "es": "¿Qué selección ganó la edición de 2015?"
       },
       "alternativas": {
-        "pt-BR": ["Japão", "Alemanha", "Estados Unidos", "Inglaterra"],
-        "en": ["Japan", "Germany", "USA", "England"],
-        "es": ["Japón", "Alemania", "Estados Unidos", "Inglaterra"]
+        "pt-BR": ["Estados Unidos", "Japão", "Inglaterra", "Alemanha"],
+        "en": ["USA", "Japan", "England", "Germany"],
+        "es": ["Estados Unidos", "Japón", "Inglaterra", "Alemania"]
+      },
+      "resposta_correta": 0,
+      "explicacao": {
+        "pt-BR": "Os Estados Unidos conquistaram o título da edição de 2015.",
+        "en": "The USA won the title at the 2015 edition.",
+        "es": "Estados Unidos ganó el título de la edición de 2015."
+      },
+      "fonte": {
+        "titulo": "FIFA Women's World Cup Canada 2015",
+        "url": "https://www.fifa.com/en/tournaments/womens/womensworldcup/fifa-womens-world-cup-canada-2015"
+      }
+    },
+    {
+      "id": "vice-2015",
+      "edicao": 2015,
+      "categoria": "vice",
+      "enunciado": {
+        "pt-BR": "Qual seleção ficou em segundo lugar na edição de 2015?",
+        "en": "Which team finished as runner-up in 2015?",
+        "es": "¿Qué selección quedó subcampeona en 2015?"
+      },
+      "alternativas": {
+        "pt-BR": ["Japão", "Estados Unidos", "Inglaterra", "Alemanha"],
+        "en": ["Japan", "USA", "England", "Germany"],
+        "es": ["Japón", "Estados Unidos", "Inglaterra", "Alemania"]
+      },
+      "resposta_correta": 0,
+      "explicacao": {
+        "pt-BR": "O Japão terminou como vice-campeão da edição de 2015.",
+        "en": "Japan finished as runner-up at the 2015 edition.",
+        "es": "Japón quedó subcampeón en la edición de 2015."
+      },
+      "fonte": {
+        "titulo": "FIFA Women's World Cup Canada 2015",
+        "url": "https://www.fifa.com/en/tournaments/womens/womensworldcup/fifa-womens-world-cup-canada-2015"
+      }
+    },
+    {
+      "id": "terceiro-2015",
+      "edicao": 2015,
+      "categoria": "terceiro",
+      "enunciado": {
+        "pt-BR": "Qual seleção ficou em terceiro lugar na edição de 2015?",
+        "en": "Which team finished third in 2015?",
+        "es": "¿Qué selección terminó en tercer lugar en 2015?"
+      },
+      "alternativas": {
+        "pt-BR": ["Inglaterra", "Alemanha", "Suécia", "Países Baixos"],
+        "en": ["England", "Germany", "Sweden", "Netherlands"],
+        "es": ["Inglaterra", "Alemania", "Suecia", "Países Bajos"]
+      },
+      "resposta_correta": 0,
+      "explicacao": {
+        "pt-BR": "A Inglaterra ficou em terceiro lugar após vencer a disputa pelo pódio.",
+        "en": "England finished third after winning the play-off for third place.",
+        "es": "Inglaterra terminó en tercer lugar tras ganar el partido por el podio."
+      },
+      "fonte": {
+        "titulo": "FIFA Women's World Cup Canada 2015",
+        "url": "https://www.fifa.com/en/tournaments/womens/womensworldcup/fifa-womens-world-cup-canada-2015"
+      }
+    },
+    {
+      "id": "artilheira-2015",
+      "edicao": 2015,
+      "categoria": "artilheira",
+      "enunciado": {
+        "pt-BR": "Quem recebeu a Chuteira de Ouro da edição de 2015?",
+        "en": "Who won the Golden Boot at the 2015 edition?",
+        "es": "¿Quién recibió la Bota de Oro de la edición de 2015?"
+      },
+      "alternativas": {
+        "pt-BR": ["Megan Rapinoe", "Hinata Miyazawa", "Celia Sasic", "Homare Sawa"],
+        "en": ["Megan Rapinoe", "Hinata Miyazawa", "Celia Sasic", "Homare Sawa"],
+        "es": ["Megan Rapinoe", "Hinata Miyazawa", "Celia Sasic", "Homare Sawa"]
       },
       "resposta_correta": 2,
       "explicacao": {
-        "pt-BR": "Os Estados Unidos venceram a edição de 2015.",
-        "en": "The United States won the 2015 edition.",
-        "es": "Estados Unidos ganó la edición de 2015."
+        "pt-BR": "Celia Sasic recebeu a Chuteira de Ouro oficial da edição.",
+        "en": "Celia Sasic received the edition's official Golden Boot.",
+        "es": "Celia Sasic recibió la Bota de Oro oficial de la edición."
       },
       "fonte": {
-        "titulo": "Every FIFA Women's World Cup winner from 1991 to present day",
-        "url": "https://www.fifa.com/en/tournaments/womens/womensworldcup/articles/womens-world-cup-all-time-ranking-teams"
+        "titulo": "Lloyd, Sasic and Solo scoop Golden awards",
+        "url": "https://www.fifa.com/en/tournaments/womens/womensworldcup/fifa-womens-world-cup-canada-2015/articles/individual-awards-golden-silver-bronze-ball-boot-glove"
+      }
+    },
+    {
+      "id": "sede-2019",
+      "edicao": 2019,
+      "categoria": "sede",
+      "enunciado": {
+        "pt-BR": "Onde aconteceu a edição de 2019?",
+        "en": "Where was the 2019 edition held?",
+        "es": "¿Dónde se disputó la edición de 2019?"
+      },
+      "alternativas": {
+        "pt-BR": ["Alemanha", "Canadá", "França", "Austrália e Nova Zelândia"],
+        "en": ["Germany", "Canada", "France", "Australia and New Zealand"],
+        "es": ["Alemania", "Canadá", "Francia", "Australia y Nueva Zelanda"]
+      },
+      "resposta_correta": 2,
+      "explicacao": {
+        "pt-BR": "A França sediou a edição de 2019.",
+        "en": "France hosted the 2019 edition.",
+        "es": "Francia fue sede de la edición de 2019."
+      },
+      "fonte": {
+        "titulo": "FIFA Women's World Cup France 2019",
+        "url": "https://www.fifa.com/en/tournaments/womens/womensworldcup/fifa-womens-world-cup-france-2019"
       }
     },
     {
       "id": "campea-2019",
+      "edicao": 2019,
+      "categoria": "campea",
       "enunciado": {
-        "pt-BR": "Qual seleção venceu a edição de 2019?",
+        "pt-BR": "Qual seleção foi campeã da edição de 2019?",
         "en": "Which team won the 2019 edition?",
         "es": "¿Qué selección ganó la edición de 2019?"
       },
@@ -175,220 +291,213 @@
       },
       "resposta_correta": 0,
       "explicacao": {
-        "pt-BR": "Os Estados Unidos venceram a edição de 2019.",
-        "en": "The United States won the 2019 edition.",
-        "es": "Estados Unidos ganó la edición de 2019."
+        "pt-BR": "Os Estados Unidos conquistaram o título da edição de 2019.",
+        "en": "The USA won the title at the 2019 edition.",
+        "es": "Estados Unidos ganó el título de la edición de 2019."
       },
       "fonte": {
-        "titulo": "Every FIFA Women's World Cup winner from 1991 to present day",
-        "url": "https://www.fifa.com/en/tournaments/womens/womensworldcup/articles/womens-world-cup-all-time-ranking-teams"
+        "titulo": "FIFA Women's World Cup France 2019",
+        "url": "https://www.fifa.com/en/tournaments/womens/womensworldcup/fifa-womens-world-cup-france-2019"
+      }
+    },
+    {
+      "id": "vice-2019",
+      "edicao": 2019,
+      "categoria": "vice",
+      "enunciado": {
+        "pt-BR": "Qual seleção ficou em segundo lugar na edição de 2019?",
+        "en": "Which team finished as runner-up in 2019?",
+        "es": "¿Qué selección quedó subcampeona en 2019?"
+      },
+      "alternativas": {
+        "pt-BR": ["Países Baixos", "Estados Unidos", "Inglaterra", "Suécia"],
+        "en": ["Netherlands", "USA", "England", "Sweden"],
+        "es": ["Países Bajos", "Estados Unidos", "Inglaterra", "Suecia"]
+      },
+      "resposta_correta": 0,
+      "explicacao": {
+        "pt-BR": "Os Países Baixos terminaram como vice-campeões da edição de 2019.",
+        "en": "The Netherlands finished as runners-up at the 2019 edition.",
+        "es": "Países Bajos quedó subcampeón en la edición de 2019."
+      },
+      "fonte": {
+        "titulo": "FIFA Women's World Cup France 2019",
+        "url": "https://www.fifa.com/en/tournaments/womens/womensworldcup/fifa-womens-world-cup-france-2019"
+      }
+    },
+    {
+      "id": "terceiro-2019",
+      "edicao": 2019,
+      "categoria": "terceiro",
+      "enunciado": {
+        "pt-BR": "Qual seleção ficou em terceiro lugar na edição de 2019?",
+        "en": "Which team finished third in 2019?",
+        "es": "¿Qué selección terminó en tercer lugar en 2019?"
+      },
+      "alternativas": {
+        "pt-BR": ["Suécia", "Inglaterra", "Alemanha", "Países Baixos"],
+        "en": ["Sweden", "England", "Germany", "Netherlands"],
+        "es": ["Suecia", "Inglaterra", "Alemania", "Países Bajos"]
+      },
+      "resposta_correta": 0,
+      "explicacao": {
+        "pt-BR": "A Suécia venceu a disputa pelo terceiro lugar.",
+        "en": "Sweden won the play-off for third place.",
+        "es": "Suecia ganó el partido por el tercer puesto."
+      },
+      "fonte": {
+        "titulo": "FIFA Women's World Cup France 2019",
+        "url": "https://www.fifa.com/en/tournaments/womens/womensworldcup/fifa-womens-world-cup-france-2019"
+      }
+    },
+    {
+      "id": "artilheira-2019",
+      "edicao": 2019,
+      "categoria": "artilheira",
+      "enunciado": {
+        "pt-BR": "Quem recebeu a Chuteira de Ouro da edição de 2019?",
+        "en": "Who won the Golden Boot at the 2019 edition?",
+        "es": "¿Quién recibió la Bota de Oro de la edición de 2019?"
+      },
+      "alternativas": {
+        "pt-BR": ["Celia Sasic", "Hinata Miyazawa", "Megan Rapinoe", "Homare Sawa"],
+        "en": ["Celia Sasic", "Hinata Miyazawa", "Megan Rapinoe", "Homare Sawa"],
+        "es": ["Celia Sasic", "Hinata Miyazawa", "Megan Rapinoe", "Homare Sawa"]
+      },
+      "resposta_correta": 2,
+      "explicacao": {
+        "pt-BR": "Megan Rapinoe recebeu a Chuteira de Ouro oficial da edição.",
+        "en": "Megan Rapinoe received the edition's official Golden Boot.",
+        "es": "Megan Rapinoe recibió la Bota de Oro oficial de la edición."
+      },
+      "fonte": {
+        "titulo": "Rapinoe earns adidas Golden Ball and adidas Golden Boot",
+        "url": "https://www.fifa.com/en/tournaments/womens/womensworldcup/fifa-womens-world-cup-france-2019/articles/megan-rapinoe-usa-adidas-golden-ball-adidas-golden-boot"
+      }
+    },
+    {
+      "id": "sede-2023",
+      "edicao": 2023,
+      "categoria": "sede",
+      "enunciado": {
+        "pt-BR": "Quais países sediaram a edição de 2023?",
+        "en": "Which countries hosted the 2023 edition?",
+        "es": "¿Qué países fueron sede de la edición de 2023?"
+      },
+      "alternativas": {
+        "pt-BR": ["Austrália e Nova Zelândia", "Alemanha e França", "Canadá e Estados Unidos", "Japão e Coreia do Sul"],
+        "en": ["Australia and New Zealand", "Germany and France", "Canada and USA", "Japan and Korea Republic"],
+        "es": ["Australia y Nueva Zelanda", "Alemania y Francia", "Canadá y Estados Unidos", "Japón y Corea del Sur"]
+      },
+      "resposta_correta": 0,
+      "explicacao": {
+        "pt-BR": "Austrália e Nova Zelândia sediaram a edição de 2023.",
+        "en": "Australia and New Zealand hosted the 2023 edition.",
+        "es": "Australia y Nueva Zelanda fueron sede de la edición de 2023."
+      },
+      "fonte": {
+        "titulo": "FIFA Women's World Cup Australia & New Zealand 2023",
+        "url": "https://www.fifa.com/en/tournaments/womens/womensworldcup/australia-new-zealand2023"
       }
     },
     {
       "id": "campea-2023",
+      "edicao": 2023,
+      "categoria": "campea",
       "enunciado": {
-        "pt-BR": "Qual seleção venceu a edição de 2023?",
+        "pt-BR": "Qual seleção foi campeã da edição de 2023?",
         "en": "Which team won the 2023 edition?",
         "es": "¿Qué selección ganó la edición de 2023?"
       },
       "alternativas": {
-        "pt-BR": ["Espanha", "Inglaterra", "Austrália", "Suécia"],
-        "en": ["Spain", "England", "Australia", "Sweden"],
-        "es": ["España", "Inglaterra", "Australia", "Suecia"]
+        "pt-BR": ["Espanha", "Inglaterra", "Suécia", "Japão"],
+        "en": ["Spain", "England", "Sweden", "Japan"],
+        "es": ["España", "Inglaterra", "Suecia", "Japón"]
       },
       "resposta_correta": 0,
       "explicacao": {
-        "pt-BR": "A Espanha venceu sua primeira Copa do Mundo Feminina em 2023.",
-        "en": "Spain won its first Women's World Cup in 2023.",
-        "es": "España ganó su primera Copa Mundial Femenina en 2023."
+        "pt-BR": "A Espanha conquistou o título da edição de 2023.",
+        "en": "Spain won the title at the 2023 edition.",
+        "es": "España ganó el título de la edición de 2023."
       },
       "fonte": {
-        "titulo": "Every FIFA Women's World Cup winner from 1991 to present day",
-        "url": "https://www.fifa.com/en/tournaments/womens/womensworldcup/articles/womens-world-cup-all-time-ranking-teams"
+        "titulo": "Awards | FIFA Women's World Cup Australia & New Zealand 2023",
+        "url": "https://www.fifa.com/en/tournaments/womens/womensworldcup/australia-new-zealand2023/awards"
       }
     },
     {
-      "id": "sede-primeira-edicao",
+      "id": "vice-2023",
+      "edicao": 2023,
+      "categoria": "vice",
       "enunciado": {
-        "pt-BR": "Em que país foi disputada a primeira edição, em 1991?",
-        "en": "Which country hosted the inaugural edition in 1991?",
-        "es": "¿Qué país fue sede de la primera edición en 1991?"
+        "pt-BR": "Qual seleção ficou em segundo lugar na edição de 2023?",
+        "en": "Which team finished as runner-up in 2023?",
+        "es": "¿Qué selección quedó subcampeona en 2023?"
       },
       "alternativas": {
-        "pt-BR": ["China", "Japão", "Noruega", "Estados Unidos"],
-        "en": ["China PR", "Japan", "Norway", "USA"],
-        "es": ["China", "Japón", "Noruega", "Estados Unidos"]
+        "pt-BR": ["Inglaterra", "Espanha", "Suécia", "Países Baixos"],
+        "en": ["England", "Spain", "Sweden", "Netherlands"],
+        "es": ["Inglaterra", "España", "Suecia", "Países Bajos"]
       },
       "resposta_correta": 0,
       "explicacao": {
-        "pt-BR": "A edição inaugural aconteceu na China.",
-        "en": "The inaugural edition was held in China.",
-        "es": "La edición inaugural se disputó en China."
+        "pt-BR": "A Inglaterra terminou como vice-campeã da edição de 2023.",
+        "en": "England finished as runners-up at the 2023 edition.",
+        "es": "Inglaterra quedó subcampeona en la edición de 2023."
       },
       "fonte": {
-        "titulo": "Every FIFA Women's World Cup winner from 1991 to present day",
-        "url": "https://www.fifa.com/en/tournaments/womens/womensworldcup/articles/womens-world-cup-all-time-ranking-teams"
+        "titulo": "Awards | FIFA Women's World Cup Australia & New Zealand 2023",
+        "url": "https://www.fifa.com/en/tournaments/womens/womensworldcup/australia-new-zealand2023/awards"
       }
     },
     {
-      "id": "finalistas-1999",
+      "id": "terceiro-2023",
+      "edicao": 2023,
+      "categoria": "terceiro",
       "enunciado": {
-        "pt-BR": "Quais seleções disputaram a final de 1999?",
-        "en": "Which teams played in the 1999 final?",
-        "es": "¿Qué selecciones disputaron la final de 1999?"
+        "pt-BR": "Qual seleção ficou em terceiro lugar na edição de 2023?",
+        "en": "Which team finished third in 2023?",
+        "es": "¿Qué selección terminó en tercer lugar en 2023?"
       },
       "alternativas": {
-        "pt-BR": ["Estados Unidos e China", "Brasil e Alemanha", "Noruega e Suécia", "Estados Unidos e Japão"],
-        "en": ["USA and China PR", "Brazil and Germany", "Norway and Sweden", "USA and Japan"],
-        "es": ["Estados Unidos y China", "Brasil y Alemania", "Noruega y Suecia", "Estados Unidos y Japón"]
+        "pt-BR": ["Suécia", "Austrália", "Inglaterra", "França"],
+        "en": ["Sweden", "Australia", "England", "France"],
+        "es": ["Suecia", "Australia", "Inglaterra", "Francia"]
       },
       "resposta_correta": 0,
       "explicacao": {
-        "pt-BR": "A final de 1999 foi disputada entre os Estados Unidos e a China.",
-        "en": "The 1999 final was contested by the United States and China PR.",
-        "es": "La final de 1999 se disputó entre Estados Unidos y China."
+        "pt-BR": "A Suécia ficou em terceiro lugar na edição.",
+        "en": "Sweden finished third at the edition.",
+        "es": "Suecia terminó en tercer lugar en la edición."
       },
       "fonte": {
-        "titulo": "Every FIFA Women's World Cup winner from 1991 to present day",
-        "url": "https://www.fifa.com/en/tournaments/womens/womensworldcup/articles/womens-world-cup-all-time-ranking-teams"
-      }
-    },
-    {
-      "id": "placar-final-2015",
-      "enunciado": {
-        "pt-BR": "Qual foi o placar da final entre Estados Unidos e Japão em 2015?",
-        "en": "What was the score in the 2015 final between the USA and Japan?",
-        "es": "¿Cuál fue el resultado de la final entre Estados Unidos y Japón en 2015?"
-      },
-      "alternativas": {
-        "pt-BR": ["Estados Unidos 5 a 2", "Japão 5 a 2", "Estados Unidos 2 a 1", "Estados Unidos 3 a 1"],
-        "en": ["USA 5-2", "Japan 5-2", "USA 2-1", "USA 3-1"],
-        "es": ["Estados Unidos 5-2", "Japón 5-2", "Estados Unidos 2-1", "Estados Unidos 3-1"]
-      },
-      "resposta_correta": 0,
-      "explicacao": {
-        "pt-BR": "Os Estados Unidos venceram o Japão por 5 a 2 na final.",
-        "en": "The United States beat Japan 5-2 in the final.",
-        "es": "Estados Unidos venció a Japón por 5-2 en la final."
-      },
-      "fonte": {
-        "titulo": "Every FIFA Women's World Cup winner from 1991 to present day",
-        "url": "https://www.fifa.com/en/tournaments/womens/womensworldcup/articles/womens-world-cup-all-time-ranking-teams"
+        "titulo": "Tournament Review | FIFA Women's World Cup Australia & New Zealand 2023",
+        "url": "https://www.fifa.com/en/tournaments/womens/womensworldcup/australia-new-zealand2023/articles/tournament-review-england-spain-australia-new-zealand-beyond-greatness/"
       }
     },
     {
       "id": "artilheira-2023",
+      "edicao": 2023,
+      "categoria": "artilheira",
       "enunciado": {
-        "pt-BR": "Quem ganhou a Chuteira de Ouro da Copa de 2023?",
-        "en": "Who won the Golden Boot at the 2023 World Cup?",
-        "es": "¿Quién ganó la Bota de Oro en la Copa de 2023?"
+        "pt-BR": "Quem recebeu a Chuteira de Ouro da edição de 2023?",
+        "en": "Who won the Golden Boot at the 2023 edition?",
+        "es": "¿Quién recibió la Bota de Oro de la edición de 2023?"
       },
       "alternativas": {
-        "pt-BR": ["Hinata Miyazawa", "Kadidiatou Diani", "Alexandra Popp", "Aitana Bonmatí"],
-        "en": ["Hinata Miyazawa", "Kadidiatou Diani", "Alexandra Popp", "Aitana Bonmatí"],
-        "es": ["Hinata Miyazawa", "Kadidiatou Diani", "Alexandra Popp", "Aitana Bonmatí"]
+        "pt-BR": ["Hinata Miyazawa", "Celia Sasic", "Megan Rapinoe", "Homare Sawa"],
+        "en": ["Hinata Miyazawa", "Celia Sasic", "Megan Rapinoe", "Homare Sawa"],
+        "es": ["Hinata Miyazawa", "Celia Sasic", "Megan Rapinoe", "Homare Sawa"]
       },
       "resposta_correta": 0,
       "explicacao": {
-        "pt-BR": "Hinata Miyazawa recebeu a Chuteira de Ouro após marcar cinco gols.",
-        "en": "Hinata Miyazawa won the Golden Boot after scoring five goals.",
-        "es": "Hinata Miyazawa ganó la Bota de Oro tras marcar cinco goles."
+        "pt-BR": "Hinata Miyazawa recebeu a Chuteira de Ouro oficial da edição.",
+        "en": "Hinata Miyazawa received the edition's official Golden Boot.",
+        "es": "Hinata Miyazawa recibió la Bota de Oro oficial de la edición."
       },
       "fonte": {
-        "titulo": "Awards at the FIFA Women's World Cup Australia & New Zealand 2023",
+        "titulo": "Awards | FIFA Women's World Cup Australia & New Zealand 2023",
         "url": "https://www.fifa.com/en/tournaments/womens/womensworldcup/australia-new-zealand2023/awards"
-      }
-    },
-    {
-      "id": "gols-artilheira-2023",
-      "enunciado": {
-        "pt-BR": "Quantos gols a artilheira da Copa de 2023 marcou?",
-        "en": "How many goals did the top scorer at the 2023 World Cup score?",
-        "es": "¿Cuántos goles marcó la máxima goleadora de la Copa de 2023?"
-      },
-      "alternativas": {
-        "pt-BR": ["5", "4", "6", "7"],
-        "en": ["5", "4", "6", "7"],
-        "es": ["5", "4", "6", "7"]
-      },
-      "resposta_correta": 0,
-      "explicacao": {
-        "pt-BR": "Hinata Miyazawa marcou cinco gols na edição de 2023.",
-        "en": "Hinata Miyazawa scored five goals in the 2023 edition.",
-        "es": "Hinata Miyazawa marcó cinco goles en la edición de 2023."
-      },
-      "fonte": {
-        "titulo": "Awards at the FIFA Women's World Cup Australia & New Zealand 2023",
-        "url": "https://www.fifa.com/en/tournaments/womens/womensworldcup/australia-new-zealand2023/awards"
-      }
-    },
-    {
-      "id": "finalista-2023",
-      "enunciado": {
-        "pt-BR": "Qual seleção enfrentou a Espanha na final de 2023?",
-        "en": "Which team faced Spain in the 2023 final?",
-        "es": "¿Qué selección se enfrentó a España en la final de 2023?"
-      },
-      "alternativas": {
-        "pt-BR": ["Inglaterra", "Países Baixos", "Suécia", "Japão"],
-        "en": ["England", "Netherlands", "Sweden", "Japan"],
-        "es": ["Inglaterra", "Países Bajos", "Suecia", "Japón"]
-      },
-      "resposta_correta": 0,
-      "explicacao": {
-        "pt-BR": "A Espanha venceu a Inglaterra na final de 2023.",
-        "en": "Spain beat England in the 2023 final.",
-        "es": "España venció a Inglaterra en la final de 2023."
-      },
-      "fonte": {
-        "titulo": "Every FIFA Women's World Cup winner from 1991 to present day",
-        "url": "https://www.fifa.com/en/tournaments/womens/womensworldcup/articles/womens-world-cup-all-time-ranking-teams"
-      }
-    },
-    {
-      "id": "primeira-defesa-titulo",
-      "enunciado": {
-        "pt-BR": "Qual seleção foi a primeira a defender o título da Copa do Mundo Feminina?",
-        "en": "Which team was the first to retain the Women's World Cup title?",
-        "es": "¿Qué selección fue la primera en defender el título de la Copa Mundial Femenina?"
-      },
-      "alternativas": {
-        "pt-BR": ["Estados Unidos", "Alemanha", "Japão", "Noruega"],
-        "en": ["USA", "Germany", "Japan", "Norway"],
-        "es": ["Estados Unidos", "Alemania", "Japón", "Noruega"]
-      },
-      "resposta_correta": 1,
-      "explicacao": {
-        "pt-BR": "A Alemanha conquistou os títulos de 2003 e 2007, tornando-se a primeira bicampeã consecutiva.",
-        "en": "Germany won the 2003 and 2007 titles, becoming the first team to win consecutive editions.",
-        "es": "Alemania ganó los títulos de 2003 y 2007 y se convirtió en la primera selección bicampeona consecutiva."
-      },
-      "fonte": {
-        "titulo": "Every FIFA Women's World Cup winner from 1991 to present day",
-        "url": "https://www.fifa.com/en/tournaments/womens/womensworldcup/articles/womens-world-cup-all-time-ranking-teams"
-      }
-    },
-    {
-      "id": "mais-titulos-ate-2023",
-      "enunciado": {
-        "pt-BR": "Qual seleção tinha mais títulos da Copa do Mundo Feminina até 2023?",
-        "en": "Which team had won the most Women's World Cup titles by 2023?",
-        "es": "¿Qué selección había ganado más títulos de la Copa Mundial Femenina hasta 2023?"
-      },
-      "alternativas": {
-        "pt-BR": ["Estados Unidos", "Alemanha", "Noruega", "Japão"],
-        "en": ["USA", "Germany", "Norway", "Japan"],
-        "es": ["Estados Unidos", "Alemania", "Noruega", "Japón"]
-      },
-      "resposta_correta": 0,
-      "explicacao": {
-        "pt-BR": "Os Estados Unidos lideravam com quatro títulos até 2023.",
-        "en": "The United States led with four titles through 2023.",
-        "es": "Estados Unidos lideraba con cuatro títulos hasta 2023."
-      },
-      "fonte": {
-        "titulo": "Every FIFA Women's World Cup winner from 1991 to present day",
-        "url": "https://www.fifa.com/en/tournaments/womens/womensworldcup/articles/womens-world-cup-all-time-ranking-teams"
       }
     }
   ]

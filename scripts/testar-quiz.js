@@ -16,6 +16,13 @@ import { definirIdioma, temTraducao } from '../js/textos.js';
 
 const perguntas = lerJson('data/quiz.json').registros;
 assert.equal(validarPerguntas(perguntas), true);
+assert.equal(perguntas.length, 20);
+assert.deepEqual([...new Set(perguntas.map((pergunta) => pergunta.edicao))].sort(), [2011, 2015, 2019, 2023]);
+for (const edicao of [2011, 2015, 2019, 2023]) {
+  const daEdicao = perguntas.filter((pergunta) => pergunta.edicao === edicao);
+  assert.deepEqual(daEdicao.map((pergunta) => pergunta.categoria).sort(),
+    ['artilheira', 'campea', 'sede', 'terceiro', 'vice']);
+}
 
 const rngPerguntas = criarRng(12345);
 const campanhaTeste = { jogos: [], jogoAtual: {} };
@@ -33,7 +40,25 @@ assert.equal(ids.size, 7);
 assert.equal(multiplicadorQuiz(true), 1.02);
 assert.equal(multiplicadorQuiz(false), 1);
 assert.equal(multiplicadorQuiz(null), 1);
-assert.throws(() => validarPerguntas(perguntas.slice(0, 6)), /pelo menos 7/);
+assert.throws(() => validarPerguntas(perguntas.slice(0, 19)), /exatamente 20/);
+const edicaoInvalida = structuredClone(perguntas);
+edicaoInvalida[0].edicao = 2007;
+assert.throws(() => validarPerguntas(edicaoInvalida), /Edição ou categoria inválida/);
+const categoriaInvalida = structuredClone(perguntas);
+categoriaInvalida[0].categoria = 'placar';
+assert.throws(() => validarPerguntas(categoriaInvalida), /Edição ou categoria inválida/);
+const categoriaRepetida = structuredClone(perguntas);
+categoriaRepetida[0].categoria = categoriaRepetida[1].categoria;
+assert.throws(() => validarPerguntas(categoriaRepetida), /repetidas/);
+const perguntaComContagem = structuredClone(perguntas);
+perguntaComContagem[0].enunciado['pt-BR'] = 'Quantos gols foram marcados na edição de 2011?';
+assert.throws(() => validarPerguntas(perguntaComContagem), /fora do escopo/);
+const perguntaComPlacar = structuredClone(perguntas);
+perguntaComPlacar[0].alternativas['en'][0] = 'Germany 2-1';
+assert.throws(() => validarPerguntas(perguntaComPlacar), /fora do escopo/);
+const perguntaComPlacarPorExtenso = structuredClone(perguntas);
+perguntaComPlacarPorExtenso[0].enunciado.en = 'What was the score in the 2011 edition?';
+assert.throws(() => validarPerguntas(perguntaComPlacarPorExtenso), /fora do escopo/);
 for (const idioma of ['pt-BR', 'en', 'es']) {
   definirIdioma(idioma);
   for (const chave of [

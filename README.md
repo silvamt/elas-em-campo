@@ -49,7 +49,7 @@ node scripts/simular-quiz.js         # compara campanhas com todos os erros e to
 - **2019 e 2023:** [StatsBomb Open Data](https://github.com/statsbomb/open-data), gerados com `scripts/importar-statsbomb.js`.
 - **2011 e 2015:** [FBref](https://fbref.com), transcritos em `scripts/fontes/` e gerados com `scripts/importar-fbref.js`, com os gols conferidos no [RSSSF](https://rsssf.org).
 - **Copa 2027:** grupos reais do sorteio de 11/12/2026 em `data/copa2027.json`. O chaveamento do mata-mata ainda é provisório.
-- **Quiz:** `data/quiz.json` reúne perguntas históricas com links para páginas oficiais da FIFA; as respostas e fontes aparecem ao fim da campanha.
+- **Quiz:** `data/quiz.json` reúne perguntas sobre sede, campeã, vice-campeã, terceiro lugar e vencedora da Chuteira de Ouro nas edições de 2011, 2015, 2019 e 2023, com links para páginas oficiais da FIFA. As respostas e fontes aparecem ao fim da campanha.
 
 Nenhuma estatística é preenchida de memória: campo sem fonte fica `null`. Não edite `data/atletas.json` nem `data/selecoes.json` à mão.
 
@@ -116,7 +116,7 @@ node scripts/simular-quiz.js         # compares campaigns with all wrong and all
 - **2019 and 2023:** [StatsBomb Open Data](https://github.com/statsbomb/open-data), generated with `scripts/importar-statsbomb.js`.
 - **2011 and 2015:** [FBref](https://fbref.com), transcribed in `scripts/fontes/` and generated with `scripts/importar-fbref.js`; goals are cross-checked against [RSSSF](https://rsssf.org).
 - **2027 Cup:** the real groups from the 11 December 2026 draw are in `data/copa2027.json`. The knockout bracket is still provisional.
-- **Quiz:** `data/quiz.json` contains historical questions linked to official FIFA pages; answers and sources appear at the end of the campaign.
+- **Quiz:** `data/quiz.json` contains questions about the host, champion, runner-up, third-place team, and Golden Boot winner at the 2011, 2015, 2019, and 2023 editions, with links to official FIFA pages. Answers and sources appear at the end of the campaign.
 
 No statistics are filled in from memory: unknown fields are `null`. Do not edit `data/atletas.json` or `data/selecoes.json` by hand.
 
@@ -183,7 +183,7 @@ node scripts/simular-quiz.js         # compara campañas con todos los errores y
 - **2019 y 2023:** [StatsBomb Open Data](https://github.com/statsbomb/open-data), generado con `scripts/importar-statsbomb.js`.
 - **2011 y 2015:** [FBref](https://fbref.com), transcrito en `scripts/fontes/` y generado con `scripts/importar-fbref.js`; los goles se verifican con [RSSSF](https://rsssf.org).
 - **Copa 2027:** los grupos reales del sorteo del 11 de diciembre de 2026 están en `data/copa2027.json`. El cuadro eliminatorio todavía es provisional.
-- **Cuestionario:** `data/quiz.json` reúne preguntas históricas con enlaces a páginas oficiales de la FIFA; las respuestas y fuentes aparecen al final de la campaña.
+- **Cuestionario:** `data/quiz.json` reúne preguntas sobre la sede, la campeona, la subcampeona, el tercer puesto y la ganadora de la Bota de Oro en las ediciones de 2011, 2015, 2019 y 2023, con enlaces a páginas oficiales de la FIFA. Las respuestas y fuentes aparecen al final de la campaña.
 
 No se inventan estadísticas: los campos sin datos quedan como `null`. No edites a mano `data/atletas.json` ni `data/selecoes.json`.
 

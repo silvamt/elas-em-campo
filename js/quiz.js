@@ -1,14 +1,24 @@
 const IDIOMAS = ['pt-BR', 'en', 'es'];
 const QUESTOES_POR_CAMPANHA = 7;
+const EDICOES_PERMITIDAS = new Set([2011, 2015, 2019, 2023]);
+const CATEGORIAS_PERMITIDAS = new Set(['sede', 'campea', 'vice', 'terceiro', 'artilheira']);
+const TOTAL_PERGUNTAS = EDICOES_PERMITIDAS.size * CATEGORIAS_PERMITIDAS.size;
 
 export function validarPerguntas(perguntas) {
-  if (!Array.isArray(perguntas) || perguntas.length < QUESTOES_POR_CAMPANHA) {
-    throw new Error(`O quiz precisa de pelo menos ${QUESTOES_POR_CAMPANHA} perguntas.`);
+  if (!Array.isArray(perguntas) || perguntas.length !== TOTAL_PERGUNTAS) {
+    throw new Error(`O quiz precisa de exatamente ${TOTAL_PERGUNTAS} perguntas.`);
   }
   const ids = new Set();
+  const combinacoes = new Set();
   for (const pergunta of perguntas) {
     if (!pergunta.id || ids.has(pergunta.id)) throw new Error('ID de pergunta ausente ou repetido.');
     ids.add(pergunta.id);
+    if (!EDICOES_PERMITIDAS.has(pergunta.edicao) || !CATEGORIAS_PERMITIDAS.has(pergunta.categoria)) {
+      throw new Error(`Edição ou categoria inválida em ${pergunta.id}.`);
+    }
+    const combinacao = `${pergunta.edicao}:${pergunta.categoria}`;
+    if (combinacoes.has(combinacao)) throw new Error(`Edição e categoria repetidas em ${pergunta.id}.`);
+    combinacoes.add(combinacao);
     if (!Number.isInteger(pergunta.resposta_correta) || pergunta.resposta_correta < 0 || pergunta.resposta_correta > 3) {
       throw new Error(`Resposta correta inválida em ${pergunta.id}.`);
     }
@@ -21,11 +31,23 @@ export function validarPerguntas(perguntas) {
         throw new Error(`Conteúdo inválido ou sem tradução (${idioma}) em ${pergunta.id}.`);
       }
     }
+    const conteudo = IDIOMAS.flatMap((idioma) => [
+      pergunta.enunciado[idioma],
+      pergunta.explicacao[idioma],
+      ...pergunta.alternativas[idioma]
+    ]).join(' ').replace(/\b(?:2011|2015|2019|2023)\b/g, '');
+    if (/\d/.test(conteudo)
+      || /\b(?:quantos?|quantas?|how many|cu[aá]ntos?|cu[aá]ntas?|placar(?:es)?|score(?:line)?s?|marcador(?:es)?|gols?|goals?|goles?)\b/i.test(conteudo)) {
+      throw new Error(`Pergunta fora do escopo em ${pergunta.id}: números e perguntas de contagem não são permitidos.`);
+    }
     let url;
     try { url = new URL(pergunta.fonte?.url); } catch { throw new Error(`Fonte inválida em ${pergunta.id}.`); }
     if (url.protocol !== 'https:' || url.hostname !== 'www.fifa.com' || !pergunta.fonte?.titulo) {
       throw new Error(`A fonte de ${pergunta.id} deve ser uma página oficial da FIFA.`);
     }
+  }
+  if (combinacoes.size !== TOTAL_PERGUNTAS) {
+    throw new Error(`O quiz precisa ter uma pergunta para cada edição e categoria (${TOTAL_PERGUNTAS} combinações).`);
   }
   return true;
 }
