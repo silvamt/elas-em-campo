@@ -196,3 +196,49 @@ a.botao { display: block; text-align: center; text-decoration: none; color: var(
 .atletas.grade .botao.escolher { margin-top: auto; padding: .5rem; min-height: 2.75rem; }
 .atletas.grade .atleta:has(details[open]) { grid-column: 1 / -1; }
 .sorteado { margin: .25rem 0; }
+
+/* Legibilidade na montagem: a marca mantém o pixel, os controles usam a fonte do sistema. */
+#app:has(#lista-sorteadas) {
+  --borda-montagem: #9878d5;
+}
+#app:has(#lista-sorteadas) .topo h1 {
+  font-family: inherit;
+  font-size: 1.4375rem;
+  font-weight: 750;
+  line-height: 1.3;
+  text-shadow: none;
+}
+#app:has(#lista-sorteadas) .progresso {
+  font-family: inherit;
+  font-size: .875rem;
+  line-height: 1.4;
+}
+#app:has(#lista-sorteadas) h2 {
+  font-family: inherit;
+  font-size: 1.125rem;
+  font-weight: 700;
+  line-height: 1.4;
+}
+#app:has(#lista-sorteadas) .botao {
+  font-family: inherit !important;
+  font-size: 1rem !important;
+  font-weight: 650 !important;
+  line-height: 1.3;
+}
+#app:has(#lista-sorteadas) .botao:not(.destaque):not(.escolher) {
+  border-color: var(--borda-montagem);
+}
+#app:has(#lista-sorteadas) .botao:not(.destaque):not(.escolher):hover {
+  border-color: var(--texto-suave);
+}
+#lista-sorteadas .atleta { border-color: var(--borda-montagem); }
+#lista-sorteadas .atleta-nome { font-size: 1rem; }
+#lista-sorteadas .origem,
+#lista-sorteadas .resumo-atleta { font-size: .875rem; }
+#lista-sorteadas details > summary { min-height: 2.75rem; font-weight: 600; }
+#lista-sorteadas .botao.escolher {
+  background: var(--destaque);
+  border-color: var(--destaque);
+  color: #111;
+}
+#lista-sorteadas .botao.escolher:hover { border-color: var(--texto); }

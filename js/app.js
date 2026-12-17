@@ -95,9 +95,9 @@ function marcaAdversaria(c) {
   return copa.ficticio ? ' <span class="selo-ficticio">teste</span>' : '';
 }
 
-function cabecalho(titulo, extra = '') {
+function cabecalho(titulo, extra = '', { mostrarMarca = true } = {}) {
   return `<header class="topo">
-    <p class="marca">${esc(t('titulo'))}</p>
+    ${mostrarMarca ? `<p class="marca">${esc(t('titulo'))}</p>` : ''}
     <h1 tabindex="-1" id="titulo-tela">${titulo}</h1>
     ${extra}
   </header>`;
@@ -129,7 +129,7 @@ let avisoPrototipo = '';
 function abertura() {
   // Sem o botão "Continuar de onde parei" (pedido do Marcus, 16/12/2026):
   // cada visita começa na abertura. O aparelho só guarda a preferência de animação.
-  return `${cabecalho(esc(t('titulo')), `<p>${esc(t('subtitulo'))}</p>`)}
+  return `${cabecalho(esc(t('titulo')), `<p>${esc(t('subtitulo'))}</p>`, { mostrarMarca: false })}
   <section class="modos" aria-label="Escolha o modo">
     <button class="botao modo principal" data-acao="modo" data-valor="copa2027">
       <span class="modo-nome">${esc(t('modo_copa'))}</span>
