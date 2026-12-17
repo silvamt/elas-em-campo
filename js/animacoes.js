@@ -260,6 +260,25 @@ function cenaCartao(ctx, ev, t) {
   texto(ctx, rotulo, 96, 96, COR.preto, 'center');
 }
 
+/** Troca vista da lateral, na mesma linguagem visual dos cartões. */
+function cenaSubstituicao(ctx, ev, t) {
+  const cores = LADOS[ev.lado];
+  ret(ctx, 44, 35, 108, 62, COR.preto);
+  ret(ctx, 42, 33, 108, 62, COR.nevoa);
+  ret(ctx, 42, 33, 108, 2, COR.branco);
+  ret(ctx, 42, 35, 108, 29, COR.grama2);
+  ret(ctx, 42, 64, 108, 1, COR.branco);
+
+  // Duas trajetórias separadas: sai à esquerda, entra à direita.
+  const k = suave((t - 80) / 590);
+  jogadora(ctx, 64, lerp(54, 77, k), cores);
+  jogadora(ctx, 128, lerp(77, 54, k), cores);
+  const setaCima = ['..#..', '.###.', '#####', '..#..', '..#..', '..#..', '..#..'];
+  sprite(ctx, [...setaCima].reverse(), 81, 55, { '#': COR.branco }, 1);
+  sprite(ctx, setaCima, 106, 55, { '#': COR.branco }, 1);
+  texto(ctx, 'SUBSTITUIÇÃO', PL / 2, 85, COR.preto, 'center');
+}
+
 /** Cena de gol: a bola entra e a tela alterna (menos de 3 trocas por segundo). */
 function cenaGol(ctx, ev, t, placar) {
   const troca = Math.floor(t / PISCA_MS) % 2;
@@ -335,14 +354,29 @@ export function partidaAnimada(elemento, jogo, avisos = {}) {
   let fimTempo = null;      // instante em que o tempo normal acabou
   let penal = null;         // estado da disputa de pênaltis
   let minutoAvisado = -1;
-  // Bola passeando entre jogadoras.
-  let bolaDe = [96, MEIO_Y], bolaPara = [96, MEIO_Y], bolaT = 0;
+  // O passe fica pausado durante a cena e retoma do mesmo ponto.
+  const MS_PASSE = 440;
+  let bolaDe = [96, MEIO_Y], bolaPara = null, bolaT = 0;
+  const coordenadasBola = () => {
+    if (!bolaPara) return bolaDe;
+    const k = suave(bolaT / MS_PASSE);
+    return [lerp(bolaDe[0], bolaPara[0], k), lerp(bolaDe[1], bolaPara[1], k)];
+  };
 
   const posicoes = (lado, t) => BASE.slice(0, emCampo[lado]).map(([x, y], i) => {
     const ox = Math.sin(t / 420 + i * 1.7 + lado) * 3;
     const oy = Math.cos(t / 530 + i * 2.3 + lado * 2) * 3;
     return [lado ? PL - x + ox : x + ox, y + oy, i === 0];
   });
+
+  const alvoPasse = (t) => {
+    const alvos = [0, 1].flatMap((lado) =>
+      posicoes(lado, t).slice(1).map(([x, y]) => [x + (lado ? -3 : 3), y]));
+    const dist = ([x, y]) => Math.hypot(x - bolaDe[0], y - bolaDe[1]);
+    const longe = alvos.filter((p) => dist(p) >= 22);
+    return longe.length ? longe[Math.floor(sorte() * longe.length)] :
+      alvos.reduce((a, b) => dist(a) >= dist(b) ? a : b);
+  };
 
   const desenharJogo = (t, bx, by, minuto) => {
     desenharCampo(ctx);
@@ -401,26 +435,16 @@ export function partidaAnimada(elemento, jogo, avisos = {}) {
           const k = suave(u / 700);
           desenharJogo(t, lerp(de[0], ate[0], k), lerp(de[1], ate[1], k), ev.minuto);
         } else cenaGol(ctx, ev, u - 700, placar);
-      } else if (ev.tipo === 'substituicao') {
-        desenharJogo(t, bolaDe[0], bolaDe[1], ev.minuto);
-        const x = ev.lado === 0 ? 58 : PL - 58;
-        const y = PA - 18;
-        const k = suave(u / DUR.substituicao);
-        ret(ctx, x - 25, y - 8, 50, 24, COR.fundo);
-        // Plaquinha e dois movimentos na lateral; a contagem em campo não muda.
-        ret(ctx, x - 8, y - 9, 16, 8, COR.preto);
-        ret(ctx, x - 6, y - 7, 5, 4, COR.vermelho);
-        ret(ctx, x + 1, y - 7, 5, 4, COR.verde);
-        jogadora(ctx, x - 12, lerp(y - 2, y + 10, k), LADOS[ev.lado]);
-        jogadora(ctx, x + 12, lerp(y + 10, y - 2, k), LADOS[ev.lado]);
-        faixaTexto(ctx, 'TROCA', TOPO + 4);
       } else {
-        desenharJogo(t, bolaDe[0], bolaDe[1], ev.minuto);
-        cenaCartao(ctx, ev, u);
+        desenharJogo(t, ...cena.bolaDe, ev.minuto);
+        if (ev.tipo === 'substituicao') cenaSubstituicao(ctx, ev, u);
+        else cenaCartao(ctx, ev, u);
       }
       if (u < DUR[ev.tipo]) return true;
       if (ev.tipo === 'vermelho' || ev.tipo === 'segundo_amarelo') emCampo[ev.lado] = Math.max(2, emCampo[ev.lado] - 1);
-      bolaDe = [96, MEIO_Y]; bolaPara = [96, MEIO_Y]; bolaT = 0;
+      if (ev.tipo === 'gol' || ev.tipo === 'gol_penalti') {
+        bolaDe = [96, MEIO_Y]; bolaPara = null; bolaT = 0;
+      }
       cena = null;
       return true;
     }
@@ -432,30 +456,25 @@ export function partidaAnimada(elemento, jogo, avisos = {}) {
     if (idx < eventos.length && eventos[idx].minuto <= minuto) {
       const ev = eventos[idx++];
       if (ev.placar) { placar[0] = ev.placar[0]; placar[1] = ev.placar[1]; }
-      cena = { ev, inicio: t, bolaDe: [...bolaDe], alturaGol: MEIO_Y - 3 + Math.round(sorte() * 6) };
+      cena = { ev, inicio: t, bolaDe: coordenadasBola(), alturaGol: MEIO_Y - 3 + Math.round(sorte() * 6) };
       avisos.aoEvento?.(ev);
       return true;
     }
-    // Bola passa de jogadora em jogadora a cada meio segundo.
-    bolaT += dt;
-    if (bolaT > 520) {
-      bolaT = 0;
-      bolaDe = bolaPara;
-      const lado = sorte() < 0.5 ? 0 : 1;
-      const lista = posicoes(lado, t).slice(1);
-      const [x, y] = lista[Math.floor(sorte() * lista.length)];
-      bolaPara = [x + (lado ? -3 : 3), y];
-    }
-    const kb = suave(bolaT / 380);
-    const bx = lerp(bolaDe[0], bolaPara[0], kb), by = lerp(bolaDe[1], bolaPara[1], kb);
     if (minuto >= 90 && idx >= eventos.length) {
+      const [bx, by] = coordenadasBola();
       if (fimTempo === null) { fimTempo = t; avisos.aoFimTempo?.(); }
       desenharJogo(t, bx, by, 90);
       faixaTexto(ctx, jogo.penaltis ? 'PÊNALTIS' : 'FIM DE JOGO', 60);
       return t - fimTempo < 1000 || Boolean(jogo.penaltis);
     }
-    if (kb >= 1) bolaDe = [bx, by];
-    desenharJogo(t, bx, by, minuto);
+    if (!bolaPara) bolaPara = alvoPasse(t);
+    bolaT += dt;
+    if (bolaT >= MS_PASSE) {
+      bolaDe = bolaPara;
+      bolaPara = alvoPasse(t);
+      bolaT %= MS_PASSE;
+    }
+    desenharJogo(t, ...coordenadasBola(), minuto);
     return true;
   }, 180000);
 }
