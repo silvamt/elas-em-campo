@@ -251,13 +251,13 @@ function montagem() {
   const tipoVaga = vaga.tipo === 'titular' ? 'titular' : 'reserva';
   const embaralhando = animacoesLigadas() && estado.embaralhado !== chaveVaga(m);
   const corpo = `<p class="sorteado">Vaga: <strong>${esc(NOMES_POSICAO[vaga.posicao])}</strong> (${tipoVaga})${marcaFicticio()}</p>
-    <p class="nota">Escolha uma das atletas sorteadas. O país dela sai dos próximos sorteios.</p>
+    <p class="nota">O país da escolhida sai dos próximos sorteios.</p>
     ${embaralhando ? `<div id="palco-embaralhar" class="palco-caixa"></div>
     <button class="botao secundario" id="pular-embaralhar" data-acao="pular-embaralhar">${esc(t('pular'))}</button>` : ''}
-    <ul class="atletas" id="lista-sorteadas"${embaralhando ? ' hidden' : ''}>${opcoes.map((a) => `<li class="atleta">
+    <ul class="atletas grade" id="lista-sorteadas"${embaralhando ? ' hidden' : ''}>${opcoes.map((a) => `<li class="atleta">
         <p class="atleta-nome">${nomeHtml(a.id)}</p>
         <p class="resumo-atleta">${esc(valor(a.jogos))} jogos · ${esc(valor(a.gols))} gols · ${esc(valor(a.amarelos))} amarelos</p>
-        <details><summary>Ver ficha</summary>${fichaHtml(a.id)}</details>
+        <details><summary>Ficha</summary>${fichaHtml(a.id)}</details>
         <button class="botao escolher" data-acao="escolher" data-valor="${esc(a.id)}">Escolher</button>
       </li>`).join('')}</ul>`;
   const atalho = etapa.titulares.feitas === etapa.titulares.total
