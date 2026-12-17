@@ -1,6 +1,6 @@
 # 001 — Adicionar versões em inglês e espanhol
 
-Status: in_progress
+Status: done
 Prioridade: média
 Responsável: GitHub Copilot CLI, Mac
 Reservado em: 2026-12-17 16:20
@@ -51,7 +51,7 @@ Permitir que o jogo e as páginas Sobre sejam usados em português do Brasil, in
 - [x] O conteúdo visível e os metadados de idioma acompanham a escolha.
 - [x] Testes focados cobrem as três traduções, fallback e persistência.
 - [x] Validação de dados, testes de fluxo, testes de idioma e simulação passam.
-- [ ] Diff revisado, commit local criado e árvore limpa.
+- [x] Diff revisado, commit local criado e árvore limpa.
 
 ## Achados
 
@@ -70,7 +70,7 @@ Permitir que o jogo e as páginas Sobre sejam usados em português do Brasil, in
   - `npm run testar-idiomas` — passou; 224 chaves estáticas, três idiomas, seleções, prêmios e preferência local.
   - `npm run simular` — passou; campanhas perfeitas no difícil: Copa 2027 0,4% e Lendas 0,5%.
   - `git diff --check` — passou.
-- Revisão do diff concluída; falta criar o commit local e confirmar a árvore limpa.
+- Diff revisado e commit `a169cd8` criado localmente; os 12 arquivos foram conferidos e a árvore ficou limpa.
 
 ## Questões pendentes
 
@@ -78,4 +78,4 @@ Permitir que o jogo e as páginas Sobre sejam usados em português do Brasil, in
 
 ## Próximo passo
 
-Criar o commit local, conferir seus arquivos e finalizar o ticket.
+Concluído.
