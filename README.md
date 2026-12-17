@@ -56,9 +56,9 @@ node scripts/importar-statsbomb.js 2023=<pasta>  # gera os dados reais a partir 
 - Imagem de compartilhamento gerada no próprio aparelho (`js/compartilhar.js`, 1080 x 1440, sem fotos): resultado, jogos, artilheira, cartões, árbitra mais rigorosa e escalação. Botão de compartilhar do aparelho, quando existe, e "Baixar imagem".
 - **Fonte de pixel:** "Elas Pixel", subconjunto da Press Start 2P (de Cody "CodeMan38" Boisclair), sob a SIL Open Font License 1.1, renomeada por causa do nome reservado da licença. Licença e créditos em `assets/fontes/`.
 
-- **Página Sobre (etapa 5, 17/12/2026):** `sobre.html`, aberta pelo link na abertura e no rodapé. Traz o propósito, os avisos (sem fins comerciais, sem vínculo oficial, sem marcas), a privacidade, como o jogo funciona, as fontes dos dados, o pedido de retirada ou correção e os créditos. O canal de contato e a licença do código ainda estão marcados como "a publicar".
+- **Página Sobre (etapa 5, 17/12/2026):** `sobre.html`, aberta pelo link na abertura e no rodapé. Traz o propósito, os avisos (sem fins comerciais, sem vínculo oficial, sem marcas), a privacidade, como o jogo funciona, as fontes dos dados, o pedido de retirada ou correção e os créditos. O e-mail de contato ainda está marcado como "a publicar".
 
-Ainda falta: dados oficiais de 2027, o canal de contato e a licença do código na página Sobre.
+Ainda falta: dados oficiais de 2027 e o endereço do e-mail de contato na página Sobre.
 
 ## Revisão da seção 5 do CLAUDE.md (17/12/2026)
 
@@ -67,8 +67,8 @@ Ainda falta: dados oficiais de 2027, o canal de contato e a licença do código 
 - Sem rastreamento: conferido. Nenhum script, fonte ou imagem vem de outro site; o único `fetch` lê os JSON do próprio projeto.
 - Sem fotos, rostos, escudos ou marcas: conferido. A imagem de compartilhamento é só texto e pixel art própria.
 - Não usa "Copa do Mundo FIFA" como nome e diz que não é oficial: conferido na abertura, no rodapé e na página Sobre.
-- Página Sobre com propósito, declaração de não comercial, fontes e canal de retirada: feita; **falta o canal de contato**.
-- Código aberto: **falta escolher a licença** (o CLAUDE.md sugere MIT).
+- Página Sobre com propósito, declaração de não comercial, fontes e canal de retirada: feita; o canal é um e-mail só do projeto (decisão do Marcus, 17/12/2026), **falta o endereço**.
+- Código aberto: licença MIT (`LICENSE`, aprovada pelo Marcus em 17/12/2026). Vale só para o código; os dados seguem com crédito às fontes e a fonte em pixel segue a OFL.
 
 **Para a consulta com advogado de direito desportivo:**
 - uso dos nomes reais das atletas;
@@ -92,7 +92,7 @@ Ainda falta: dados oficiais de 2027, o canal de contato e a licença do código 
 
 - **Regra de suspensão por cartões** (`config/motor.json`, bloco `suspensao`): hoje é provisória (vermelho suspende 1 jogo; 2 amarelos suspendem; amarelos zerados depois das quartas). Conferir no regulamento oficial da Copa 2027.
 - `data/copa2027.json`: os 8 grupos (sorteio de 11/12/2026) foram conferidos em três fontes que concordam (UEFA, theScore, CNN), porque as páginas da FIFA não abriram daqui; a FIFA confirma os grupos do Brasil e da Espanha e a repescagem. Falta o **chaveamento oficial do mata-mata** (hoje provisório; só se sabe que os grupos G e H se cruzam) e, depois de 06/03/2027, as vencedoras da repescagem. A força das adversárias vem da posição no ranking FIFA de 07/12/2026 (ESPN; top 10 conferido em outra fonte).
-- Licença do código e crédito dos dados (o CLAUDE.md sugere MIT).
+- Endereço do e-mail de contato do projeto, para a página Sobre.
 
 ## Próximas etapas
 
@@ -128,3 +128,7 @@ config/exibicao.json  regra de exibição dos nomes
 data/                 atletas e seleções reais; copa2027.json de teste; data/ficticio/ com os fictícios
 scripts/              validação, simulação, teste do fluxo, importação do StatsBomb e do FBref (2011 e 2015), geração dos fictícios
 ```
+
+## Licença
+
+Código sob a licença MIT (ver `LICENSE`). Os dados têm crédito às fontes (StatsBomb Open Data, FBref, RSSSF e as fontes dos prêmios) e seguem as condições delas. A fonte em pixel segue a SIL Open Font License 1.1 (`assets/fontes/`).

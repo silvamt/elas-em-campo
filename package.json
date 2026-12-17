@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "description": "Jogo de navegador, gratuito e sem fins comerciais, sobre a história do futebol feminino.",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "gerar-ficticios": "node scripts/gerar-dados-ficticios.js",
