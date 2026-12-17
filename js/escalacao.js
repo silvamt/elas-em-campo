@@ -269,9 +269,25 @@ export function jogadorasDoLado(dados, linhas, config) {
       nome: a.nome_esportivo,
       posicaoCampo: l.posicao,
       forca: dados.forca[a.id] * adequacao(a, l.posicao, config),
-      propensao: dados.propensao[a.id]
+      propensao: dados.propensao[a.id],
+      idade: dados.idades?.[a.id]
     };
   });
+}
+
+/** Uma reserva por posição, sem duplicar quem já está em campo ou está suspensa. */
+export function bancoDoLado(dados, ids, linhas, config, suspensas = new Set()) {
+  const escaladas = new Set(linhas.map((l) => l.atleta));
+  const banco = new Map();
+  for (const id of ids) {
+    const a = dados.atleta[id];
+    if (!a || escaladas.has(id) || suspensas.has(id)) continue;
+    const anterior = banco.get(a.posicao);
+    if (!anterior || dados.forca[id] > dados.forca[anterior.atleta]) {
+      banco.set(a.posicao, { atleta: id, posicao: a.posicao });
+    }
+  }
+  return jogadorasDoLado(dados, [...banco.values()], config);
 }
 
 /** Melhor onze de um elenco histórico adversário (para o Torneio das Lendas). */

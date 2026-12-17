@@ -129,7 +129,7 @@ export function propensaoCartao(atleta, medias, config) {
  * Monta um "lado" de partida. jogadoras: [{ id, nome, posicaoCampo, forca, propensao }]
  * forca já deve vir multiplicada pela adequação à posição.
  */
-export function criarLado({ nome, jogadoras, estilo = 'equilibrado', formacao = '4-4-2', multiplicador = 1, ehUsuario = false, vagasVazias = [] }) {
+export function criarLado({ nome, jogadoras, estilo = 'equilibrado', formacao = '4-4-2', multiplicador = 1, ehUsuario = false, vagasVazias = [], banco = [] }) {
   // O total nominal de cada setor conta todas as vagas da formação, inclusive
   // as que ficaram sem ninguém (suspensões sem reserva): elas contribuem com zero.
   // vagasVazias: posições das vagas sem jogadora, ex.: ['ZAG'].
@@ -140,17 +140,63 @@ export function criarLado({ nome, jogadoras, estilo = 'equilibrado', formacao = 
     nome, estilo, formacao, multiplicador, ehUsuario,
     nominal,
     vagasVazias: vagasVazias.length,
-    jogadoras: jogadoras.map((j) => ({ ...j, ativa: true, amarelos: 0 }))
+    banco: banco.map((j) => ({ ...j })),
+    jogadoras: jogadoras.map((j) => ({ ...j, ativa: true, amarelos: 0, entrouNoMinuto: 0 }))
   };
 }
 
-/** Ataque, defesa e meio atuais de um lado (considera expulsões). */
-export function avaliarLado(lado, config, ruido = 0) {
+/** Força com cansaço, sem alterar a força base nem acumular entre partidas. */
+export function forcaEmCampo(j, estilo, minuto, regra) {
+  if (!regra?.ativo) return j.forca;
+  const idade = Number.isInteger(j.idade) ? j.idade : regra.idade_neutra;
+  const ajuste = Math.max(-regra.limite_ajuste_idade, Math.min(
+    regra.limite_ajuste_idade, (idade - regra.idade_neutra) * regra.ajuste_por_ano
+  ));
+  const minutos = Math.max(0, minuto - (j.entrouNoMinuto ?? 0) - regra.minutos_sem_cansaco);
+  const queda = minutos * regra.queda_por_minuto * (1 + ajuste) * (regra.fator_estilo[estilo] ?? 1);
+  return j.forca * Math.max(0, 1 - queda);
+}
+
+function nomeParaTroca(j, categoria) {
+  return j.nome ?? (j.numero == null ? categoria : `${categoria} ${j.numero}`);
+}
+
+/** Faz no máximo uma troca neste instante, sem repor vagas vazias ou expulsas. */
+export function substituirPorCansaco(lado, indiceLado, minuto, regra) {
+  if (!regra?.ativo || !regra.janelas.includes(minuto)) return null;
+  const opcoes = [];
+  for (const sai of lado.jogadoras) {
+    if (!sai.ativa) continue;
+    const atual = forcaEmCampo(sai, lado.estilo, minuto, regra);
+    for (const [indice, entra] of lado.banco.entries()) {
+      if (entra.posicaoCampo !== sai.posicaoCampo) continue;
+      const ganho = entra.forca - atual;
+      if (ganho >= regra.ganho_minimo) opcoes.push({ sai, entra, indice, ganho });
+    }
+  }
+  if (!opcoes.length) return null;
+  opcoes.sort((a, b) => b.ganho - a.ganho);
+  const melhor = opcoes[0];
+  const { sai, entra, indice } = opcoes.find((o) =>
+    melhor.ganho - o.ganho <= regra.margem_desempate_amarelo && o.sai.amarelos > 0
+  ) ?? melhor;
+  sai.ativa = false;
+  sai.substituida = true;
+  lado.banco.splice(indice, 1);
+  lado.jogadoras.push({ ...entra, ativa: true, amarelos: 0, entrouNoMinuto: minuto });
+  return { tipo: 'substituicao', minuto, lado: indiceLado,
+    saiu: sai.id, entrou: entra.id,
+    nomeSaiu: nomeParaTroca(sai, 'Titular'), nomeEntrou: nomeParaTroca(entra, 'Reserva')
+  };
+}
+
+/** Ataque, defesa e meio atuais de um lado (considera cansaço e expulsões). */
+export function avaliarLado(lado, config, ruido = 0, minuto = 0) {
   const soma = { GOL: 0, DEF: 0, MEI: 0, ATA: 0 };
   let expulsas = lado.vagasVazias ?? 0; // jogadora a menos desde o início conta como expulsão
   for (const j of lado.jogadoras) {
-    if (j.ativa) soma[setorDaPosicao(j.posicaoCampo)] += j.forca;
-    else expulsas++;
+    if (j.ativa) soma[setorDaPosicao(j.posicaoCampo)] += forcaEmCampo(j, lado.estilo, minuto, config.substituicoes);
+    else if (!j.substituida) expulsas++;
   }
   const setor = {};
   for (const s of Object.keys(soma)) setor[s] = lado.nominal[s] > 0 ? soma[s] / lado.nominal[s] : 0;
@@ -202,11 +248,12 @@ export function simularPartida(ladoA, ladoB, opcoes, config, rng) {
   const eventos = [];
   let lambdas = null;
 
-  const recalcular = () => {
-    const av = lados.map((l, i) => avaliarLado(l, config, ruidos[i]));
+  const regra = config.substituicoes;
+  const recalcular = (minuto) => {
+    const av = lados.map((l, i) => avaliarLado(l, config, ruidos[i], minuto));
     lambdas = [golsEsperados(av[0], av[1], config), golsEsperados(av[1], av[0], config)];
   };
-  recalcular();
+  recalcular(0);
 
   const ativas = (l) => l.jogadoras.filter((j) => j.ativa);
 
@@ -219,6 +266,7 @@ export function simularPartida(ladoA, ladoB, opcoes, config, rng) {
   };
 
   for (let minuto = 1; minuto <= 90; minuto++) {
+    if (regra?.ativo && minuto > regra.minutos_sem_cansaco) recalcular(minuto - 1);
     for (let i = 0; i < 2; i++) {
       const outro = 1 - i;
       const l = lados[i];
@@ -260,17 +308,21 @@ export function simularPartida(ladoA, ladoB, opcoes, config, rng) {
       if (r < pVermelho) {
         autora.ativa = false;
         eventos.push({ minuto, tipo: 'vermelho', lado: i, jogadora: autora.id, nome: autora.nome });
-        recalcular();
+        recalcular(minuto - 1);
       } else if (r < pVermelho + pAmarelo) {
         autora.amarelos++;
         if (autora.amarelos >= 2) {
           autora.ativa = false;
           eventos.push({ minuto, tipo: 'segundo_amarelo', lado: i, jogadora: autora.id, nome: autora.nome });
-          recalcular();
+          recalcular(minuto - 1);
         } else {
           eventos.push({ minuto, tipo: 'amarelo', lado: i, jogadora: autora.id, nome: autora.nome });
         }
       }
+    }
+    for (const [i, lado] of lados.entries()) {
+      const troca = substituirPorCansaco(lado, i, minuto, regra);
+      if (troca) eventos.push(troca);
     }
   }
 
@@ -330,6 +382,9 @@ export function ladoPorForca(nome, forca, multiplicador = 1) {
   return criarLado({
     nome,
     multiplicador,
+    banco: POSICOES.map((pos, n) => ({
+      id: null, nome: null, numero: n + 12, posicaoCampo: pos, forca, propensao: 1
+    })),
     jogadoras: posicoes.map((pos, n) => ({
       id: null, nome: null, numero: n + 1, posicaoCampo: pos, forca, propensao: 1
     }))

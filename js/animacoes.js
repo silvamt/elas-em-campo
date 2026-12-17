@@ -280,7 +280,7 @@ export function partidaAnimada(elemento, jogo, avisos = {}) {
   const { ctx } = criarPalco(elemento, PL, PA, 'Animação da partida. Os lances aparecem em texto logo abaixo.');
   const sorte = geradorLance(jogo.numero * 97 + jogo.placar[0] * 7 + jogo.placar[1]);
   const MS_MINUTO = 55;
-  const DUR = { gol: 2400, gol_penalti: 2600, penalti_perdido: 1500, amarelo: 1500, segundo_amarelo: 1800, vermelho: 1600 };
+  const DUR = { gol: 2400, gol_penalti: 2600, penalti_perdido: 1500, amarelo: 1500, segundo_amarelo: 1800, vermelho: 1600, substituicao: 1050 };
   const eventos = jogo.eventos;
   const placar = [0, 0];
   const emCampo = [6, 6];
@@ -396,6 +396,19 @@ export function partidaAnimada(elemento, jogo, avisos = {}) {
         const ate = [atacaDireita ? 186 : 5, MEIO_Y - 14];
         desenharJogo(t, lerp(atacaDireita ? 168 : 23, ate[0], k), lerp(MEIO_Y, ate[1], k), ev.minuto);
         faixaTexto(ctx, 'PÊNALTI PERDIDO', TOPO + 4);
+      } else if (ev.tipo === 'substituicao') {
+        desenharJogo(t, bolaDe[0], bolaDe[1], ev.minuto);
+        const x = ev.lado === 0 ? 58 : PL - 58;
+        const y = PA - 18;
+        const k = suave(u / DUR.substituicao);
+        ret(ctx, x - 25, y - 8, 50, 24, COR.fundo);
+        // Plaquinha e dois movimentos na lateral; a contagem em campo não muda.
+        ret(ctx, x - 8, y - 9, 16, 8, COR.preto);
+        ret(ctx, x - 6, y - 7, 5, 4, COR.vermelho);
+        ret(ctx, x + 1, y - 7, 5, 4, COR.verde);
+        jogadora(ctx, x - 12, lerp(y - 2, y + 10, k), LADOS[ev.lado]);
+        jogadora(ctx, x + 12, lerp(y + 10, y - 2, k), LADOS[ev.lado]);
+        faixaTexto(ctx, 'TROCA', TOPO + 4);
       } else {
         desenharJogo(t, bolaDe[0], bolaDe[1], ev.minuto);
         cenaCartao(ctx, ev, u);

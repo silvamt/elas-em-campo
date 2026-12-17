@@ -430,6 +430,12 @@ function prejogo() {
 // ---------------------------------------------------------------------------
 
 function descreverEvento(ev, c, jogo) {
+  if (ev.tipo === 'substituicao') {
+    const sai = ev.saiu && dados.atleta[ev.saiu] ? nome(ev.saiu) : ev.nomeSaiu;
+    const entra = ev.entrou && dados.atleta[ev.entrou] ? nome(ev.entrou) : ev.nomeEntrou;
+    return `<li class="evento ev-substituicao lado-${ev.lado}"><span class="minuto">${ev.minuto}′</span>
+      <span>Sai <strong>${esc(sai)}</strong>, entra <strong>${esc(entra)}</strong></span></li>`;
+  }
   const time = ev.lado === 0 ? c.nomeTime : jogo.adversaria.nome;
   const quem = ev.jogadora && dados.atleta[ev.jogadora] ? nome(ev.jogadora) : null;
   const icone = {
@@ -485,7 +491,7 @@ function iniciarAnimacaoPartida() {
   const controle = partidaAnimada(document.getElementById('palco-partida'), jogo, {
     aoMinuto(m) { relogio.textContent = `${m}'`; },
     aoEvento(ev) {
-      tocar({ gol: 'gol', gol_penalti: 'gol', penalti_perdido: 'perdido' }[ev.tipo] ?? 'cartao');
+      if (ev.tipo !== 'substituicao') tocar({ gol: 'gol', gol_penalti: 'gol', penalti_perdido: 'perdido' }[ev.tipo] ?? 'cartao');
       lista.insertAdjacentHTML('beforeend', descreverEvento(ev, c, jogo));
       if (ev.placar) placar.innerHTML = `${esc(c.nomeTime)} <strong>${ev.placar[0]} x ${ev.placar[1]}</strong> ${esc(jogo.adversaria.nome)}`;
     },
@@ -739,7 +745,7 @@ async function iniciar() {
     copa = cp;
     idadesDaCopa = idades;
     configurarNomes(exib);
-    dados = indexarDados(atletas, selecoes, config);
+    dados = indexarDados(atletas, selecoes, config, idades?.por_id);
     // Aviso de protótipo: antes era uma faixa verde no alto de todas as telas;
     // a pedido do Marcus (16/12/2026, "atrapalhando a jogatina") virou uma nota
     // discreta só na abertura.
