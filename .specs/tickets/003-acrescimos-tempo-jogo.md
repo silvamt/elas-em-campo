@@ -1,6 +1,6 @@
 # 003 — Simular acréscimos por evento
 
-Status: in_progress
+Status: done
 Prioridade: média
 Responsável: GitHub Copilot CLI, Mac
 Reservado em: 2026-12-17 18:18
@@ -47,7 +47,7 @@ O usuário aprovou a abordagem completa: acrescentar 30 segundos por evento regi
 - [x] Eventos durante os acréscimos podem alterar o resultado e acrescentam novo tempo, sem risco de laço infinito.
 - [x] A animação e os registros mostram corretamente os acréscimos do primeiro e do segundo tempo.
 - [x] Testes focados e fluxo de campanha passam; simulação reporta duração adicional por partida.
-- [ ] Diff revisado e commit local criado.
+- [x] Diff revisado e commit local criado.
 
 ## Achados
 
@@ -66,6 +66,7 @@ O usuário aprovou a abordagem completa: acrescentar 30 segundos por evento regi
 - 2026-12-17 (GitHub Copilot CLI, Mac): `npm run validar`, `npm run testar`, `npm run testar-acrescimos`, `npm run testar-animacao`, `node scripts/testar-substituicoes.js`, `node scripts/testar-cartao.js`, `node scripts/testar-idiomas.js`, verificações de sintaxe/JSON e `git diff --check` passaram. A validação manteve o aviso preexistente de chaveamento provisório de 2027 sem fonte oficial.
 - 2026-12-17 (GitHub Copilot CLI, Mac): teste determinístico cobre gol tardio, pênalti convertido, cartão amarelo, segundo amarelo, vermelho direto, substituições e o limite de segurança; os lances tardios alteram o placar e prolongam o tempo.
 - 2026-12-17 (GitHub Copilot CLI, Mac): `node scripts/simular-campanhas.js 2000 12345` concluiu em 12,1 s. Média de acréscimos: Copa 2027 6,63 min/jogo; Lendas 5,37 min/jogo. Campanhas perfeitas: 1,6% e 3,6%, respectivamente.
+- 2026-12-17 (GitHub Copilot CLI, Mac): diff revisado; commit local `c4e2aa1` (`Add event-based stoppage time`) inclui 15 arquivos, listados e conferidos após o commit.
 
 ## Questões pendentes
 
@@ -73,4 +74,4 @@ O usuário aprovou a abordagem completa: acrescentar 30 segundos por evento regi
 
 ## Próximo passo
 
-Conferir a lista final de arquivos, criar o commit local e encerrar o ticket.
+Concluído.
