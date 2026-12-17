@@ -172,3 +172,9 @@ abbr { text-decoration: none; }
 .imagem-resumo { display: block; width: 100%; max-width: 360px; height: auto; margin: .75rem auto; image-rendering: pixelated; border: 2px solid var(--borda); }
 a.botao { display: block; text-align: center; text-decoration: none; color: var(--texto); }
 .compartilhar { margin-top: 1.5rem; }
+
+/* Página Sobre: texto longo na fonte do sistema, com respiro entre os itens. */
+.texto-longo { font-size: 1rem; line-height: 1.6; }
+.texto-longo ul { padding-left: 1.25rem; }
+.texto-longo li { margin: .4rem 0; }
+.texto-longo h2 { margin-top: 1.75rem; }

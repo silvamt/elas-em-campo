@@ -20,6 +20,7 @@ export const TEXTOS = {
   som_off: 'Som: desligado',
   formacao: 'Formação',
   estilo: 'Estilo de jogo',
+  sobre_link: 'Sobre o jogo, fontes e contato',
   escolha: 'Escolha das atletas',
   escolha_eu: 'Eu escolho',
   escolha_eu_desc: 'Em cada vaga saem 4 atletas sorteadas e você fica com uma.',

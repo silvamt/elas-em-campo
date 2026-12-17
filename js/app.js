@@ -144,7 +144,7 @@ function abertura() {
     <button class="botao secundario" data-acao="animacoes" aria-pressed="${animacoesLigadas()}">${esc(animacoesLigadas() ? t('animacoes_on') : t('animacoes_off'))}</button>
     ${botaoSom()}
   </section>
-  <p class="nota">${esc(t('aviso_nao_oficial'))}</p>
+  <p class="nota">${esc(t('aviso_nao_oficial'))} <a href="sobre.html">${esc(t('sobre_link'))}</a></p>
   ${avisoPrototipo ? `<p class="nota">${esc(avisoPrototipo)}</p>` : ''}`;
 }
 

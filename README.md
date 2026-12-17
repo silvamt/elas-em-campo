@@ -56,7 +56,25 @@ node scripts/importar-statsbomb.js 2023=<pasta>  # gera os dados reais a partir 
 - Imagem de compartilhamento gerada no próprio aparelho (`js/compartilhar.js`, 1080 x 1440, sem fotos): resultado, jogos, artilheira, cartões, árbitra mais rigorosa e escalação. Botão de compartilhar do aparelho, quando existe, e "Baixar imagem".
 - **Fonte de pixel:** "Elas Pixel", subconjunto da Press Start 2P (de Cody "CodeMan38" Boisclair), sob a SIL Open Font License 1.1, renomeada por causa do nome reservado da licença. Licença e créditos em `assets/fontes/`.
 
-Ainda falta: dados oficiais de 2027 e página Sobre.
+- **Página Sobre (etapa 5, 17/12/2026):** `sobre.html`, aberta pelo link na abertura e no rodapé. Traz o propósito, os avisos (sem fins comerciais, sem vínculo oficial, sem marcas), a privacidade, como o jogo funciona, as fontes dos dados, o pedido de retirada ou correção e os créditos. O canal de contato e a licença do código ainda estão marcados como "a publicar".
+
+Ainda falta: dados oficiais de 2027, o canal de contato e a licença do código na página Sobre.
+
+## Revisão da seção 5 do CLAUDE.md (17/12/2026)
+
+- Sem anúncios, doações, patrocínio ou afiliados: conferido, nada disso no código.
+- Sem cadastro, login ou coleta de dados: conferido. O `localStorage` só guarda as preferências de animação e de som (`guardar()` em `js/app.js`).
+- Sem rastreamento: conferido. Nenhum script, fonte ou imagem vem de outro site; o único `fetch` lê os JSON do próprio projeto.
+- Sem fotos, rostos, escudos ou marcas: conferido. A imagem de compartilhamento é só texto e pixel art própria.
+- Não usa "Copa do Mundo FIFA" como nome e diz que não é oficial: conferido na abertura, no rodapé e na página Sobre.
+- Página Sobre com propósito, declaração de não comercial, fontes e canal de retirada: feita; **falta o canal de contato**.
+- Código aberto: **falta escolher a licença** (o CLAUDE.md sugere MIT).
+
+**Para a consulta com advogado de direito desportivo:**
+- uso dos nomes reais das atletas;
+- termos de uso do FBref (Sports Reference) para os dados de 2011 e 2015;
+- termos da licença do StatsBomb Open Data (uso não comercial com crédito) para 2019 e 2023;
+- uso de "Copa 2027" e do nome dos países no jogo.
 
 ## Decisões registradas
 
