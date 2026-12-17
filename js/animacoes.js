@@ -264,7 +264,7 @@ function cenaCartao(ctx, ev, tempo) {
 }
 
 /** Troca vista da lateral, na mesma linguagem visual dos cartões. */
-function cenaSubstituicao(ctx, ev, t) {
+function cenaSubstituicao(ctx, ev, tempo) {
   const cores = LADOS[ev.lado];
   ret(ctx, 44, 35, 108, 62, COR.preto);
   ret(ctx, 42, 33, 108, 62, COR.nevoa);
@@ -273,7 +273,7 @@ function cenaSubstituicao(ctx, ev, t) {
   ret(ctx, 42, 64, 108, 1, COR.branco);
 
   // Duas trajetórias separadas: sai à esquerda, entra à direita.
-  const k = suave((t - 80) / 590);
+  const k = suave((tempo - 80) / 590);
   jogadora(ctx, 64, lerp(54, 77, k), cores);
   jogadora(ctx, 128, lerp(77, 54, k), cores);
   const setaCima = ['..#..', '.###.', '#####', '..#..', '..#..', '..#..', '..#..'];
@@ -283,8 +283,8 @@ function cenaSubstituicao(ctx, ev, t) {
 }
 
 /** Cena de gol: a bola entra e a tela alterna (menos de 3 trocas por segundo). */
-function cenaGol(ctx, ev, t, placar) {
-  const troca = Math.floor(t / PISCA_MS) % 2;
+function cenaGol(ctx, ev, tempo, placar) {
+  const troca = Math.floor(tempo / PISCA_MS) % 2;
   ret(ctx, 0, TOPO, PL, PA - TOPO, troca ? COR.roxo : COR.painel);
   ret(ctx, 22, 30, 148, 76, COR.preto);
   ret(ctx, 20, 28, 148, 76, COR.fundo);
@@ -419,14 +419,14 @@ export function partidaAnimada(elemento, jogo, avisos = {}) {
     return true;
   };
 
-  return animar((t) => {
-    const dt = t - ultimo;
-    ultimo = t;
-    if (penal || (fimTempo !== null && t - fimTempo > 900 && jogo.penaltis)) return quadroPenaltis(t);
+  return animar((tempo) => {
+    const dt = tempo - ultimo;
+    ultimo = tempo;
+    if (penal || (fimTempo !== null && tempo - fimTempo > 900 && jogo.penaltis)) return quadroPenaltis(tempo);
 
     // Cena de um evento em curso.
     if (cena) {
-      const u = t - cena.inicio;
+      const u = tempo - cena.inicio;
       const ev = cena.ev;
       if (ev.tipo === 'gol_penalti' || ev.tipo === 'penalti_perdido') {
         faixaPlacar(ctx, placar, ev.minuto);
@@ -437,10 +437,10 @@ export function partidaAnimada(elemento, jogo, avisos = {}) {
         const ate = [atacaDireita ? 190 : 1, cena.alturaGol];
         if (u < 700) {
           const k = suave(u / 700);
-          desenharJogo(t, lerp(de[0], ate[0], k), lerp(de[1], ate[1], k), ev.minuto);
+          desenharJogo(tempo, lerp(de[0], ate[0], k), lerp(de[1], ate[1], k), ev.minuto);
         } else cenaGol(ctx, ev, u - 700, placar);
       } else {
-        desenharJogo(t, ...cena.bolaDe, ev.minuto);
+        desenharJogo(tempo, ...cena.bolaDe, ev.minuto);
         if (ev.tipo === 'substituicao') cenaSubstituicao(ctx, ev, u);
         else cenaCartao(ctx, ev, u);
       }
@@ -460,25 +460,25 @@ export function partidaAnimada(elemento, jogo, avisos = {}) {
     if (idx < eventos.length && eventos[idx].minuto <= minuto) {
       const ev = eventos[idx++];
       if (ev.placar) { placar[0] = ev.placar[0]; placar[1] = ev.placar[1]; }
-      cena = { ev, inicio: t, bolaDe: coordenadasBola(), alturaGol: MEIO_Y - 3 + Math.round(sorte() * 6) };
+      cena = { ev, inicio: tempo, bolaDe: coordenadasBola(), alturaGol: MEIO_Y - 3 + Math.round(sorte() * 6) };
       avisos.aoEvento?.(ev);
       return true;
     }
     if (minuto >= 90 && idx >= eventos.length) {
       const [bx, by] = coordenadasBola();
-      if (fimTempo === null) { fimTempo = t; avisos.aoFimTempo?.(); }
-      desenharJogo(t, bx, by, 90);
+      if (fimTempo === null) { fimTempo = tempo; avisos.aoFimTempo?.(); }
+      desenharJogo(tempo, bx, by, 90);
       faixaTexto(ctx, jogo.penaltis ? t('canvas.penalties') : t('canvas.full_time'), 60);
-      return t - fimTempo < 1000 || Boolean(jogo.penaltis);
+      return tempo - fimTempo < 1000 || Boolean(jogo.penaltis);
     }
-    if (!bolaPara) bolaPara = alvoPasse(t);
+    if (!bolaPara) bolaPara = alvoPasse(tempo);
     bolaT += dt;
     if (bolaT >= MS_PASSE) {
       bolaDe = bolaPara;
-      bolaPara = alvoPasse(t);
+      bolaPara = alvoPasse(tempo);
       bolaT %= MS_PASSE;
     }
-    desenharJogo(t, ...coordenadasBola(), minuto);
+    desenharJogo(tempo, ...coordenadasBola(), minuto);
     return true;
   }, 180000);
 }

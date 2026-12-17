@@ -21,7 +21,7 @@ Depois abra `http://localhost:8080`.
 
 ## Idiomas
 
-A interface e as páginas Sobre estão disponíveis em português do Brasil, inglês e espanhol. Use o seletor de idioma no cabeçalho; a preferência fica salva apenas no aparelho.
+A interface e as páginas Sobre estão disponíveis em português do Brasil, inglês e espanhol. Use o seletor de idioma no rodapé da tela inicial; a preferência fica salva apenas no aparelho.
 
 ## Scripts
 
@@ -29,6 +29,7 @@ A interface e as páginas Sobre estão disponíveis em português do Brasil, ing
 node scripts/validar-dados.js        # confere esquema, IDs, posições e fontes dos dados
 node scripts/testar-fluxo.js         # joga campanhas completas com escolhas aleatórias
 node scripts/testar-substituicoes.js # confere as janelas, o banco e a expulsão
+node scripts/testar-animacao.js       # confere que a partida continua após gols e encerra no fim
 node scripts/testar-idiomas.js       # confere traduções e preferência local de idioma
 node scripts/simular-campanhas.js    # milhares de campanhas: taxa de título e de campanha perfeita
 ```

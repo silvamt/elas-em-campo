@@ -10,6 +10,7 @@
     "validar": "node scripts/validar-dados.js",
     "simular": "node scripts/simular-campanhas.js",
     "testar": "node scripts/testar-fluxo.js",
+    "testar-animacao": "node scripts/testar-animacao.js",
     "testar-idiomas": "node scripts/testar-idiomas.js",
     "servir": "python3 -m http.server 8080"
   }
