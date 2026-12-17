@@ -10,3 +10,6 @@
 - Considerar 0,5 minuto por evento de gol, pênalti, cartão ou substituição como acréscimo inicial do jogo.
 - Implementar acréscimos completos com 30 segundos por evento registrado, separados por tempo, e permitir lances durante os acréscimos; contar cada evento registrado uma vez.
 - Prosseguir com a implementação dos acréscimos sem consultor Opus, indisponível nesta sessão, após informar que o escopo recomendava um modelo mais forte.
+- Quiz educativo: uma pergunta antes de cada partida; cada acerto concede bônus de 2% à força do time somente naquela partida, sem acumular. Aprovado pelo usuário após simulação de campanhas.
+- Quiz educativo: usar perguntas factuais de múltipla escolha, com quatro alternativas. Resposta errada não concede bônus nem reduz a força; antes e durante a partida, mostrar apenas se houve acerto. Exibir gabarito, explicação e fonte somente ao fim da campanha, para incentivar pesquisa.
+- Prosseguir com a implementação do quiz sem revisão prévia do consultor Opus, indisponível nesta sessão. O usuário autorizou após apresentação do plano.

@@ -39,7 +39,9 @@ node scripts/testar-substituicoes.js # confere as janelas, o banco e a expulsão
 node scripts/testar-animacao.js      # confere eventos tardios e fim após os acréscimos
 node scripts/testar-cartao.js        # confere que o cartão de compartilhamento não corta frases
 node scripts/testar-idiomas.js       # confere traduções e preferência local de idioma
+node scripts/testar-quiz.js          # confere perguntas, fontes, bônus e respostas do quiz
 node scripts/simular-campanhas.js    # milhares de campanhas: taxa de título e de campanha perfeita
+node scripts/simular-quiz.js         # compara campanhas com todos os erros e todos os acertos
 ```
 
 ### Dados
@@ -47,6 +49,7 @@ node scripts/simular-campanhas.js    # milhares de campanhas: taxa de título e 
 - **2019 e 2023:** [StatsBomb Open Data](https://github.com/statsbomb/open-data), gerados com `scripts/importar-statsbomb.js`.
 - **2011 e 2015:** [FBref](https://fbref.com), transcritos em `scripts/fontes/` e gerados com `scripts/importar-fbref.js`, com os gols conferidos no [RSSSF](https://rsssf.org).
 - **Copa 2027:** grupos reais do sorteio de 11/12/2026 em `data/copa2027.json`. O chaveamento do mata-mata ainda é provisório.
+- **Quiz:** `data/quiz.json` reúne perguntas históricas com links para páginas oficiais da FIFA; as respostas e fontes aparecem ao fim da campanha.
 
 Nenhuma estatística é preenchida de memória: campo sem fonte fica `null`. Não edite `data/atletas.json` nem `data/selecoes.json` à mão.
 
@@ -103,7 +106,9 @@ node scripts/testar-substituicoes.js # checks substitution windows, bench, and d
 node scripts/testar-animacao.js      # checks late events and full time after stoppage time
 node scripts/testar-cartao.js        # checks that the share card displays complete text
 node scripts/testar-idiomas.js       # checks translations and local language preference
+node scripts/testar-quiz.js          # checks quiz questions, sources, bonus, and answers
 node scripts/simular-campanhas.js    # simulates campaigns and reports title and perfect-campaign rates
+node scripts/simular-quiz.js         # compares campaigns with all wrong and all correct answers
 ```
 
 ### Data
@@ -111,6 +116,7 @@ node scripts/simular-campanhas.js    # simulates campaigns and reports title and
 - **2019 and 2023:** [StatsBomb Open Data](https://github.com/statsbomb/open-data), generated with `scripts/importar-statsbomb.js`.
 - **2011 and 2015:** [FBref](https://fbref.com), transcribed in `scripts/fontes/` and generated with `scripts/importar-fbref.js`; goals are cross-checked against [RSSSF](https://rsssf.org).
 - **2027 Cup:** the real groups from the 11 December 2026 draw are in `data/copa2027.json`. The knockout bracket is still provisional.
+- **Quiz:** `data/quiz.json` contains historical questions linked to official FIFA pages; answers and sources appear at the end of the campaign.
 
 No statistics are filled in from memory: unknown fields are `null`. Do not edit `data/atletas.json` or `data/selecoes.json` by hand.
 
@@ -167,7 +173,9 @@ node scripts/testar-substituicoes.js # verifica las ventanas, el banco y las exp
 node scripts/testar-animacao.js      # comprueba los eventos tardíos y el final tras el tiempo añadido
 node scripts/testar-cartao.js        # comprueba que la tarjeta para compartir muestre el texto completo
 node scripts/testar-idiomas.js       # verifica las traducciones y el idioma guardado localmente
+node scripts/testar-quiz.js          # verifica las preguntas, fuentes, bonificación y respuestas
 node scripts/simular-campanhas.js    # simula campañas e informa las tasas de títulos y campañas perfectas
+node scripts/simular-quiz.js         # compara campañas con todos los errores y todos los aciertos
 ```
 
 ### Datos
@@ -175,6 +183,7 @@ node scripts/simular-campanhas.js    # simula campañas e informa las tasas de t
 - **2019 y 2023:** [StatsBomb Open Data](https://github.com/statsbomb/open-data), generado con `scripts/importar-statsbomb.js`.
 - **2011 y 2015:** [FBref](https://fbref.com), transcrito en `scripts/fontes/` y generado con `scripts/importar-fbref.js`; los goles se verifican con [RSSSF](https://rsssf.org).
 - **Copa 2027:** los grupos reales del sorteo del 11 de diciembre de 2026 están en `data/copa2027.json`. El cuadro eliminatorio todavía es provisional.
+- **Cuestionario:** `data/quiz.json` reúne preguntas históricas con enlaces a páginas oficiales de la FIFA; las respuestas y fuentes aparecen al final de la campaña.
 
 No se inventan estadísticas: los campos sin datos quedan como `null`. No edites a mano `data/atletas.json` ni `data/selecoes.json`.
 

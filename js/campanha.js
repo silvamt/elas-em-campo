@@ -6,6 +6,7 @@ import { criarLado, ladoPorForca, simularPartida, simularRapido, avaliarLado } f
 import { escalacaoDoJogo, jogadorasDoLado, bancoDoLado, melhorOnze, elencosUsados, vagasDaFormacao } from './escalacao.js';
 import { sortearArbitra, sortearVaga, sortearAdversariasLendas } from './sorteio.js';
 import { poisson } from './aleatorio.js';
+import { multiplicadorQuiz } from './quiz.js';
 
 export const USUARIO = 'USR';
 export const FASES_MATA_MATA = ['oitavas', 'quartas', 'semifinal', 'final'];
@@ -224,6 +225,7 @@ function ladoAdversaria(c, adversaria, dados, config) {
 export function jogarJogoAtual(c, montagem, dados, config, rng) {
   const jogo = c.jogoAtual;
   if (!jogo) throw new Error('Nenhum jogo preparado.');
+  const bonusQuiz = multiplicadorQuiz(jogo.quiz?.correta, config.quiz.bonus_forca_acerto);
   const suspensas = new Set(c.suspensas);
   const { linhas, vazias } = escalacaoDoJogo(montagem, suspensas);
   const ladoUsuario = criarLado({
@@ -232,6 +234,7 @@ export function jogarJogoAtual(c, montagem, dados, config, rng) {
     banco: bancoDoLado(dados, Object.values(montagem.reservas), linhas, config, suspensas, false),
     estilo: c.estilo,
     formacao: montagem.formacao,
+    multiplicador: bonusQuiz,
     ehUsuario: true,
     vagasVazias: vazias.map((id) => vagasDaFormacao(montagem.formacao).find((v) => v.id === id).posicao)
   });
@@ -245,6 +248,7 @@ export function jogarJogoAtual(c, montagem, dados, config, rng) {
 
   const registro = {
     ...jogo,
+    bonusQuiz,
     escalacao: linhas.map((l) => ({ atleta: l.atleta, vaga: l.vaga, substituiu: l.substituiu })),
     vagasSemJogadora: vazias,
     suspensasNoJogo: [...suspensas],

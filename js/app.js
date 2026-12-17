@@ -22,11 +22,14 @@ import {
 import { carregarFonte, embaralhar, roleta, sorteioGrupo, partidaAnimada, titulo as animarTitulo } from './animacoes.js';
 import { somLigado, ligarSom, retomarAudio, tocar } from './sons.js';
 import { desenharCartao, canvasParaBlob, compartilharArquivo } from './compartilhar.js';
+import { validarPerguntas, prepararPergunta, registrarResposta } from './quiz.js';
 
 const app = document.getElementById('app');
 const preferencias = carregar();
 definirIdioma(preferencias?.idioma);
 let config, copa, dados, rng;
+let perguntasQuiz = [];
+let perguntasQuizPorId = new Map();
 let idadesDaCopa = null;
 let estado = null;
 let controleAnim = null;    // animação em canvas em curso (tem parar())
@@ -421,6 +424,25 @@ function prejogo() {
   const jogo = prepararProximoJogo(c, dados, config, rng);
   guardar();
   if (!jogo) return fim();
+  const quizJogo = prepararPergunta(c, perguntasQuiz, rng);
+  const perguntaQuiz = perguntasQuizPorId.get(quizJogo.id);
+  if (!perguntaQuiz) throw new Error(`Pergunta ausente: ${quizJogo.id}`);
+  const idiomaQuiz = obterIdioma();
+  const alternativasQuiz = perguntaQuiz.alternativas[idiomaQuiz];
+  const respostaRegistrada = quizJogo.correta !== null;
+  const quizHtml = `<section class="quiz">
+    <h2>${esc(t('quiz_title'))}</h2>
+    <p class="nota">${esc(t('quiz_bonus_rule', { percent: Math.round(config.quiz.bonus_forca_acerto * 100) }))}</p>
+    <p class="pergunta">${esc(perguntaQuiz.enunciado[idiomaQuiz])}</p>
+    ${respostaRegistrada
+      ? `<p class="quiz-feedback" role="status">${esc(t(quizJogo.correta ? 'quiz_correct' : 'quiz_incorrect', { percent: Math.round(config.quiz.bonus_forca_acerto * 100) }))}</p>`
+      : `<form id="form-quiz">
+        <fieldset class="escolha"><legend>${esc(t('quiz_select'))}</legend>
+          ${alternativasQuiz.map((alternativa, indice) => `<label class="opcao"><input type="radio" name="resposta" value="${indice}" required> ${esc(alternativa)}</label>`).join('')}
+        </fieldset>
+        <button type="submit" class="botao destaque">${esc(t('quiz_submit'))}</button>
+      </form>`}
+    </section>`;
   const m = estado.montagem;
   const susp = new Set(c.suspensas);
   const { linhas, vazias } = escalacaoDoJogo(m, susp);
@@ -442,7 +464,8 @@ function prejogo() {
       <p class="arbitra">${esc(t('referee'))}: <strong>${esc(jogo.arbitra.nome)}</strong> <span class="nota">(${esc(t('fictional_name'))})</span><br>
       <span class="perfil perfil-${esc(jogo.arbitra.perfil)}">${esc(t(`perfil_dica.${jogo.arbitra.perfil}`))}</span></p>
     </section>
-    <button class="botao destaque" data-acao="jogar">${esc(t('play'))}</button>
+    ${quizHtml}
+    ${respostaRegistrada ? `<button class="botao destaque" data-acao="jogar">${esc(t('play'))}</button>` : ''}
     ${botaoSom()}
     <section>
       <h2>${esc(t('lineup_this_match'))}</h2>
@@ -596,6 +619,18 @@ function fim() {
   const c = estado.campanha;
   const r = resumoCampanha(c, dados);
   const campea = c.situacao === 'campea';
+  const idiomaQuiz = obterIdioma();
+  const revisaoQuiz = c.jogos.filter((jogo) => jogo.quiz).map((jogo) => {
+    const pergunta = perguntasQuizPorId.get(jogo.quiz.id);
+    if (!pergunta) throw new Error(`Pergunta ausente: ${jogo.quiz.id}`);
+    const respostaCorreta = pergunta.alternativas[idiomaQuiz][pergunta.resposta_correta];
+    return `<li>
+      <p><strong>${esc(t('match_of', { n: jogo.numero }))}:</strong> ${esc(pergunta.enunciado[idiomaQuiz])}</p>
+      <p><strong>${esc(t('quiz_correct_answer'))}:</strong> ${esc(respostaCorreta)}</p>
+      <p><strong>${esc(t('quiz_explanation'))}:</strong> ${esc(pergunta.explicacao[idiomaQuiz])}</p>
+      <p><strong>${esc(t('quiz_source'))}:</strong> <a href="${esc(pergunta.fonte.url)}" rel="noopener" target="_blank">${esc(pergunta.fonte.titulo)}</a></p>
+    </li>`;
+  }).join('');
   const trofeu = campea ? `<div id="palco-titulo" class="palco-caixa"></div>
     ${animacoesLigadas() && !estado.tituloVisto ? `<button class="botao secundario" id="pular-titulo" data-acao="pular-titulo">${esc(t('pular'))}</button>` : ''}` : '';
   return `${cabecalho(esc(resultadoCampanha(c)), r.perfeita ? `<p class="destaque-texto">${esc(t('campaign_perfect'))}</p>` : '')}
@@ -610,6 +645,7 @@ function fim() {
       ${r.maisRigorosa ? `<p>${esc(t('strictest_referee'))}: <strong>${esc(r.maisRigorosa.nome)}</strong> (${esc(t(`profile.${r.maisRigorosa.perfil}`))}), ${esc(t('cards_in_match', { cards: r.maisRigorosa.cartoes, match: r.maisRigorosa.jogo }))}</p>` : ''}
       <p>${esc(t('goals_for_against', { for: r.golsPro, against: r.golsContra }))}</p>
     </section>
+    ${revisaoQuiz ? `<section class="quiz-resumo"><h2>${esc(t('quiz_review_title'))}</h2><ol>${revisaoQuiz}</ol></section>` : ''}
     <label class="pilha">${esc(t('share_summary_text'))}
       <textarea id="resumo-texto" rows="8" readonly>${esc(textoResumo(c, r))}</textarea>
     </label>
@@ -721,6 +757,7 @@ const acoes = {
   'pular-embaralhar'() { pararAnimacao(); mostrarSorteadas(); },
   'ir-prejogo'() { ir(estado.campanha.situacao === 'em_andamento' ? 'prejogo' : 'fim'); },
   jogar() {
+    if (estado.campanha.jogoAtual?.quiz?.correta == null) return;
     jogarJogoAtual(estado.campanha, estado.montagem, dados, config, rng);
     estado.partidaCompleta = false;
     ir('partida');
@@ -791,6 +828,18 @@ app.addEventListener('click', (e) => {
 app.addEventListener('submit', (e) => {
   e.preventDefault();
   const f = new FormData(e.target);
+  if (e.target.id === 'form-quiz') {
+    const jogo = estado.campanha.jogoAtual;
+    const pergunta = perguntasQuizPorId.get(jogo?.quiz?.id);
+    const resposta = f.get('resposta');
+    if (!jogo || !pergunta || typeof resposta !== 'string') {
+      e.target.reportValidity();
+      return;
+    }
+    registrarResposta(estado.campanha, pergunta, Number(resposta));
+    desenhar();
+    return;
+  }
   if (e.target.id === 'form-troca') {
     trocarTitularReserva(estado.montagem, f.get('vaga'), f.get('setor'));
     ir('prejogo');
@@ -819,16 +868,19 @@ async function lerJson(caminho) {
 async function iniciar() {
   const salvo = preferencias;
   try {
-    const [cfg, exib, atletas, selecoes, cp, idades] = await Promise.all([
+    const [cfg, exib, atletas, selecoes, cp, idades, quiz] = await Promise.all([
       lerJson('config/motor.json'), lerJson('config/exibicao.json'),
       lerJson('data/atletas.json'), lerJson('data/selecoes.json'), lerJson('data/copa2027.json'),
-      lerJson('data/idades.json').catch(() => null)
+      lerJson('data/idades.json').catch(() => null), lerJson('data/quiz.json')
     ]);
     config = cfg;
     copa = cp;
     idadesDaCopa = idades;
     configurarNomes(exib);
     dados = indexarDados(atletas, selecoes, config, idades?.por_id);
+    validarPerguntas(quiz.registros);
+    perguntasQuiz = quiz.registros;
+    perguntasQuizPorId = new Map(perguntasQuiz.map((pergunta) => [pergunta.id, pergunta]));
     // Aviso de protótipo: antes era uma faixa verde no alto de todas as telas;
     // a pedido do Marcus (16/12/2026, "atrapalhando a jogatina") virou uma nota
     // discreta só na abertura.

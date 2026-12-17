@@ -36,6 +36,10 @@
     "segundos_por_evento": 30,
     "max_eventos_contabilizados_por_tempo": 120
   },
+  "quiz": {
+    "_sobre": "Bônus temporário aplicado à força do time somente na partida em que a pessoa acerta a pergunta.",
+    "bonus_forca_acerto": 0.02
+  },
   "adequacao_posicao": {
     "_sobre": "Multiplicador da força conforme a posição em que a atleta joga.",
     "mesma": 1.0,
