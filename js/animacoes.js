@@ -4,6 +4,7 @@
 // (com parar() e a promessa fim), para o botão "pular" funcionar sempre.
 
 import { COR, PISCA_MS, criarPalco, ret, sprite, animar, lerp, suave, numeros, larguraNumeros } from './pixel.js';
+import { t } from './textos.js';
 
 const FONTE = '8px "Elas Pixel", monospace';
 
@@ -27,7 +28,7 @@ function texto(ctx, s, x, y, cor, alinhar = 'left') {
 
 export function embaralhar(elemento, quantidade = 4) {
   const L = 160, A = 64;
-  const { ctx } = criarPalco(elemento, L, A, 'Embaralhando as atletas sorteadas');
+  const { ctx } = criarPalco(elemento, L, A, t('canvas.shuffle'));
   const larg = 26, alt = 36, gap = 10;
   const x0 = Math.round((L - (quantidade * larg + (quantidade - 1) * gap)) / 2);
   const posicao = (i) => x0 + i * (larg + gap);
@@ -92,7 +93,7 @@ export function embaralhar(elemento, quantidade = 4) {
 
 export function roleta(elemento, opcoes, escolhida) {
   const L = 224, A = 100;
-  const { ctx } = criarPalco(elemento, L, A, `Sorteio da vaga entre ${opcoes.join(', ')}`);
+  const { ctx } = criarPalco(elemento, L, A, t('canvas.draw_slot', { teams: opcoes.join(', ') }));
   const passos = 7 + ((escolhida - 7) % opcoes.length + opcoes.length) % opcoes.length; // termina na escolhida
   const total = passos * PISCA_MS + 700;
   return animar((t) => {
@@ -121,7 +122,7 @@ export function roleta(elemento, opcoes, escolhida) {
 
 export function sorteioGrupo(elemento, finais, candidatas) {
   const L = 224, A = 100;
-  const { ctx } = criarPalco(elemento, L, A, `Sorteio do grupo: ${finais.join(', ')}`);
+  const { ctx } = criarPalco(elemento, L, A, t('canvas.draw_group', { teams: finais.join(', ') }));
   const PISCADAS = 4; // trocas de nome em cada caixa antes de parar
   const fase = PISCADAS * PISCA_MS + 300; // duração de cada caixa
   const total = finais.length * fase + 700;
@@ -229,7 +230,7 @@ function faixaTexto(ctx, s, y, fundo = COR.preto, cor = COR.branco) {
 }
 
 /** Árbitra em pixel levantando o cartão: cor, ícone e texto juntos. */
-function cenaCartao(ctx, ev, t) {
+function cenaCartao(ctx, ev, tempo) {
   ret(ctx, 34, 26, 128, 86, COR.preto);
   ret(ctx, 32, 24, 128, 86, COR.nevoa);
   ret(ctx, 32, 24, 128, 2, COR.branco);
@@ -241,11 +242,11 @@ function cenaCartao(ctx, ev, t) {
   ret(ctx, ax + 1, ay + 31, 4, 12, COR.roxo); ret(ctx, ax + 7, ay + 31, 4, 12, COR.roxo);
   ret(ctx, ax - 3, ay + 10, 3, 12, COR.preto);               // braço baixo
   // Braço que sobe com o cartão.
-  const k = suave(t / 380);
+  const k = suave(tempo / 380);
   const alto = Math.round(lerp(0, 16, k));
   ret(ctx, ax + 12, ay + 10 - alto, 3, 12, COR.preto);
   const segundo = ev.tipo === 'segundo_amarelo';
-  const vermelho = ev.tipo === 'vermelho' || (segundo && t > 750);
+  const vermelho = ev.tipo === 'vermelho' || (segundo && tempo > 750);
   const cx = ax + 12, cy = ay - 6 - alto;
   if (k > 0.6) {
     ret(ctx, cx + 1, cy + 1, 10, 13, COR.preto);
@@ -256,7 +257,9 @@ function cenaCartao(ctx, ev, t) {
   }
   // Quem levou: uma jogadora do lado punido, ao lado da árbitra.
   jogadora(ctx, 124, 74, LADOS[ev.lado]);
-  const rotulo = segundo ? (t > 750 ? 'VERMELHO' : '2º AMARELO') : ev.tipo === 'vermelho' ? 'VERMELHO' : 'AMARELO';
+  const rotulo = segundo
+    ? (tempo > 750 ? t('canvas.red_card') : t('canvas.second_yellow'))
+    : ev.tipo === 'vermelho' ? t('canvas.red_card') : t('canvas.yellow_card');
   texto(ctx, rotulo, 96, 96, COR.preto, 'center');
 }
 
@@ -276,7 +279,7 @@ function cenaSubstituicao(ctx, ev, t) {
   const setaCima = ['..#..', '.###.', '#####', '..#..', '..#..', '..#..', '..#..'];
   sprite(ctx, [...setaCima].reverse(), 81, 55, { '#': COR.branco }, 1);
   sprite(ctx, setaCima, 106, 55, { '#': COR.branco }, 1);
-  texto(ctx, 'SUBSTITUIÇÃO', PL / 2, 85, COR.preto, 'center');
+  texto(ctx, t('canvas.substitution'), PL / 2, 85, COR.preto, 'center');
 }
 
 /** Cena de gol: a bola entra e a tela alterna (menos de 3 trocas por segundo). */
@@ -288,7 +291,7 @@ function cenaGol(ctx, ev, t, placar) {
   ctx.font = '16px "Elas Pixel", monospace';
   ctx.textAlign = 'center'; ctx.textBaseline = 'top';
   ctx.fillStyle = COR.verde;
-  ctx.fillText('GOL!', 96, 36);
+  ctx.fillText(t('canvas.goal'), 96, 36);
   const s = `${placar[0]} x ${placar[1]}`;
   numeros(ctx, s, Math.round((PL - larguraNumeros(s, 5)) / 2), 64, COR.branco, 5);
   jogadora(ctx, 32, 98, LADOS[ev.lado]);
@@ -310,10 +313,10 @@ function cenaCobranca(ctx, k, u, n, durantePartida = false) {
   const alto = r() < 0.5;
   let alvo = [96 + lado * 36, alto ? 48 : 70];
   let pulo = -lado;                                     // gol: a goleira erra o canto
-  let rotulo = 'GOL!';
+  let rotulo = t('canvas.goal');
   if (!k.convertido) {
-    if (n % 3 === 2) { alvo = [96 + lado * 66, 30]; rotulo = 'FORA!'; }   // por cima e para fora
-    else { pulo = lado; rotulo = 'DEFENDEU!'; alvo = [96 + lado * 30, 62]; }
+    if (n % 3 === 2) { alvo = [96 + lado * 66, 30]; rotulo = t('canvas.missed_shot'); }   // por cima e para fora
+    else { pulo = lado; rotulo = t('canvas.saved'); alvo = [96 + lado * 30, 62]; }
   }
   const kv = suave((u - 250) / 420);
   // Goleira do lado que defende: em pé ou esticada no pulo.
@@ -333,15 +336,15 @@ function cenaCobranca(ctx, k, u, n, durantePartida = false) {
   const raio = kv < 0.5 ? 3 : 2;
   ret(ctx, bxy[0] - raio, bxy[1] - raio, raio * 2, raio * 2, COR.branco);
   ret(ctx, bxy[0] - raio, bxy[1] + raio, raio * 2, 1, COR.preto);
-  if (durantePartida && u < 700) faixaTexto(ctx, 'PÊNALTI', TOPO + 3);
+  if (durantePartida && u < 700) faixaTexto(ctx, t('canvas.penalty'), TOPO + 3);
   if (u >= 700) {
-    const resultado = durantePartida && !k.convertido ? 'PÊNALTI PERDIDO' : rotulo;
+    const resultado = durantePartida && !k.convertido ? t('canvas.penalty_lost') : rotulo;
     faixaTexto(ctx, resultado, 88, k.convertido ? COR.verde : COR.vermelho, k.convertido ? COR.preto : COR.branco);
   }
 }
 
 export function partidaAnimada(elemento, jogo, avisos = {}) {
-  const { ctx } = criarPalco(elemento, PL, PA, 'Animação da partida. Os lances aparecem em texto logo abaixo.');
+  const { ctx } = criarPalco(elemento, PL, PA, t('canvas.match'));
   const sorte = geradorLance(jogo.numero * 97 + jogo.placar[0] * 7 + jogo.placar[1]);
   const MS_MINUTO = 55;
   const DUR = { gol: 2400, gol_penalti: 1850, penalti_perdido: 1500, amarelo: 1500, segundo_amarelo: 1800, vermelho: 1600, substituicao: 1050 };
@@ -465,7 +468,7 @@ export function partidaAnimada(elemento, jogo, avisos = {}) {
       const [bx, by] = coordenadasBola();
       if (fimTempo === null) { fimTempo = t; avisos.aoFimTempo?.(); }
       desenharJogo(t, bx, by, 90);
-      faixaTexto(ctx, jogo.penaltis ? 'PÊNALTIS' : 'FIM DE JOGO', 60);
+      faixaTexto(ctx, jogo.penaltis ? t('canvas.penalties') : t('canvas.full_time'), 60);
       return t - fimTempo < 1000 || Boolean(jogo.penaltis);
     }
     if (!bolaPara) bolaPara = alvoPasse(t);
@@ -512,7 +515,7 @@ function desenharTrofeu(ctx, x, y) {
 
 export function titulo(elemento, animado = true) {
   const L = 160, A = 96;
-  const { ctx } = criarPalco(elemento, L, A, 'Troféu do título, com confete');
+  const { ctx } = criarPalco(elemento, L, A, t('canvas.trophy'));
   const tx = Math.round((L - 16 * 3) / 2), ty = 14;
   const sorte = geradorLance(2027);
   const cores = [COR.rosa, COR.verde, COR.azul, COR.lilas, COR.amarelo, COR.laranja];

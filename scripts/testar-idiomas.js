@@ -1,0 +1,103 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { definirIdioma, obterIdioma, opcoesIdioma, t, temTraducao, temTraducaoSelecao, traduzirNomeTime, traduzirPremio, traduzirSelecao } from '../js/textos.js';
+import { carregar, salvar } from '../js/estado.js';
+
+const armazenamento = new Map();
+Object.defineProperty(globalThis, 'localStorage', {
+  configurable: true,
+  value: {
+    getItem: (chave) => armazenamento.get(chave) ?? null,
+    setItem: (chave, valor) => armazenamento.set(chave, valor),
+    removeItem: (chave) => armazenamento.delete(chave)
+  }
+});
+
+assert.deepEqual(opcoesIdioma().map(([codigo]) => codigo), ['pt-BR', 'en', 'es']);
+
+const arquivos = ['js/app.js', 'js/animacoes.js', 'js/sobre.js'];
+const chaves = new Set();
+for (const arquivo of arquivos) {
+  const codigo = fs.readFileSync(arquivo, 'utf8');
+  for (const [, chave] of codigo.matchAll(/\bt\(['"]([^'"]+)['"]/g)) chaves.add(chave);
+}
+for (const idioma of ['pt-BR', 'en', 'es']) {
+  definirIdioma(idioma);
+  for (const chave of chaves) {
+    assert.ok(temTraducao(chave), `Chave sem tradução em ${idioma}: ${chave}`);
+  }
+  for (const posicao of ['GOL', 'LAT', 'ZAG', 'MEI', 'ATA']) assert.notEqual(t(`positions.${posicao}`), `positions.${posicao}`);
+  for (const fase of ['grupos', 'oitavas', 'quartas', 'semifinal', 'final']) assert.notEqual(t(`phases.${fase}`), `phases.${fase}`);
+  for (const perfil of ['rigorosa', 'equilibrada', 'permissiva']) assert.notEqual(t(`profile.${perfil}`), `profile.${perfil}`);
+  for (const perfil of ['rigorosa', 'equilibrada', 'permissiva']) assert.ok(temTraducao(`perfil_dica.${perfil}`));
+  for (const nivel of ['leve', 'media', 'forte']) assert.ok(temTraducao(`fit.${nivel}`));
+  for (const evento of ['gol', 'gol_penalti', 'penalti_perdido', 'amarelo', 'segundo_amarelo', 'vermelho']) assert.ok(temTraducao(`eventos.${evento}`));
+  for (const estilo of ['ofensivo', 'equilibrado', 'defensivo', 'posse']) {
+    assert.ok(temTraducao(`estilos.${estilo}`));
+    assert.ok(temTraducao(`estilos_desc.${estilo}`));
+  }
+  for (const chave of ['goal_one', 'goal_many', 'yellow_one', 'yellow_many', 'scorer_one', 'scorer_many']) assert.ok(temTraducao(chave));
+  for (const passo of ['formacao', 'estilo', 'escolha']) assert.ok(temTraducao(passo));
+  for (const setor of ['GOL', 'LAT', 'ZAG', 'MEI', 'ATA']) {
+    assert.ok(temTraducao(`sectors.${setor}.singular`));
+    assert.ok(temTraducao(`sectors.${setor}.plural`));
+  }
+}
+
+const atletas = JSON.parse(fs.readFileSync('data/atletas.json', 'utf8')).registros;
+const premios = [...new Set(atletas.flatMap((atleta) => atleta.premios ?? []))];
+const selecoes = JSON.parse(fs.readFileSync('data/selecoes.json', 'utf8')).registros;
+const copa = JSON.parse(fs.readFileSync('data/copa2027.json', 'utf8'));
+const nomesSelecoes = new Set([
+  ...selecoes.map((selecao) => selecao.nome),
+  ...copa.repescagem.flatMap((repescagem) => repescagem.confronto)
+]);
+definirIdioma('pt-BR');
+assert.equal(t('step', { n: 2, total: 3 }), 'Passo 2 de 3');
+assert.equal(traduzirSelecao('Alemanha'), 'Alemanha');
+definirIdioma('en');
+assert.equal(traduzirSelecao('Alemanha'), 'Germany');
+assert.equal(traduzirNomeTime('Brasil 2019'), 'Brazil 2019');
+assert.equal(traduzirNomeTime('Vencedora Áustria/El Salvador'), 'Winner Austria/El Salvador');
+assert.equal(traduzirPremio('Bola de Ouro'), 'Golden Ball');
+for (const premio of premios) assert.notEqual(traduzirPremio(premio), premio, `Premio sem tradução: ${premio}`);
+for (const selecao of nomesSelecoes) assert.ok(temTraducaoSelecao(selecao), `Seleção sem tradução: ${selecao}`);
+definirIdioma('es');
+assert.equal(traduzirSelecao('Brasil'), 'Brasil');
+assert.equal(traduzirNomeTime('Vencedora Áustria/El Salvador'), 'Ganadora Austria/El Salvador');
+for (const selecao of nomesSelecoes) assert.ok(temTraducaoSelecao(selecao), `Selección sin traducción: ${selecao}`);
+const idiomaAnterior = obterIdioma();
+definirIdioma('fr');
+assert.equal(obterIdioma(), idiomaAnterior);
+
+salvar({ idioma: 'es', som: false });
+assert.equal(carregar().idioma, 'es');
+
+const main = { innerHTML: '' };
+const description = { content: '' };
+const skipLink = { textContent: '' };
+const languageSelect = { focus() { this.focused = true; } };
+const listeners = {};
+globalThis.document = {
+  documentElement: { lang: '' },
+  title: '',
+  getElementById: () => main,
+  querySelector: (seletor) => {
+    if (seletor === 'meta[name="description"]') return description;
+    if (seletor === '[data-idioma]') return languageSelect;
+    return skipLink;
+  },
+  addEventListener: (tipo, callback) => { listeners[tipo] = callback; }
+};
+await import('../js/sobre.js');
+for (const [idioma, titulo] of [['pt-BR', 'Sobre o jogo'], ['en', 'About the game'], ['es', 'Sobre el juego']]) {
+  listeners.change({ target: { closest: () => ({ value: idioma }) } });
+  assert.equal(document.documentElement.lang, idioma);
+  assert.equal(document.title, t('about.metadata_title'));
+  assert.equal(description.content, t('about.metadata_description'));
+  assert.ok(main.innerHTML.includes(`<h1>${titulo}</h1>`));
+  assert.equal(carregar().idioma, idioma);
+  assert.equal(languageSelect.focused, true);
+}
+
+console.log(`OK: ${chaves.size} chaves estáticas, três idiomas, seleções, prêmios e preferência local.`);

@@ -19,12 +19,17 @@ python3 -m http.server 8080
 
 Depois abra `http://localhost:8080`.
 
+## Idiomas
+
+A interface e as páginas Sobre estão disponíveis em português do Brasil, inglês e espanhol. Use o seletor de idioma no cabeçalho; a preferência fica salva apenas no aparelho.
+
 ## Scripts
 
 ```bash
 node scripts/validar-dados.js        # confere esquema, IDs, posições e fontes dos dados
 node scripts/testar-fluxo.js         # joga campanhas completas com escolhas aleatórias
 node scripts/testar-substituicoes.js # confere as janelas, o banco e a expulsão
+node scripts/testar-idiomas.js       # confere traduções e preferência local de idioma
 node scripts/simular-campanhas.js    # milhares de campanhas: taxa de título e de campanha perfeita
 ```
 

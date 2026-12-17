@@ -54,11 +54,11 @@ export function desenharCartao(info) {
   const yRes = info.perfeita ? 70 : (grandeCabe ? 74 : 78);
   escrever(ctx, grandeCabe ? res : caber(ctx, res, L - 40), L / 2, yRes, info.perfeita ? COR.preto : COR.amarelo, 'center',
     grandeCabe ? '16px "Elas Pixel", monospace' : FONTE);
-  if (info.perfeita) escrever(ctx, 'CAMPANHA PERFEITA: 7 VITÓRIAS', L / 2, 88, COR.preto, 'center');
+  if (info.perfeita) escrever(ctx, info.textos?.perfect ?? 'CAMPANHA PERFEITA: 7 VITÓRIAS', L / 2, 88, COR.preto, 'center');
 
   // Os jogos, um por linha, com o placar em números de pixel.
   let y = 116;
-  escrever(ctx, 'JOGOS', 14, y, COR.azul); y += 14;
+  escrever(ctx, info.textos?.matches ?? 'JOGOS', 14, y, COR.azul); y += 14;
   for (const j of info.jogos) {
     ret(ctx, 12, y - 2, L - 24, 16, COR.painel);
     escrever(ctx, j.fase, 16, y + 2, COR.nevoa);
@@ -72,9 +72,9 @@ export function desenharCartao(info) {
   // Destaques da campanha.
   y += 8;
   const linhas = [
-    ['ARTILHEIRA', info.artilheira],
-    ['CARTÕES', info.cartoes],
-    ['ÁRBITRA MAIS RIGOROSA', info.arbitra]
+    [info.textos?.topScorer ?? 'ARTILHEIRA', info.artilheira],
+    [info.textos?.cards ?? 'CARTÕES', info.cartoes],
+    [info.textos?.strictestReferee ?? 'ÁRBITRA MAIS RIGOROSA', info.arbitra]
   ].filter(([, v]) => v);
   for (const [rotulo, v] of linhas) {
     escrever(ctx, rotulo, 14, y, COR.azul); y += 12;
@@ -83,7 +83,7 @@ export function desenharCartao(info) {
 
   // Escalação (só nomes, sem fotos).
   y += 4;
-  escrever(ctx, `ESCALAÇÃO (${info.formacao})`, 14, y, COR.azul); y += 12;
+  escrever(ctx, `${info.textos?.lineup ?? 'ESCALAÇÃO'} (${info.formacao})`, 14, y, COR.azul); y += 12;
   info.escalacao.forEach((n, i) => {
     const col = i % 2, x = col ? L / 2 + 2 : 14;
     escrever(ctx, caber(ctx, n, L / 2 - 18), x, y, COR.nevoa);
