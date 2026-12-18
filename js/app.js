@@ -284,8 +284,9 @@ function resumoCardEscolha(a) {
   const gols = t(a.gols === 1 ? 'goal_one' : 'goal_many', { n: esc(valor(a.gols)) });
   const amarelos = t(a.amarelos === 1 ? 'yellow_one' : 'yellow_many', { n: esc(valor(a.amarelos)) });
   const lances = `${gols} · ${amarelos}`;
-  if (total === null) return `${esc(valor(a.jogos))} ${esc(t('games_short'))} · ${lances}`;
-  return `<span class="minutos-card" aria-label="${esc(t('minutes_aria', { played: a.minutos, total }))}">${a.minutos}/${total}&nbsp;${esc(t('minutes_short'))}</span><br>${lances}`;
+  const jogos = `${esc(valor(a.jogos))}&nbsp;${esc(t('games_short'))}`;
+  if (total === null) return `${jogos} · ${lances}`;
+  return `<span class="minutos-card" aria-label="${esc(t('minutes_aria', { played: a.minutos, total }))}">${jogos}&nbsp;·&nbsp;${a.minutos}/${total}&nbsp;${esc(t('minutes_short'))}</span><br>${lances}`;
 }
 
 function montagem() {
