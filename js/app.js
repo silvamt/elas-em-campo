@@ -267,8 +267,8 @@ function fichaHtml(id) {
     <dt>${esc(t('world_cups_played'))}</dt><dd>${esc(f.copas.join(', '))}</dd>
     ${idadeHtml}
     <dt>${esc(t('titles'))}</dt><dd>${esc(f.titulos.length ? f.titulos.join(', ') : t('no_titles'))}</dd>
-    <dt>${esc(t('games_in_edition', { year: f.edicao }))}</dt><dd>${esc(valor(f.jogos))}</dd>
     <dt>${esc(t('minutes'))}</dt><dd>${esc(valor(f.minutos))}</dd>
+    <dt>${esc(t('games_in_edition', { year: f.edicao }))}</dt><dd>${esc(valor(f.jogos))}</dd>
     <dt>${esc(t('goals'))}</dt><dd>${esc(valor(f.gols))}</dd>
     <dt>${esc(t('assists'))}</dt><dd>${esc(valor(f.assistencias))}</dd>
     <dt>${esc(t('cards'))}</dt><dd>${esc(valor(f.amarelos))} / ${esc(valor(f.vermelhos))}</dd>
